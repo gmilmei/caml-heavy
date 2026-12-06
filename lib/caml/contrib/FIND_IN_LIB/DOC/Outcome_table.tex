@@ -1,0 +1,15 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%% Experimental Results %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{caml_example}
+timers true;;
+search_iso "('a ->'b ->'b) * 'b * 'a list -> 'b";;
+search_iso "('a -> 'b) -> 'a list -> 'b list";;
+search_iso "int * 'a list -> 'a";;
+search_iso "string*int -> string";;
+search_iso "('a -> 'b -> 'c) -> 'a list -> 'b list -> 'c list";;
+search_iso "('a -> 'b * 'c -> 'a) -> 'a -> 'b list -> 'c list -> 'a";;
+search_iso "('a -> 'a) -> 'a list -> 'a list";;
+search_iso "('a * 'b -> 'c) -> 'a -> 'b -> 'c";;
+search_iso "bool -> unit";;
+\end{caml_example}

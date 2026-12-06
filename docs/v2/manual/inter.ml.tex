@@ -1,0 +1,107 @@
+\chapter{Interactivity}
+\index{Interactivity}
+This package gives some primitives to deal with interactivity in CAML.
+
+\section{Asking questions}
+\index{Asking questions}
+\index{\verb"ask"}
+\glossary{\verb"ask : (string -> string)"}
+\index{\verb"repeatedly_ask"}
+\glossary{\verb"repeatedly_ask : ((unit -> 'a) -> (unit -> 'b) -> 'b)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+ask : (string -> string)
+repeatedly_ask : ((unit -> 'a) -> (unit -> 'b) -> 'b)
+\end{verbatim}
+\begin{itemize}
+\item \verb"ask s" will display s on the terminal and then wait for an
+answer which is returned as an uninterpreted string.
+\item \verb"repeatedly_ask display_fun ask_fun" repeats a question until
+ \verb"ask_fun" succeeds (screen is redisplayed after 3 consecutives errors).
+\end{itemize}
+
+\section{Reading answers}
+\index{Reading answers}
+\index{\verb"get_ans"}
+\glossary{\verb"get_ans : (string -> (string -> 'a) -> 'a)"}
+\index{\verb"get_positive_num"}
+\glossary{\verb"get_positive_num : (unit -> num)"}
+\index{\verb"get_bounded_num"}
+\glossary{\verb"get_bounded_num : (num -> num -> num)"}
+\index{\verb"get_num"}
+\glossary{\verb"get_num : (unit -> num)"}
+\index{\verb"get_num_list"}
+\glossary{\verb"get_num_list : (unit -> num list)"}
+\index{\verb"get_num_if"}
+\glossary{\verb"get_num_if : ((num -> 'a) -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+get_ans : (string -> (string -> 'a) -> 'a)
+get_positive_num : (unit -> num)
+get_bounded_num : (num -> num -> num)
+get_num : (unit -> num)
+get_num_list : (unit -> num list)
+get_num_if : ((num -> 'a) -> 'a)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"get_ans prompt acceptor" will display \verb"prompt" and
+then passe the answer to \verb"acceptor" which is supposed to verify
+that the answer is correct.
+\item \verb"get_num ()" will fail if the answer is not a number.
+\item \verb"get_positive_num ()" will fail if the answer is not a positive number.
+\item \verb"get_bounded_num from to" will fail if the answer is not
+into the range \verb"from",\verb"to".
+\item \verb"get_num_if cond" will get a number if some condition is verified
+by the answer.
+\item \verb"get_num_list ()" will ask for a list of numbers separated
+by commas.
+\end{itemize}
+
+\section{Menus}
+\index{Menus}
+\index{\verb"menu"}
+\glossary{\verb"menu : (string -> string list -> 'a list -> 'a)"}
+\index{\verb"display_menu"}
+\glossary{\verb"display_menu : (string -> string list -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+menu : (string -> string list -> 'a list -> 'a)
+display_menu : (string -> string list -> num)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"display_menu title optionl" displays a menu using the string
+\verb"title" as title and the list \verb"optionl" as list of
+options.
+\begin{verbatim}
+#display_menu "Mon menu" ["toto";"tata";"titi"];;
+
+Mon menu
+
+<1> : toto
+<2> : tata
+<3> : titi
+3 : num
+\end{verbatim}
+\item \verb"menu title optionl commandl" displays a list of options
+ and chooses a command to be executed
+ (or returns an element of \verb"commandl" whatever it will be : thanks
+ to polymorphism !).
+\end{itemize}
+

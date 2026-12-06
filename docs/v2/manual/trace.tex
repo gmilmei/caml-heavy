@@ -1,0 +1,1117 @@
+\chapter{Trace}  
+\index{Trace}
+
+\begin{caml_eval}
+trace_verbose true;;
+\end{caml_eval}
+
+Many semantic programming errors result in type errors and are trapped
+and reported by the typechecker. But
+a program, although type errors free, may still be wrong and return unexpected
+ values. In this
+case, you may spy the ``input-output'' behavior of this program by writing
+down the arguments given and the results obtained for each of its  calls.
+
+The trace package provides numerous functions to trace 
+ user's programs in a some (more or less) standard way. 
+In addition there exists a special syntax, named \verb"Trace",
+ to command the trace package.
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" All the ``tracing'' functions and the grammar ``Trace'' are
+ predefined as ``autoload'' into the CAML system, and
+thus one should expect a delay after the first call to one of them.
+
+
+The first part of this description is devoted to the standard
+ use of the trace mechanism, without using the grammar ``Trace''. The second
+ part gives the general settings available.
+Finally the third part shows how to get a fine tuning over the trace
+ mechanism using the
+trace grammar and how to deal with particular problems of trace.
+
+\section{Standard Tracing}
+\subsection{Basic tracing functions}
+\paragraph\
+The main problem to face when tracing is the tremendous amount of
+material displayed on the terminal. Interesting information is very often lost
+in all this output. Thus (and even for the purpose of this explanation) it
+is necessary to adjust the way the trace will run.
+
+\begin{bf}
+In this section maximum information will be provided when tracing. The trace
+is in ``verbose mode''.
+\end{bf}
+
+ Three basic functions are provided to trace
+the user's defined functions:
+\begin{caml_primitive}
+trace
+\end{caml_primitive}
+
+This one is of general purpose (in particular, it traces only
+ {\em the last level calls} to curried functions,
+ and thus is not too ``verbose'').
+ Its argument is the name of the function to
+be traced\footnote{This argument cannot be a functional value: a string is needed to display the name of the traced function.}.
+
+\begin{caml_example}
+let add (x,y) = x + y;;
+trace"add";;
+add (1,2);;
+\end{caml_example}
+The number which is displayed, enclosed into $<$ and $>$, is the depth of
+ surrounding calls. The parenthesised expression is the current
+argument of the call.
+
+\begin{caml_example}
+let add_2_fold (x,y) = 2*(add(x,y));;
+trace "add_2_fold";;
+add_2_fold (3,4);;
+\end{caml_example}
+When \verb"add" is called, \verb"add_2_fold" is still running, hence the
+number of surrounding calls is 1.
+
+It is possible to trace recursive functions:
+\begin{caml_example}
+let rec fact = function 1 -> 1 | n -> n*(fact (n-1));;
+trace"fact";;
+fact 4;;
+\end{caml_example}
+
+Trace of curried functions is available as well but this needs a little thought
+about trace mechanism:
+\begin{caml_example}
+let add3 x y z = x+y+z;;
+trace"add3";;
+add3 1 2 3;;
+add3 1;;
+\end{caml_example}
+
+\index{Trace bugs}
+No trace for \verb"add3 1"!
+
+ In fact \verb"add3" is a curried function. \verb"trace"
+acts only when the traced function has received its complete set of arguments.
+If you want to trace any call of a curried function, regardless of the number 
+of given  arguments, use:
+\begin{caml_primitive}
+trace_all_args
+\end{caml_primitive}
+This function is
+designed to trace every argument of a curried function (although it works
+with non curried functions). Remember that, in CAML, a curried function is
+really a function of one argument yielding to another function:  so the
+trace may be rather surprising at first glance.
+
+\begin{caml_example}
+trace_all_args "add3";;
+add3 1 2 3;;
+\end{caml_example}
+
+If you partially evaluate a function (more exactly if you do not provide the
+complete set of arguments) intermediate functions are traced by 
+\verb"trace_all_args":
+\begin{caml_example}
+let add3_x = add3 1;;
+\end{caml_example}
+then \verb"add3_x" is automatically bound to a traced function:
+\begin{caml_example}
+let add3_x_y = add3_x 2;;
+\end{caml_example}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\noindent
+\verb"--" The trace package automatically generates names for anonymous
+closures: what is displayed between the \verb">" symbol
+ and the left parenthesis
+which indicates the argument of the call (\verb"add3 1 : num" in the example
+above) is the name of the function or more precisely the name of the 
+{\em closure} traced. For example when tracing \verb"add3_x_y", the trace
+package will generate the name ``\verb"add3 1 : num 2 : num"'' for
+ the corresponding closure:
+\begin{caml_example}
+add3_x_y 4;;
+\end{caml_example}
+
+Now, if only some arguments have to be traced, you may specify them by
+giving their rank:
+\begin{caml_primitive}
+trace_args
+\end{caml_primitive}
+
+This one traces only the arguments the ranks of which are given in the
+\verb"num list".
+
+\begin{caml_example}
+trace_args "add3" [1;3];;
+\end{caml_example}
+\noindent
+This command will trace all the calls to the function \verb"add3" which are
+such as \verb"(add3 x)" and such as \verb"(add3 x y z)" (i.e. calls
+to the first and third argument but {\em not} calls to the second argument).
+\begin{caml_example}
+add3 4 5 6;;
+\end{caml_example}
+
+\subsection{Tracing functions with a predicate}
+\index{Tracing with predicates}
+\paragraph\ 
+When a fine tuning is required, tracing with a predicate may help:
+then  a function call is reported if and only if
+ the argument verifies a given condition.
+Primitives provided are:
+\begin{caml_primitive}
+trace_if
+trace_args_if
+trace_all_args_if
+\end{caml_primitive}
+
+\verb"trace_if" is analogous to \verb"trace" but needs a second argument:
+the name of the predicate used to trace the function (and similarly for 
+\verb"trace_all_args_if"). \verb"trace_args_if" needs a list of pairs 
+(rank of the traced argument, name of the corresponding predicate).
+
+\begin{caml_example}
+let rec fib 1 = 1 | fib 2 = 1 | fib n = fib(pred n)+fib(n-2);;
+let pred_fib = fun 5 -> true | _ -> false;;
+trace_if "fib" "pred_fib";;
+fib 6;;
+\end{caml_example}
+
+\subsection{Tracing functions from functions}
+\index{Tracing functions from other functions}
+\paragraph\ 
+When a function is very often used (for example \verb"map"), it may be traced
+{\em only when called by another named function}. Primitives provided are:
+\begin{caml_primitive}
+trace_from
+trace_args_from
+trace_all_args_from
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"trace_from" is analogous to \verb"trace" but needs a second argument:
+the name of the calling function (and respectively for 
+\verb"trace_all_args_from").
+\item \verb"trace_args_from" needs a list of pairs 
+(rank of the traced argument, name of the corresponding calling function).
+\end{itemize}
+In this mode the trace package will insert a comment 
+\verb"(* from [n] caller *)". ``\verb"caller"'' is the name of the function
+ which is calling the traced function and ``\verb"n"''
+ is the number of instances of ``\verb"caller"'' simultaneously active.
+
+\begin{caml_example}
+let g x = add3 x;;
+trace_all_args_from "add3" "g";;
+add3 1 2 3;;
+g 2;;
+\end{caml_example}
+It is possible to trace a function from itself:
+\begin{caml_example}
+trace_from "fact" "fact";;
+fact 3;;
+\end{caml_example}
+
+\subsection{The trace mechanism}
+\index{Trace mechanism}
+\index{Trace bugs}
+
+{\bf Closures versus functions}
+
+ One has to be aware of the difference between functions (i.e. 
+{\em identifiers} bound to a functional value) and closures (which
+are such {\em values} with a functional type). In CAML only closures can be
+traced. So when the trace mechanism is called in order to trace a 
+function given by an identifier, it only uses\footnote{apart from the use of the function name to display information!} the closure which is the value
+of this identifier and, in fact, physically modifies this closure.
+Thus  if two different functions (i.e. two different identifiers)
+are bound to the same closure, both are traced simultaneously.
+\begin{caml_example}
+let f x = x + 1;;
+let g = f;;
+trace "f";;
+g 2;;
+\end{caml_example}
+The function \verb"g "is traced (with \verb"f" as function identifier !), even though it has not
+been explicitly requested by the user.
+
+
+\subsection{Untracing}
+\index{Untracing}
+\index{Trace: untracing}
+\paragraph\ 
+One may untrace temporarily (using \verb"set_trace") or definitively
+(using \verb"untrace_fun" for a single function, or \verb"untrace" for the
+whole set of currently traced functions).
+
+Two functions are provided to untrace functions:
+\begin{caml_primitive}
+untrace
+untrace_fun
+\end{caml_primitive}
+Their meanings are clear, knowing that \verb"untrace()" untraces all traced
+ functions. Untracing a function is just retrieving the initial closure of
+ the function.
+\begin{caml_example}
+untrace_fun"fact";;
+\end{caml_example}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" If a closure was dynamically 
+created during the session by an already traced function,
+ there is no function name associated to it in the trace package. 
+Then it is impossible to untrace such a closure directly
+ but the command \verb"untrace" will
+disable completely the trace output from this
+ closure (which still remains changed).
+
+\verb"--" If a traced function is redefined, its name will be printed
+suffixed with the symbol ``\verb"?"'';
+ it may be possible to untrace this function, writing its name
+with this symbol although it is not bound to any value in the user's 
+environment.
+
+\bigskip
+\verb"untrace"  removes completely the trace mechanism. But  it is often
+useful to temporarily compute without the long display provided by the
+traced functions without loosing the trace environment \ldots\ For this use:
+\begin{caml_primitive}
+set_trace
+\end{caml_primitive}
+\verb"set_trace" \verb"false" disables the display. \verb"set_trace"
+\verb"true" will revert to the current tracing environment.
+
+Notice that if a traced function behaves suddenly as its original
+untraced version, you must (before reporting any bug of the trace package!)
+ try \verb"set_trace true": this may revert the situation to a better one.
+
+\subsection{Exceptions when tracing}
+\index{Exceptions when tracing}
+\index{Trace: exceptions when tracing}
+\paragraph\ 
+When an exception is encountered during the evaluation of a traced function
+the trace reports it and the exception is propagated:
+\begin{caml_example}
+let k x = if x = 0 then fail else x;;
+trace"k";;
+k 1;;
+k 0;;
+(k 0) ? 0;;
+\end{caml_example}
+
+\subsection{Tracing the primitive operations}
+\index{Tracing primitive operations}
+\paragraph\ 
+Some very basic functions (called primitives) cannot be properly traced
+ since they are not bound to any closure. Their compilation often
+leads to a single machine instruction
+ or to on-line code expansion (e.g.
+\verb"succ").
+
+ Nevertheless if you really want to trace a primitive, you can do it.
+A closure will be created and trace information put into it.
+Future uses of the primitive will call the closure and therefore will be
+traced. Previous uses of the primitive do not call the closure and
+therefore, will not be traced.
+
+Thus, you have to trace the primitive
+ {\em before} any occurrence of its name which has to be
+traced.
+Then the primitive function
+will be properly traced
+during the rest of the session (calls already encapsulated
+in some compiled code being excepted,
+ e.g. it is no use to trace \verb"succ", if one wants
+ to trace calls of \verb"succ" from within functions loaded from an
+already compiled file).
+\begin{caml_example}
+(* succ is not already traced. Hence this occurrence of succ
+   will be impossible to trace afterwards *)
+let f  x = succ x;;
+(* from now, the future occurrences of succ will be traced *)
+trace "succ";;
+(* The ocurrence of succ embedded in f is not traced *)
+f 2;;
+(* The occurrence of succ in g is regularly traced *)
+let g x = succ x;;
+g  2;;
+\end{caml_example}
+
+The primitive status of a function is reported by the \verb"info" function.
+
+\subsection{Tracing polymorphic functions}
+\index{Tracing polymorphic functions}
+\paragraph\ 
+Tracing polymorphic functions is possible but can lead to surprising
+effects since polymorphic arguments cannot be properly printed because their
+type is unknown when the trace is turned on the polymorphic function.
+\begin{caml_example}
+let rec map f = function [] -> [] | h::l -> f h::map f l;;
+trace "map";;
+map pred [1;2;3];;
+\end{caml_example}
+The first argument to \verb"map "(actually \verb"pred") is always printed as a
+polymorphic function, and its second argument as a polymorphic list.
+A better way to trace this kind of functions is described in the following
+section. See also the section \ref{Printers}.
+
+\subsection{Trace with representation of values}
+\index{Trace with representation of values}\label{trace_with_show}
+\begin{caml_primitive}
+set_trace_with_show
+\end{caml_primitive}
+In case of sharing or infinite lists the standard printing function is
+no longer useful to trace: so a new mechanism is necessary and one can
+set up another trace mode where only internal representations
+(see \ref{Objs})
+ of values are
+shown. This is also very convenient  when one has to trace the polymorphic
+functions.
+\begin{caml_example}
+trace_standard true;;
+set_trace_with_show true;;
+trace "fib";;
+fib 3;;
+trace"map";;
+map pred [1;2;3];;
+\end{caml_example}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" The first argument to \verb"map" (\verb"pred") is printed as a closure
+(a pair of an
+empty environment and a code address),
+the second one as the representation of a list of \verb"num".
+
+\noindent
+\verb"--" This kind of format may be rather confusing since the compiler uses a
+representation algorithm which may associate the same internal object
+to very different user's data.
+
+In the following example the used data structure  is a
+list of elements from a new concrete type, \verb"New_num", different of
+the predefined type \verb"num". 
+ Notice that the
+trace output is the same as in the preceding paragraph
+ when tracing \verb"map pred [1;2;3]". In fact the values of the concrete type
+ \verb"New_num" are represented
+by the same internal objects as the values of the type \verb"num" !
+\begin{caml_example}
+type New_num = New_num of num;;
+let New_pred = fun (New_num n) -> New_num (pred n);;
+map New_pred [New_num 1;New_num 2;New_num 3];;
+\end{caml_example}
+
+\begin{caml_eval}
+set_trace_with_show false;;
+\end{caml_eval}
+
+
+\subsection{Local closure phenomenon}
+\index{Tracing local closures}
+\paragraph\ 
+Some complex functions are traced in a rather surprising way when
+computation leads to the building of local closures which cannot be traced.
+
+
+\begin{caml_eval}
+untrace_fun "succ";;
+\end{caml_eval}
+
+\begin{caml_example}
+let map_int (f:num -> num) = fun [] -> [] | l -> map_rec l
+ where rec map_rec = fun [] -> [] | (h::l) -> (f h)::(map_rec l);;
+trace"map_int";;
+map_int succ [1;2;3];;
+\end{caml_example}
+The local closure \verb"map_rec" is not traced, since it is built when
+computing the result of \verb"map_int succ [1;2;3]".
+
+%\bigskip
+%Compare with:
+%\begin{caml_example}%
+%let map_int2 (f:num -> num) = map_rec
+% where rec map_rec = fun [] -> [] | (x::l) -> f x :: map_rec l;;
+%trace "map_int2";;
+%map_int2 succ [1;2;3];;
+%\end{caml_example}
+
+\section{Trace output format}
+\index{Trace output format}
+
+
+\subsection{Use of the directive ``printer''}\label{myprinter}
+\paragraph\ 
+The ``printer'' directive allows the CAML system to  call a user defined
+ function to print the values of some given type. The trace package is
+suited to take account of this directive and it is the easiest way to
+control the trace output format.
+
+\begin{caml_eval}
+#open compilation true;;
+\end{caml_eval}
+
+For example, let us define a function which prints only the first three
+elements of a \verb"num list" and another one for the
+ printing of \verb"'a list".
+\begin{caml_example}
+let print_num_list =
+let print_three = function
+ x1::x2::x3::_ ->
+  print_num x1; print_string"; ";
+  print_num x2 ;print_string"; ";
+  print_num x3 ; print_string"; ..."
+| [x1;x2] ->
+  print_num x1; print_string"; "; print_num x2
+| [x1] -> print_num x1
+| [] -> ()
+in function l -> print_string "[";print_three l;print_string "]";;
+let print_alpha_list =
+let print_head = function
+ x1::x2::x3::_ ->
+  print_string"-1st-"; print_string"; ";
+  print_string"-2nd-" ;print_string"; ";
+  print_string"-3rd-" ; print_string"; ..."
+| [x1;x2] ->
+  print_string"-1st-"; print_string"; "; print_string"-2nd-"
+| [x1] -> print_string"-1st-"
+| [] -> ()
+in function l -> print_string "[";print_head l;print_string "]";;
+\end{caml_example}
+
+Now we define these functions as ``printers'' and we use them to define an
+infinite list and to trace \verb"hd". Notice that, since \verb"hd" is a
+polymorphic function, it cannot call \verb"print_num_list" but
+\verb"print_alpha_list" instead. Thus when trace is set up on
+\verb"hd", the printer statically chosen to print its arguments must
+ be polymorphic as well.
+
+\begin{caml_example}
+#printer print_num_list;;
+#printer print_alpha_list;;
+let rec x = 1 :: x;;
+trace "hd";;
+hd x;;
+\end{caml_example}
+
+\begin{caml_eval}
+untrace_fun "hd";;
+#open compilation false;;
+\end{caml_eval}
+
+
+
+\subsection{Flags for trace}
+\index{Trace flags}
+\paragraph\ 
+Some flags are provided in the trace package to control the output format:
+more precisely one may use the following functions:
+\begin{caml_primitive}
+trace_arguments
+trace_types
+trace_closures
+trace_result_type
+trace_result
+trace_on_result
+\end{caml_primitive}
+The feature bound to the function is evidently enabled or disabled
+depending on the value of the provided boolean argument.
+\begin{itemize}
+\item \verb"trace_arguments true": the values of arguments are printed while tracing.
+\item \verb"trace_types true": the types of arguments are printed while tracing.
+\item \verb"trace_closures true": the results which are closures are printed while tracing.
+\item \verb"trace_result_type true": the types of results are printed while tracing.
+\item \verb"trace_result true": the results of the traced functions are
+printed (it is useful to inhibit this feature to follow computation when
+ results are very large and it needs a long time to print them).
+\item \verb"trace_on_result true": the arguments are displayed when the results of the function calls are printed.
+\end{itemize}
+
+\par\noindent
+\defopt\\
+ When the trace file is loaded, functions are traced using
+(\verb"trace_standard true"), see next paragraph.
+
+\subsection{General settings for trace}
+\index{Trace general settings}
+\paragraph\ 
+Designed to set all the flags at the same time,  the global settings are:
+\begin{caml_primitive}
+trace_standard
+trace_simple
+trace_verbose
+\end{caml_primitive}
+
+\par\noindent
+As far as preceding flags are concerned, and knowing that all these
+standard settings work with \verb"trace_result true", which is omitted,
+ they are equivalent to:
+
+\begin{caml_verify}
+let trace_standard = fun
+    true ->
+     trace_arguments true;trace_types false;trace_closures false;
+     trace_result_type false;trace_on_result false
+   |false ->
+     trace_arguments true;trace_types true;trace_closures true;
+     trace_result_type true;trace_on_result false;;
+
+let trace_simple = fun
+    true ->
+     trace_arguments true;trace_types false;trace_closures false;
+     trace_result_type false;trace_on_result true
+   |false ->
+     trace_arguments true;trace_types true;trace_closures false;
+     trace_result_type true;trace_on_result true;;
+
+let trace_verbose b =
+     trace_arguments b;trace_types b;trace_closures b;
+     trace_result_type b;trace_on_result b;;
+\end{caml_verify}
+
+\par\noindent
+\defopt\\
+ When the trace file is loaded, functions are traced using
+(\verb"trace_standard true").
+
+\subsection{Trace infos and current state of tracing mode}
+\index{Trace infos}
+\index{Tracing mode}
+\paragraph\ 
+The current status of trace is displayed on the standard output using:
+\begin{caml_primitive}
+trace_status
+\end{caml_primitive}
+which recalls the names of the setting functions as well.
+\begin{caml_example}
+trace_status();;
+\end{caml_example}
+
+\subsection{Limits to trace expansion}
+\index{Trace expansion limits}
+\paragraph\ 
+It is sometimes very useful to trace only selected calls of a given
+function and to limit the number of calls traced.
+One deals with this kind of features with:
+\begin{caml_primitive}
+set_trace_limit
+set_trace_depth
+set_trace_bottom
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"set_trace_limit" determines the maximum number of calls allowed.
+\item \verb"set_trace_depth" determines the last call traced (after this one each call is
+printed as \verb|"."|).
+\item \verb"set_trace_bottom" determines the first call traced (before this one each call
+is printed as \verb|"<"|).
+\end{itemize}
+\begin{caml_example}
+set_trace_depth 3;set_trace_bottom 2;;
+trace"fib";fib 6;;
+set_trace_limit 10;fib 13;;
+\end{caml_example}
+Let us reset these limits to more convenient values for the remainder of this
+explanation:
+\begin{caml_example}
+set_trace_bottom 0;set_trace_depth 20;set_trace_limit 100;;
+\end{caml_example}
+
+
+\section{Grammar for trace orders}
+\paragraph\ 
+This grammar provides an easy way to refine the trace mechanism. With it,
+the user may syntactically specify the arguments which have to be traced,
+with which predicates, from which functions \ldots\  and may even precise what
+has to be done before (or after) the trace calls.
+
+
+\subsection{Specifying functions and arguments}
+\paragraph\ 
+Functions and arguments are denoted by identifiers. 
+The grammar \verb"Trace" can be used with just one identifier: the name
+of the function to be traced. Then \verb"<:Trace<f>>" is equivalent to
+\verb|trace "f"|. 
+
+The specification of the arguments of the function is done with a list
+ of identifiers. We call it {\em parameters}. For instance in:
+
+\begin{itemize}
+    \item ``\verb"f x y"'':
+      \verb"x" and \verb"y" designate the two first arguments of \verb"f"
+\end{itemize}
+
+This list may contain one occurrence of the special ellipsis
+symbol \kwd{...}, which stands  for any number of 
+identifiers. For example:
+
+\begin{itemize}
+\item ``\verb"f ..."'' designate the function ``\verb"f"'' and all its
+arguments.
+
+\item ``\verb"f ... x y"'':
+\verb"x" and \verb"y" designate the last two arguments of \verb"f",
+
+\item`` \verb"f x ...y z"'':
+\verb"x" is the first argument, \verb"y" and \verb"z" are the
+ last two arguments of \verb"f".
+\end{itemize}
+
+Furthermore, the parameter list may be reduced to \kwd{all}
+ (thus equivalent to \kwd{...}) and then it designates all the arguments.
+
+\subsection{Specifying orders}
+\paragraph\ 
+The user may define a specific set of trace orders
+ for each argument separately.
+An order may be precised by options. The options follow the symbol \kwd{:} 
+and are separated by the symbol  \kwd{;}.
+There are four orders: 
+\begin{enumerate}
+\item  \kwd{trace} which enables or disables the trace according to the chosen 
+options
+\item \kwd{print} which precises the way the arguments are (or are not)
+printed
+\item \kwd{before} and \kwd{after} which indicates what has to be done
+before and after a call to a traced function.
+\end{enumerate}
+
+
+\noindent
+\defopt\ if there is no order, only the last element of the parameters is
+traced.
+
+\noindent
+ Thus:
+\begin{itemize}
+\item[-] \verb"<:Trace< f ...>>"  is equivalent to
+\verb|trace_all_args"f"|
+\item[-] \verb"<:Trace< f ...  x>>" is equivalent to \verb|trace"f"|.
+\end{itemize}
+
+\par\noindent
+\subsubsection*{Trace order}
+\index{Tracing orders in the grammar Trace}
+\paragraph\ 
+A tracing order begins with the keyword \kwd{trace} followed by the
+parameters. For example, \verb"<: Trace < f x y z : trace y>>" traces only
+the second argument of the function.
+
+The options are:
+\begin{itemize}
+    \item \kwd{false}:  the arguments indicated by the parameter are not traced
+
+    \item \kwd{from} followed by a function's names list:  arguments 
+    are traced only if the function is called by one of the functions
+    named after the keyword \kwd{from}
+
+    \item \kwd{with} \kwd{predicate} followed by a predicate which is
+    a functional value.
+Each argument designated by the parameter is traced only if
+ the predicate applied to it returns the value \verb"true".
+\end{itemize}
+
+\noindent
+The options \kwd{from} and \kwd{predicate} can be used together in
+any order.
+
+\noindent
+\begin{itemize}
+\item \verb"<:Trace<f ... t : trace t from g>>" is equivalent to 
+\verb|trace_from "f" "g"|
+\item \verb"<:Trace<f ... t : trace t with predicate p>>" is equivalent to
+\verb|trace_if "f" "p"|.
+\end{itemize}
+
+\begin{caml_example}
+let g z = add3 1 1 z;;
+<:Trace< add3 x ... z:
+  trace z with predicate (fun z -> z=2) from g;
+  trace x >>;;
+add3 1 2 0;;
+g 3;;
+g 2;;
+\end{caml_example}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" If there is more than one  tracing order on the same argument of a function,
+ only the last one is significant.
+
+\par\noindent
+\subsubsection*{Print order}
+\index{Printing when tracing}
+\index{Trace printing orders}
+\paragraph\ 
+A printing order begins with the keyword \kwd{print} followed by  parameters
+and some options.
+
+\noindent
+\defopt\  if there is no printing order in
+ the sentence, all arguments are printed
+with the usual printer of the CAML system.
+If there is no option, only  arguments designated by the parameter will be
+printed (with the usual printer).
+
+The options are:
+\begin{itemize}
+    \item \kwd{never}: as expected the arguments designated
+    by the parameters are never printed.
+    \item \kwd{with} followed by a functional value which is a printing
+ function.
+ The tracing system uses this printer for the arguments
+    designated by the parameters. In particular you may use \verb"show"
+and the special option \kwd{raw} to print
+ {\em without user's defined printers}.
+\end{itemize}
+
+If there is more than one  printing order on the same argument, only
+ the last one is significant.
+
+\begin{caml_example}
+let my_if x y z = if x then y else z;;
+let print_french_bool = function true -> print_string "vrai"
+                               | false -> print_string "faux";;
+<:Trace<my_if x y z :
+   print x with print_french_bool;
+   trace z>>;;
+my_if false 1 2;;
+\end{caml_example}
+
+\par\noindent
+\subsubsection*{Before and after orders}
+\index{Trace: fine tuning}
+\index{Trace preludes}
+\index{Trace postludes}
+\paragraph\ 
+This is used to evaluate a ``prelude'' and a ``postlude'' function before
+and after the call to the traced function, for instance to report information
+that cannot be reported by the standard options.
+
+A prelude order  has the following syntax:
+
+  \kwd{before}  \syncat{Parameters}  \kwd{do} followed  by a
+    functional value (the prelude one).
+
+A postlude order  has the following syntax:
+
+  \kwd{after}  \syncat{Parameters}  \kwd{do} followed  by a
+    functional value (the postlude one).
+
+Each time the traced function receives an argument belonging to the parameters
+following \verb"before", 
+the  prelude function  is called with this argument. The  postlude function
+is called when the traced function receives an argument belonging
+ to the 
+parameters following \verb"after". The postlude function is called with two
+values: the argument and the result if the traced call succeeds, and only
+with the argument if the call fails.
+
+\begin{caml_example}
+let prelude x =
+    echo_string "here is x: ";echo_num x;echo_newline();;
+let postlude y _ =
+    echo_string"add3 has received it second argument: ";
+    echo_num y;echo_newline();;
+<:Trace<add3 x y z :
+        before x do prelude; after y do postlude>>;;
+add3 4 5 6;;
+\end{caml_example}
+
+The computation proceeds as follows:
+\begin{itemize}
+\item when \verb"add3" receives \verb"x" the expression
+\verb"prelude x" is evaluated and then computation of \verb"add3 x" starts.
+\item when exiting from \verb"add3 x y" with result \verb"r", the expression
+\verb"postlude y r" is evaluated, and then the normal result \verb"r"
+ is returned.
+\end{itemize}
+
+This process takes place for each argument of the function traced,
+ even if this argument is not traced, and even if
+an exception is raised during the evaluation of the call to the function.
+
+Let us describe the semantics with a CAML program:
+if $f$ is the traced function and $f_n$ this function called with
+its $(n-1)$ first arguments. If a prelude and a postlude are defined
+on the nth argument, the function $f_n$ becomes:
+\begin{verbatim}
+function xn ->
+ prelude xn;
+ try let result = fn xn in
+     postlude xn result;
+     result
+ with _ -> postlude xn reraise
+\end{verbatim}
+
+\noindent
+{\bf A complete example}
+
+\begin{caml_example}
+let f x y = if y = 1 then failwith "one" else x + y;;
+<:Trace<f x y:
+   before x do
+    (fun x1 ->
+      message("the first argument is "^(string_of_num x1)));
+   before y do
+    (fun x2 ->
+      message("the second argument is "^(string_of_num x2)));
+   after y do
+    (fun y ->
+      print_string "after the call with the second argument (";
+      print_num y;print_string"), ";
+      fun r ->
+      message ("the evaluation leads to "^(string_of_num r)));
+   trace all;
+   print all with show>>;;
+f 1;;
+f 1 2;;
+f 1 1;;
+\end{caml_example}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" Remember that the \verb"print" versions of the formatting primitives
+do not display at once their argument but will enqueue it for further
+formatting. You must use the \verb"echo" and \verb"display" versions to
+interleave correctly your output with the trace one. Notice the effect of 
+\verb"print_*" in the preceding example: the phrase
+\begin{verbatim}
+after the call with the second argument (1),
+\end{verbatim}
+was displayed {\em after} the trace normal message
+\begin{verbatim}
+Raising failure with value "one"
+\end{verbatim}
+even if it has been evaluated {\em before} !
+\begin{caml_eval}
+trace_standard true;;
+\end{caml_eval}
+
+\subsection{Advanced Features}
+\index{Trace advanced features}
+\paragraph\ 
+So far, for sake of simplicity, function names were given by
+identifiers. In fact, function names are defined as follows:
+
+\begin{itemize}
+    \item \syncat{Ident}: the traced function is the functional value bound
+    to this global identifier,
+
+    \item \verb"#"\syncat{Caml expression0}:
+     macrocall (cf chapter \ref{macros}). The traced function is the functional
+    value bound to the global identifier, whose name is the value of this
+    expression (which hence must be of type \verb"string").
+\end{itemize}
+
+Using macros, you may redefine the basic tracing functions as follows:
+\begin{caml_example}
+let trace s = <:Trace<#s>>;;
+let trace_all_args s =
+    <:Trace<#s ... :trace ...>>;;
+let trace_if s p =
+    <:Trace<#s ... y : trace y with predicate #p>>;;
+let trace_from s caller =
+    <:Trace<#s ... y : trace y from #caller>>;;
+\end{caml_example}
+
+\begin{caml_example}
+let my_flag = ref true;;
+let flag = my_flag in
+    <:Trace<f x :
+     trace x with predicate (fun x -> !flag)>>;;
+f 2;;
+my_flag:=false;;
+f 3;;
+let my_trace_if (p:num -> bool) =
+     <:Trace<f y x : trace x with predicate p>>;;
+let my_predicate x = x=2;;
+my_trace_if my_predicate;;
+f 0 0;;
+f 0 2;;
+let true_pred x = x>1 and false_pred x = x=0;;
+let my_trace' b = 
+  <:Trace<f x : trace x with predicate 
+            (if b then true_pred else false_pred)>>;;
+my_trace' false;;
+f 0;;
+f 2;;
+my_trace' true;;
+f 0;;
+f 2;;
+\end{caml_example}
+
+
+\section{The trace syntax}
+
+\subsection{Syntax definition conventions}
+\paragraph\ 
+The metalanguage used to specify the syntax is based on the
+BNF. The metasymbols have the following meaning:
+
+\begin{tabular}{lll}
+
+ $::=$ & : & is defined as, \\
+ \gramor & : & or, \\
+ $[$ x $]$ & : & 0 or 1 occurrence of x \\ 
+ $($ x $)$ \upstar & : & 0 or more occurrences of x, \\
+ $($ x $)$ \upplus & : & 1  or many occurrences of x, \\
+ $($ x \gramor $\;$ y $)$ & : & x or y, \\
+ \syncat{Name} & : & the non-terminal symbol Name \\
+ \kwd{xyz} & : & the keyword xyz
+
+\end{tabular}
+
+The syntaxes may use any of the CAML lexical units 
+(\lxm{Ident}, \lxm{String}, \lxm{Bool}, \lxm{Infix},
+\lxm{Num}, \lxm{Int} and \lxm{Float}).
+
+ \syncat{Caml expression0} designates a  CAML expression 
+(entry point: Expr0 in the CAML grammar) which is
+a basic lexical unit or a parenthesised expression.
+
+\subsection{Trace syntax}
+\paragraph\ 
+\syncat{Trace} \affect $\ $
+  \syncat{Command} $($ \kwd{and} \syncat{Command} $)$
+                    \upstar
+\vspace{2ex}
+
+\syncat{Command} \affect $\ $
+ \syncat{Function name} $[$ \syncat{Parameters} $]$ 
+                           $[$ \kwd{:} \syncat{Orders list} $]$
+\vspace{2ex}
+
+\syncat{Order list} \affect $\ $
+ \syncat{Order} $($ \kwd{;} \syncat{Order} $)$ \upstar
+\vspace{2ex}
+
+\begin{tabular}{rll}
+
+\syncat{Order} \affect \\
+
+
+\blank  & \kwd{trace} \blank 
+                  & \syncat{Parameters} $[$ \syncat{Trace options} $]$ \\
+        &         & $($ \kwd{,} \syncat{Parameters}  
+                              $[$ \syncat{Trace options} $]$  $)$ \upstar  \\
+\gramor & \kwd{print}
+                  & \syncat{Parameters}  $[$ \syncat{Print options} $]$ \\
+        &         & $($ \kwd{,} \syncat{Parameters}  
+                               $[$ \syncat{Print options} $]$  $)$ \upstar
+                               \\
+\gramor & \kwd{before}
+                  & \syncat{Parameters} \kwd{do} \syncat{Trace expression} \\
+        &         & $($ \kwd{,} \syncat{Parameters} \kwd{do}
+                               \syncat{Trace expression} $)$ \upstar \\
+\gramor & \kwd{after}
+                  & \syncat{Parameters} \kwd{do} \syncat{Trace expression} \\
+        &         & $($ \kwd{,} \syncat{Parameters} \kwd{do}
+                               \syncat{Trace expression} $)$ \upstar \\
+
+\end{tabular}
+\vspace{2ex}
+
+\syncat{Function name} \affect $\ $
+   \lxm{Ident} \gramor $\ $ \kwd{\#}  \syncat{Caml expression0}
+
+\vspace{2ex}
+
+\syncat{Parameters} \affect  $\ ($ \lxm{Ident} $)$ \upstar
+                          $[$ \kwd{...} $]$ 
+                          $($ \lxm{Ident} $)$ \upstar
+                          \gramor \kwd{all}
+
+
+\vspace{2ex}
+
+\syncat{Trace expression} \affect
+
+\begin{tabular}{ll}
+
+  
+\blank   & \kwd{\#}  \lxm{Ident} \\
+
+\gramor  & \kwd{\#}  \syncat{Caml expression0} \\
+\gramor  & \syncat{Caml expression0}  
+                       
+\end{tabular} 
+
+\vspace{2ex}
+
+\syncat{Trace options} \affect
+
+\begin{tabular}{lll}
+
+  
+\blank   & \kwd{false} \\
+
+\gramor  & \kwd{from} $($ \syncat{Function name} $)$ \upplus
+            $[$ \kwd{with} \kwd{predicate} \syncat{Trace expression} $]$ \\
+\gramor  & \kwd{with} \kwd{predicate} \syncat{Trace expression}
+            $[$ \syncat{from} $($ \syncat{Function name} $)$ \upplus $]$
+                       
+\end{tabular}
+\vspace{2ex}
+
+
+\syncat{Print options} \affect
+
+\begin{tabular}{lll}
+
+\gramor & \kwd{never} \\
+\gramor & \kwd{with} \syncat{Trace expression} \\
+\gramor & \kwd{with} \kwd{raw}
+
+\end{tabular}
+\vspace{2ex}
+
+
+\subsection{The syntax semantics}
+\paragraph\ 
+The grammar ``Trace'' returns a CAML expression,
+ which is evaluated at toplevel. The trace mechanism needs {\em the name} of
+ the traced function. So if \syncat{function name} is an \lxm{Ident}, the
+ returned value is the corresponding string. On the other hand, 
+if \syncat{Trace expression} is an \lxm{Ident} then the returned value is the
+corresponding CAML variable.
+
+\begin{caml_example*}
+open_vbox 0;
+print_string"#pretty();;";print_cut();
+message"#<:Trace<f  ... x : trace x with predicate p>>;;";
+print_caml_syntax
+(ML
+<:Caml:Expr<
+ <:Trace<f ... x : trace x with predicate p>>
+>>);
+print_newline();;
+\end{caml_example*}
+
+All the CAML expressions and identifiers following the symbol \verb"#" are
+evaluated, just after the parsing. Typechecking errors concerning them are
+reported by the toplevel during the evaluation of the trace call.
+\begin{caml_example}
+<:Trace<#f x : trace x with predicate (fun x -> y)>>;;
+\end{caml_example}
+
+\begin{caml_eval}
+untrace();;
+\end{caml_eval}

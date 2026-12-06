@@ -1,0 +1,51 @@
+\section{Patterns}
+\label{Pat}
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Pat} & \affect & \syncat{Pat5} \kwd{as} \syncat{MLIdent2} \\
+        & \gramor & \syncat{Pat5}
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Pat5} & \affect & \syncat{Pat4} (``\verb~|~'' \syncat{Pat4})\upplus\\
+        & \gramor & \syncat{Pat4} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Pat4} & \affect & \syncat{Pat4} \kwd{,} \syncat{Pat4} \\
+        & \gramor & \syncat{Pat4} \kwd{::} \syncat{Pat4} \\
+        & \gramor & \syncat{Pat4} \syncat{INFIX} \syncat{Pat4} \\
+        & \gramor & \syncat{Pat1} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Pat1} & \affect & (\syncat{Constructor} \gramor \syncat{MLIdent2}) \syncat{Pat0} \\
+        & \gramor & \kwd{dynamic} \syncat{Pat0}\\
+        & \gramor & \syncat{Pat0} \\
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Pat0} & \affect & \syncat{Constant} \\
+        & \gramor & \kwd{\_}\\
+        & \gramor & \kwd{-} \syncat{NUM} \\ % with precedence uminus
+        & \gramor & \syncat{Constructor} \\
+        & \gramor & \syncat{MLIdent2} \\
+        & \gramor & \kwd{\#} \syncat{Expr0} \\
+        & \gramor & \kwd{[} \syncat{Pat} (\kwd{;} \syncat{Pat})\upstar \kwd{]}\\
+        & \gramor & ``\verb~{~'' \syncat{Labpat} (\kwd{;} \syncat{Labpat} )\upstar ``\verb~}~''\\
+        & \gramor & \kwd{(} \syncat{Pat} \kwd{)}\\
+        & \gramor & \kwd{(} \syncat{Pat} \kwd{:} \syncat{Type} \kwd{)}\\
+        & \gramor & \syncat{Pat0} \kwd{at} \syncat{MLIdent} \\
+        & \gramor & \syncat{Olprogram} \\
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Labpat} & \affect & \syncat{IDENT} \kwd{=} \syncat{Pat} \\
+        & \gramor & \syncat{IDENT} \\
+        & \gramor & \kwd{\_}\\
+\end{tabular}

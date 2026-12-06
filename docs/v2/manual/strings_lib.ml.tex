@@ -1,0 +1,231 @@
+\chapter{String Utilities}
+\index{String Utilities}
+
+This package, named \verb|"strings.ml"|, from the CAML library provides
+some non standard functions useful for string operations.
+
+\section{Character operations}
+\index{Character operations}
+Common punctuation marks are recorded in a variable:
+\begin{verbatim}
+#punctuation;;
+";,.:?!" : string
+\end{verbatim}
+
+\index{\verb"is_letter"}
+\glossary{\verb"is_letter : (string -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+is_letter : (string -> bool)
+\end{verbatim}
+Tests if a character string is a letter.
+
+\index{\verb"substitute_char"}
+\glossary{\verb"substitute_char :
+(string -> string -> string -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+substitute_char :
+(string -> string -> string -> num -> string)
+\end{verbatim}
+\verb"substitute_char c s' s n" substitutes all the occurrences
+ (starting from position \verb"n") of the character \verb"c" in the string
+\verb"s" by the string \verb"s'".
+\begin{verbatim}
+#substitute_char "i" "la" "oui monsieur" 0;;
+"oula monslaeur" : string
+\end{verbatim}
+
+\section{Word operations}
+\index{Word operations}
+\index{\verb"in_string"}
+\glossary{\verb"in_string : (string -> string -> string -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+in_string : (string -> string -> string -> num -> string)
+\end{verbatim}
+\verb"in_string char1 char2 s n" extracts the first occurrence of a substring of
+\verb"s", matching \verb"char1*char2" (where \verb"*" stands
+ for any number of any character),
+ starting from position \verb"n".
+
+Example:
+\begin{verbatim}
+#let word = in_string space_char space_char;;
+Value word = <fun> : (string -> num -> string)
+
+#word "to to ti" 1;;
+"to" : string
+\end{verbatim}
+
+
+\index{\verb"following_word"}
+\glossary{\verb"following_word : (string -> num -> string)"}
+\index{\verb"rev_split_string"}
+\glossary{\verb"rev_split_string :
+(string -> string -> string -> string list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+following_word : (string -> num -> string)
+rev_split_string :
+(string -> string -> string -> string list)
+\end{verbatim}
+\verb"rev_split_string sep single_word s" splits the string \verb"s"
+ into words some are separated by any character belonging to \verb"sep"
+  some are single characters (belonging to \verb"single_word").
+ Result is in reverse
+order (due to the algorithm used) and no \verb"rev" is done since it
+may be convenient (or indifferent) to get this order.
+
+\par\noindent
+Example:
+
+\verb|rev_split_string (space_chars^punctuation) "" s| splits s into words
+ regardless of punctuation chars:
+\begin{verbatim}
+# rev_split_string (space_chars^ punctuation) """oui,monsieur";;
+["monsieur"; "oui"] : string list
+\end{verbatim}
+
+\index{\verb"rev_split_words"}
+\glossary{\verb"rev_split_words : (string -> string list)"}
+\index{\verb"split_words"}
+\glossary{\verb"split_words : (string -> string list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+rev_split_words : (string -> string list)
+split_words : (string -> string list)
+\end{verbatim}
+\verb"rev_split_words" is equivalent to:
+\begin{verbatim}
+let rev_split_words = rev_split_string space_chars punctuation;;
+\end{verbatim}
+and returns punctuation chars as single words of the result.
+
+\begin{verbatim}
+#split_words "oui,monsieur";;
+["oui"; ","; "monsieur"] : string list
+\end{verbatim}
+
+\section{Scanning strings}
+\index{Scanning strings}
+\paragraph\ 
+These functions extend the capabilities of some standard CAML functions
+to lists of strings. For instance the two following primitives extend
+respectively \verb"scan_string" and \verb"index_string":
+\index{\verb"lscan_string"}
+\glossary{\verb"lscan_string : (string -> string list -> num * string)"}
+\index{\verb"lindex_string"}
+\glossary{\verb"lindex_string :
+(string -> string list -> num -> num * string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+lscan_string : (string -> string list -> num * string)
+lindex_string :
+(string -> string list -> num -> num * string)
+\end{verbatim}
+\begin{itemize}
+\item \verb"lscan_string s sl" finds in \verb"s" the first occurrence
+ of one of the strings of the list of strings \verb"sl"
+   (if two strings of \verb"sl" match the same position the longer is
+choosen).
+\item \verb"lindex_string s sl n" finds in \verb"s"
+ the first occurrence of one of the strings of
+   the list of strings \verb"sl", starting from position \verb"n"
+   (if two strings of \verb"sl" match the same position the longer is
+choosen).
+\end{itemize}
+
+\begin{verbatim}
+#lscan_string
+#("Un matin il s'e'veille avec cette pense'e\L"^
+# "Jeunesse aux jours dore's, je t'ai donc de'pense'e !\L"^
+# "V. Hugo")
+#["je";"tu";"il"];;
+(9,"il") : (num * string)
+
+#lindex_string
+#("La transitivite' se de'finit par la proprie'te' \L"^
+# "qu'a` un proce`s, e'voque' par un verbe, d'e^tre de'crit \L"^
+# "alternativement du point de vue du sujet (agent) et du point \L"^
+# "de vue de l'objet (patient). (Wagner et Pinchon)")
+#["le";"la";"\L";"un";"de";"du"] 0;;
+(20,"de") : (num * string)
+\end{verbatim}
+
+\index{\verb"prefix_index_string"}
+\glossary{\verb"prefix_index_string :
+(string -> string list -> num -> num * string)"}
+\index{\verb"prefix_string"}
+\glossary{\verb"prefix_string : (string -> string list -> num * string)"}
+\index{\verb"find_which_string"}
+\glossary{\verb"find_which_string :
+(string list -> string * num -> num * string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix_index_string :
+(string -> string list -> num -> num * string)
+prefix_string : (string -> string list -> num * string)
+find_which_string :
+(string list -> string * num -> num * string)
+\end{verbatim}
+\begin{itemize}
+\item \verb"prefix_index_string s sl n" returns the pair of a string and its
+length. This string is the longest prefix of \verb"s" equal to a string
+of \verb"sl", starting from \verb"n". If there is no such prefix it
+returns the pair \verb|(0,"")|.
+\item \verb"prefix_string s sl n" returns the pair of a string and its
+length. This string is the longest prefix of \verb"s" equal to a string
+of \verb"sl".
+\item \verb"find_which_string sl (s,n)" finds which string of the list of strings
+\verb"sl" matches \verb"s" starting from character \verb"n" .
+\end{itemize}
+\begin{verbatim}
+#prefix_index_string
+# "Mais une exception n'infirme pas une re`gle elle la confirme."
+# ["Wagner et Pinchon";"Grammaire du francais";"P 284";
+#  "con";"infirme";"confirme";"exc";"excep";"exception"]
+# 9;;
+(9,"exception") : (num * string)
+
+#find_which_string
+# ["vous";"obligera";"o";"obli";"obliger"]
+# ("Je vous obligerais bien a` lire cette ligne !",8);;
+(8,"obligera") : (num * string)
+\end{verbatim}
+

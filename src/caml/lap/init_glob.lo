@@ -1,0 +1,91 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "../lo/init_glob.lo")
+(ml_iappl load_global_types
+ '(#["symbol_table" 0 () (5) (CRecord_variant 9 ("Table_name" (() . 0) "->" ("string") ("symbol_table")) ("Environment_tag" (() . 0) "->" ("sym_table_tag") ("symbol_table")) ("Open" (() . 0) "->" ("bool") ("symbol_table")) ("Values" (() . 0) "->" ("vect" ("obj")) ("symbol_table")) ("Types" (() . 0) "->" ("vect" ("obj")) ("symbol_table")) ("Labels" (() . 0) "->" ("vect" ("obj")) ("symbol_table")) ("Abbrev_rules" (t . 0) "->" ("abbrev_rules") ("symbol_table")) ("Infixes" (() . 0) "->" ("ref" ("list" ("string"))) ("symbol_table")) ("Length" (() . 0) "->" ("int") ("symbol_table")))]
+#["abbrev_rules" 0 () (5) (CRecord_variant 4 ("Active_rules" (t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules")) ("Inactive_rules" (t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules")) ("Constant_rules" (t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules")) ("Basic_rules" (t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules")))]
+))
+(ml_iappl load_global_label
+ '("Active_rules"
+((0 t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules"))
+))
+(ml_iappl load_global_label
+ '("Inactive_rules"
+((1 t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules"))
+))
+(ml_iappl load_global_label
+ '("Constant_rules"
+((2 t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules"))
+))
+(ml_iappl load_global_label
+ '("Basic_rules"
+((3 t . 0) "->" ("list" ("*" ("gtype") ("gtype"))) ("abbrev_rules"))
+))
+(ml_iappl load_global_label
+ '("Table_name"
+((0 () . 0) "->" ("string") ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Environment_tag"
+((1 () . 0) "->" ("sym_table_tag") ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Open"
+((2 () . 0) "->" ("bool") ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Values"
+((3 () . 0) "->" ("vect" ("obj")) ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Types"
+((4 () . 0) "->" ("vect" ("obj")) ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Labels"
+((5 () . 0) "->" ("vect" ("obj")) ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Abbrev_rules"
+((6 t . 0) "->" ("abbrev_rules") ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Infixes"
+((7 () . 0) "->" ("ref" ("list" ("string"))) ("symbol_table"))
+))
+(ml_iappl load_global_label
+ '("Length"
+((8 () . 0) "->" ("int") ("symbol_table"))
+))
+(ml_loader '(
+102
+(mov '() a2)
+(mov '4 a1)
+(jcall makevector)
+(mov '() a2)
+(hpmovx a2 a1 '1)
+(mov '() a2)
+(hpmovx a2 a1 '2)
+(mov '() a2)
+(hpmovx a2 a1 '3)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"empty_abbrev_rules" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("empty_abbrev_rules"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("abbrev_rules")
+))
+(file_loaded "../lo/init_glob.lo")

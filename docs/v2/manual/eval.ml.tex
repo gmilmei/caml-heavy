@@ -1,0 +1,87 @@
+\chapter{Evaluation functions}
+\label{eval}
+\index{Evaluation functions}
+\index{eval}
+\index{Syntax evaluation}
+
+Some evaluation functions are available in CAML. They mainly take a piece of
+CAML abstract syntax (possibly under some concrete form) and return a value
+imbedded inside a dynamic value (cf. chapter \ref{dynamics}). Coercions
+are then necessary in order to retrieve the static type of the result.
+
+\section{Abstract syntax evaluation}
+\label{eval_syntax}
+\index{Abstract syntax evaluation}
+
+The basic evaluation function is:
+\begin{verbatim}
+eval_syntax : (ML -> dyn)
+\end{verbatim}
+It takes a value of type \verb"ML" and evaluates it:
+\begin{verbatim}
+#eval_syntax  (MLapply
+#              (MLvar "+",
+#               MLpair (MLconst (mlnum 1),
+#                       MLconst (mlnum 2)),[]));;
+(dynamic (3 : num)) : dyn
+\end{verbatim}
+This example could also be written by using the \verb"Caml" grammar:
+\begin{verbatim}
+#eval_syntax <:Caml:Expr<1+2>>;;
+(dynamic (3 : num)) : dyn
+\end{verbatim}
+Free variables of the program to be evaluated take their value in the
+global environment:
+\begin{verbatim}
+#let x=1;;
+Value x = 1 : num
+
+#eval_syntax <:Caml:Expr<x+2>>;;
+(dynamic (3 : num)) : dyn
+
+#let x=true in eval_syntax <:Caml:Expr<x-1>>;;
+(dynamic (0 : num)) : dyn
+\end{verbatim}
+Execution exceptions may be trapped by the adequate handler:
+\begin{verbatim}
+#try eval_syntax <:Caml:Expr<raise (failure "evaluation failed")>>
+#with failure s -> dynamic s;;
+(dynamic ("evaluation failed" : string)) : dyn
+\end{verbatim}
+Type errors may also be handled by using a {\em catch all} handler, but
+error messages cannot be inhibited:
+\begin{verbatim}
+#try eval_syntax <:Caml:Expr<1+true>> with _ -> dynamic 0;;
+
+line 1: ill-typed phrase, the constant true of type bool
+cannot be used with type instance num in 1+true
+1 error in typechecking
+(dynamic (0 : num)) : dyn
+\end{verbatim}
+
+The function \verb"eval_syntax" may of course be composed with a
+user-defined parser such as:
+\begin{verbatim}
+let my_evaluation_function = eval_syntax o my_parser;;
+\end{verbatim}
+
+\section{Concrete syntax evaluation}
+\label{eval_string}
+\index{Concrete syntax evaluation}
+
+The function \verb"eval_string" takes a string as argument and returns a
+dynamic value. The string is supposed to contain a valid CAML expression
+under concrete form.
+\begin{verbatim}
+#eval_string "1+2";;
+(dynamic (3 : num)) : dyn
+
+#eval_string "let x=2 in x+1";;
+(dynamic (3 : num)) : dyn
+\end{verbatim}
+Note that in this case, the parsing of the string occurs at run time, and
+syntax errors may then occur at this time.
+
+The function \verb"eval_string" is nothing but the composition of the
+evaluation function describe above and the CAML parser for toplevel expressions
+in strings.

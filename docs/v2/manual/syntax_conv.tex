@@ -1,0 +1,25 @@
+\section{Syntax definition conventions}
+\paragraph\ 
+The metalanguage used to specify the syntax is based on the
+BNF. The metasymbols have the following meaning:
+
+\begin{tabular}{lll}
+
+ $::=$ & : & is defined as, \\
+ \gramor & : & or, \\
+ $[$ x $]$ & : & 0 or 1 occurrence of x \\ 
+ $($ x $)$ \upstar & : & 0 or more occurrences of x, \\
+ $($ x $)$ \upplus & : & 1  or many occurrences of x, \\
+ $($ x \gramor $\;$ y $)$ & : & x or y, \\
+ \syncat{Name} & : & the non-terminal symbol Name \\
+ \kwd{xyz} & : & the keyword xyz
+
+\end{tabular}
+
+The syntaxes may use any of the CAML lexical units 
+(\lxm{Ident}, \lxm{String}, \lxm{Bool}, \lxm{Infix},
+\lxm{Num}, \lxm{Int} and \lxm{Float}).
+
+ \syncat{Caml expression0} designates a  CAML expression 
+(entry point: Expr0 in the CAML grammar) which is
+a basic lexical unit or a parenthesised expression.

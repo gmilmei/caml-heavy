@@ -1,0 +1,141 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "/home/margaux/formel2/caml/V3.1/user_lib/GRAPHICS/src/paint.lo")
+(ml_iappl load_import_signature
+ '(#[() () ()]
+))
+(ml_iappl load_global_types
+ '(#["color" 0 () (0 4) #[() ("Rgb" "Hsb") (("Gra" . 4)) (("Rgb" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("float") ("*" ("float") ("float"))) ("color")) ("Hsb" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("float") ("*" ("float") ("float"))) ("color")) ("Gra" #[1 (Superfluous_constructor 4) Passive ()] "->" ("float") ("color")))]]
+))
+(ml_iappl load_global_valtype
+ '("Rgb"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("float") ("*" ("float") ("float")))
+("color")
+))
+(ml_iappl load_global_valtype
+ '("Hsb"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("float") ("*" ("float") ("float")))
+("color")
+))
+(ml_iappl load_global_valtype
+ '("Gra"
+#[1 (Superfluous_constructor 4) Passive ()]
+"->"
+("float")
+("color")
+))
+(ml_iappl load_global_types
+ '(#["linecap" 0 () (3) #[("Buttcap" "Squarecap" "Roundcap") () () (("Buttcap" #[1 0 Passive ()] "linecap") ("Squarecap" #[1 1 Passive ()] "linecap") ("Roundcap" #[1 2 Passive ()] "linecap"))]]
+))
+(ml_iappl load_global_valtype
+ '("Buttcap"
+#[1 0 Passive ()]
+"linecap"
+))
+(ml_iappl load_global_valtype
+ '("Squarecap"
+#[1 1 Passive ()]
+"linecap"
+))
+(ml_iappl load_global_valtype
+ '("Roundcap"
+#[1 2 Passive ()]
+"linecap"
+))
+(ml_iappl load_global_types
+ '(#["linejoin" 0 () (3) #[("Beveljoin" "Roundjoin" "Miterjoin") () () (("Beveljoin" #[1 0 Passive ()] "linejoin") ("Roundjoin" #[1 1 Passive ()] "linejoin") ("Miterjoin" #[1 2 Passive ()] "linejoin"))]]
+))
+(ml_iappl load_global_valtype
+ '("Beveljoin"
+#[1 0 Passive ()]
+"linejoin"
+))
+(ml_iappl load_global_valtype
+ '("Roundjoin"
+#[1 1 Passive ()]
+"linejoin"
+))
+(ml_iappl load_global_valtype
+ '("Miterjoin"
+#[1 2 Passive ()]
+"linejoin"
+))
+(ml_iappl load_global_types
+ '(#["linestyle" 0 () (5) (CRecord_variant 4 ("linewidth" (() . 0) "->" ("float") ("linestyle")) ("linecap" (() . 0) "->" ("linecap") ("linestyle")) ("linejoin" (() . 0) "->" ("linejoin") ("linestyle")) ("dashpattern" (() . 0) "->" ("list" ("int")) ("linestyle")))]
+))
+(ml_iappl load_global_label
+ '("linewidth"
+((0 () . 0) "->" ("float") ("linestyle"))
+))
+(ml_iappl load_global_label
+ '("linecap"
+((1 () . 0) "->" ("linecap") ("linestyle"))
+))
+(ml_iappl load_global_label
+ '("linejoin"
+((2 () . 0) "->" ("linejoin") ("linestyle"))
+))
+(ml_iappl load_global_label
+ '("dashpattern"
+((3 () . 0) "->" ("list" ("int")) ("linestyle"))
+))
+(ml_iappl load_global_types
+ '(#["fillstyle" 0 () (3) #[("Nzfill" "Eofill") () () (("Nzfill" #[1 0 Passive ()] "fillstyle") ("Eofill" #[1 1 Passive ()] "fillstyle"))]]
+))
+(ml_iappl load_global_valtype
+ '("Nzfill"
+#[1 0 Passive ()]
+"fillstyle"
+))
+(ml_iappl load_global_valtype
+ '("Eofill"
+#[1 1 Passive ()]
+"fillstyle"
+))
+(ml_iappl load_global_types
+ '(#["clipstyle" 0 () (3) #[("Nzclip" "Eoclip") () () (("Nzclip" #[1 0 Passive ()] "clipstyle") ("Eoclip" #[1 1 Passive ()] "clipstyle"))]]
+))
+(ml_iappl load_global_valtype
+ '("Nzclip"
+#[1 0 Passive ()]
+"clipstyle"
+))
+(ml_iappl load_global_valtype
+ '("Eoclip"
+#[1 1 Passive ()]
+"clipstyle"
+))
+(ml_iappl load_global_types
+ '(#["graphic_state" 0 () (5) (CRecord_variant 6 ("color" (t . 0) "->" ("color") ("graphic_state")) ("linewidth" (t . 0) "->" ("float") ("graphic_state")) ("linecap" (t . 0) "->" ("linecap") ("graphic_state")) ("linejoin" (t . 0) "->" ("linejoin") ("graphic_state")) ("dashpattern" (t . 0) "->" ("list" ("int")) ("graphic_state")) ("fillstyle" (t . 0) "->" ("fillstyle") ("graphic_state")))]
+))
+(ml_iappl load_global_label
+ '("color"
+((0 t . 0) "->" ("color") ("graphic_state"))
+))
+(ml_iappl load_global_label
+ '("linewidth"
+((1 t . 0) "->" ("float") ("graphic_state"))
+))
+(ml_iappl load_global_label
+ '("linecap"
+((2 t . 0) "->" ("linecap") ("graphic_state"))
+))
+(ml_iappl load_global_label
+ '("linejoin"
+((3 t . 0) "->" ("linejoin") ("graphic_state"))
+))
+(ml_iappl load_global_label
+ '("dashpattern"
+((4 t . 0) "->" ("list" ("int")) ("graphic_state"))
+))
+(ml_iappl load_global_label
+ '("fillstyle"
+((5 t . 0) "->" ("fillstyle") ("graphic_state"))
+))
+(ml_iappl end_module
+ '((MLtype_spec (MLunknown_type "color" ()) (MLunknown_type "linestyle" ()) (MLunknown_type "linecap" ()) (MLunknown_type "linejoin" ()) (MLunknown_type "clipstyle" ()) (MLunknown_type "fillstyle" ()) (MLunknown_type "graphic_state" ()))
+))
+(file_loaded "/home/margaux/formel2/caml/V3.1/user_lib/GRAPHICS/src/paint.lo")

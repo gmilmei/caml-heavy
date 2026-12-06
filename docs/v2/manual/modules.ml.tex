@@ -1,0 +1,465 @@
+\chapter{Separate Compilation}
+\index{Compilation (Separate)}
+\paragraph\ 
+CAML provides a very simple system of modules, whose principal aim is
+to ensure separate compilation and to facilitate the organization of
+large programs into separate units.
+
+Each module is composed of three
+parts: import interface, body and export interface.
+ The import interface serves 
+to make the module into an independent unit that can be compiled separately:
+it specifies the type information necessary to compile the module body. 
+The body is composed of a sequence of CAML phrases. The export interface
+specifies the body components which will be available
+at top-level after linking the module.
+   
+Through its interfaces, we can regard a module as an isolated
+environment which communicates with its enclosing one:
+importing information about objects it needs, and  exporting
+some of its components to make them available in the environment where
+they will be used.
+To deal with a  large system, we split it into modules that can be compiled 
+in isolation. Afterwards we link these modules and incrementally build 
+the environment corresponding to the whole program.
+In the following sections, we will show how to define and use modules in CAML.
+ 
+\section{Syntax of Modules}
+\index{Syntax of Modules}
+\index{Modules (Syntax)}
+\paragraph\ 
+An informal syntax for modules is described by the following grammar. The
+syntactic categories are written in italics.
+
+\small
+\begin{tabular}{lrl}
+\syncat{module}  & \affect & \kwd{module}\ \syncat{ident} 
+                             \verb"[" \syncat{import} \verb"]" \kwd{;;} \\
+  	         &         & \hspace{.1in} \syncat{body}   \\
+                 &         & \kwd{end}\ \kwd{module}\ 
+                             \verb"[" \syncat{export} \verb"]" \kwd{;;} \\
+\end{tabular}
+
+\begin{tabular}{lrl}
+\syncat{import}      
+         & \affect & \kwd{using}\ \syncat{imp\_specs} 
+                     \verb"[" \kwd{from}\ \syncat{string\_list} 
+                     \verb"]" \kwd{;;} \\
+\syncat{imp\_specs}  
+         & \affect & \kwd{type} \syncat{ty\_spec} 
+                     \verb"[" \kwd{;} \syncat{imp\_specs} 
+                     \verb"]" \\
+ 	 & \gramor & \kwd{value} \syncat{val\_spec} 
+                     \verb"[" \kwd{;} \syncat{imp\_specs} \verb"]" \\
+	 & \gramor & \kwd{exception} \syncat{exc\_spec} 
+                     \verb"[" \kwd{;} \syncat{imp\_specs} \verb"]" \\
+
+\syncat{val\_spec} 
+         & \affect & \syncat{ident} \kwd{:} \syncat{ty} \verb"[" 
+                     \kwd{and} \syncat{val\_spec} \verb"]" \\
+
+\syncat{ty\_spec}  
+         & \affect & \syncat{ident} \verb"[" \syncat{args} \verb"]" \\
+         & \gramor & \syncat{ty\_decl} \\
+
+\syncat{exc\_spec} 
+         & \affect & \syncat{exc\_decl}  \\
+\\
+\syncat{export} 
+         & \affect & \kwd{with}\ \syncat{exp\_specs} \\
+
+\syncat{exp\_specs}
+         & \affect & \kwd{type}\ \syncat{ident} 
+                     $($ \kwd{and} \syncat{ident} $)$ \upstar \\
+         & \gramor & \kwd{exception}\ \syncat{ident} 
+                     $($ \kwd{and} \syncat{ident} $)$ \upstar \\
+         & \gramor & \kwd{value}\ \syncat{ident} 
+                     $($ \kwd{and} \syncat{ident} $)$ \upstar \\
+\\
+$body$   & \affect & $sequence$ $of$ $CAML$ $phrases$
+\end{tabular}\\
+\normalsize
+
+Note that this syntax does not allow modules to be nested.
+In the following example we define a module which imports a type 
+and a function defining an order relation over it. It
+implements functions for ordered insertion and for sorting lists
+of the imported type. As result, the sorting function is exported.
+
+\small
+\begin{verbatim}
+module Order
+ using  type elem;
+        value  leq : elem & elem -> bool;;
+  let rec insert x =
+    fun []     -> [x]
+     |  (y::l) -> if leq(x,y) then x::y::l
+                   else y::(insert x l);;
+  let rec sort =
+    fun []     -> []
+     |  (x::l) -> insert x (sort l);;
+end module
+ with value sort;;
+\end{verbatim}
+\normalsize
+
+\section{Using Modules}
+\index{Using Modules}
+\paragraph\ 
+We use modules in CAML to compile separately programs and to build
+systems out of these parts. In their utilisation two 
+phases can be distinguished: compiling and 
+linking. Compilation of a module defines a  
+new typecheking
+environment composed of a standard prelude augmented with the module's 
+import specification. Linking forces the match of the module's import
+ specification with the
+current environment. In case of success the body and the current
+environment are linked and the top-level is  increased with the declarations
+listed in the export. We shall examine below these two phases in detail.
+
+\section{Compiling Modules}
+\index{Compiling Modules}
+\paragraph\ 
+A module in CAML is always compiled separetely. As first step
+the import specification is typechecked in a standard prelude environment
+composed only of predefined primitives and types. The body
+ typechecking and compilation proceed in
+this prelude augmented with the import specification, and once this is done
+the legality of the export specification
+(when it exists) is verified. Intuitively, an export specification
+is legal if it specifies only symbols local to the body and depending
+only on types in the import or in the export parts. Consider a module
+ $M$ with import 
+specification $I$, body $B$ and export $E$:
+
+\small
+\begin{verse}
+\verb"module" \verb"M" \verb"using" $I$ \verb";;" \\
+\hspace{.2in} $B$\\
+\verb"end" \verb"module" \verb"with" $E$ \verb";;"\\
+\end{verse}
+\normalsize
+
+We denote  by $P$ the standard prelude environment and by $+$ the operation
+of increasing an environment with another one. We say that a type $\tau$ can
+be exported from $M$ if $\tau$ depends only on types in the 
+prelude or on imported types or on types already 
+exported, i.e., on types in $P + I + E$. We say that the export
+specification $E$ is well-typed in $M$ if for
+each symbol specified in $E$ as:
+\begin{itemize}
+\item \mbox{\small \verb"value" $v$}, then $v$ is defined
+in $B$ as a value with type $\tau$ and $\tau$ can be exported
+\item \mbox{\small \verb"exception" $x$}, then $x$  is defined
+in $B$ as an exception with type $\tau$ and  $\tau$ can be exported
+\item \mbox{\small \verb"type" $t$}, then $t$ has been defined in
+$B$ as a type and each type involved in its definition can be exported
+\end{itemize}
+Note that this definition prevents from exporting symbols appearing
+in the import specification, which guarantees not redefining imported types
+when loading.
+
+The following module defines a factorial
+function which needs an external function \verb"decrm" that we forget to 
+specify in the import interface. As result we shall not be able to typecheck
+the module's body.
+
+\small
+\begin{verbatim}
+#let decrm = fun x -> x-1;;
+Value decrm = <fun> : (num -> num)
+
+#module Fact;;
+
+# let rec fact = fun 0 -> 1 
+#                 | n -> n *(fact (decrm n));;
+
+line 2: unbound variable decrm in fact (decrm n)
+1 error in typechecking
+
+Typecheck Failed
+
+#end module
+# with value  fact;;
+Invalid export query :
+unbound value fact in current module
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+\normalsize
+
+The following is an example of illegal export specification. 
+The value \verb"f" depends on the local type \verb"t" which is not exported,
+and the value \verb"x" is not local to the module.
+ 
+\small
+\begin{verbatim}
+module Ill_export 
+ using value x:string;;
+  type t = C of string;;
+  let  f s = C s;;
+end module
+ with value x and f;;
+\end{verbatim}
+\normalsize
+
+The systems reports the error:
+
+\small
+\begin{verbatim}
+#compil"aux/ill_export";;
+
+
+Type t defined
+     C : (string -> t)
+
+Value f : (string -> t)
+
+Invalid export query :
+unbound value x in current module
+value  f cannot be exported :
+ f of type (string -> t)
+ requires type t to be exported
+2 errors in typechecking
+
+Typecheck Failed
+
+Evaluation Failed: compile_source /usr/local/caml/V2-6.1/doc/manual/aux/ill_export.ml
+\end{verbatim}
+\normalsize
+
+A module can be written interactively or put in a file to be compiled. In the
+latter case the command  \verb"compil" can be used to produce a code file 
+which  can be loaded afterwards. This is the right command to use when we 
+really want to do separate compilation, if for instance, we want 
+to link only when building the whole system or if we simply do not want
+to matter about the current environment at each compilation step.
+Note the utilisation of \verb"compil" in this last example.
+
+\section{Linking Modules}
+\index{Linking Modules}
+\paragraph\ 
+To link a module, we can load a compiled code file (generated by \verb"compil"), we can write it interactively, or we can load a source file
+containing it. In the former case the whole compilation takes place
+independently of the linking. In the two latter, compilation and
+linking are both done, as it happens with toplevel phrases.
+In both cases the matching between the current loading environment and the
+module's import interface is verified. An environment $e$ 
+matches an import specification $I$
+if for each symbol specified in $I$ as:
+\begin{itemize}
+\item \mbox{\small{\verb"value" $x$ \verb":" $\tau$}}, then there is 
+   a value $x$ in $e$ with type $\tau^{\prime}$ and
+   $\tau^{\prime}$ is at least as polymorphic as $\tau$
+\item \mbox{\small \verb"exception" $x$ \verb"of" $\tau$}, then
+    there is an exception $x$ in $e$ with
+    type $\tau^{\prime}$ and $\tau^{\prime}$ and $\tau$ are equal after
+    expansion of all type abbreviations
+\item \mbox{\small \verb"type" \verb"[" $args$ \verb"]" $t$ 
+    \verb"=" {\em D}}, then 
+    there is a type $t$ in $e$ and 
+    if $n$ is the number of variables in $args$ and $n^{\prime}$
+    is the number of arguments of $t$ in $e$ then $n$ and $n^{\prime}$
+    are equal. Additionally, if $t$ was defined in $e$ by {\em D'} then
+    {\em D} and {\em D'} are syntactically identical modulo renaming
+    of type variables and once all
+    type abbreviation have been expanded
+\item  \mbox{\small \verb"type" \verb"[" $args$ \verb"]" $t$}, then there is a 
+    type $t$ in $e$
+    and if $n$ is the number of variables in $args$ and $n^{\prime}$
+    is the number of arguments of $t$ in $e$ then $n$ and $n^{\prime}$
+    are equal
+\end{itemize}
+
+The following is an example of successful loading of a file containing
+compiled code corresponding to the module \verb"Order" seen previously,
+where
+the type \verb"elem" is instantiated by integers.
+
+\small
+\begin{verbatim}
+#type elem == num;;
+Type elem abbreviates num
+
+#let leq = prefix <=;;
+Value leq = <fun> : (elem * elem -> bool)
+
+#load"aux/order";;
+/usr/local/caml/V2-6.1/doc/manual/aux/order.lo loaded
+() : unit
+
+#sort;;
+<fun> : (elem list -> elem list)
+\end{verbatim}
+\normalsize
+
+Given the module:
+
+\small
+\begin{verbatim}
+module A
+ using type t = C1 of bool | C2 of string
+       and  q = {L1 : bool};
+       value f : 'a -> 'a
+       and   g : t -> bool;;
+end module;;
+
+     
+\end{verbatim}
+\normalsize
+
+An example of a mismatching environment of loading is:
+
+\small
+\begin{verbatim}
+#type t = C1 of bool and q == bool & string;;
+Type t defined
+     C1 : (bool -> t)
+Type q abbreviates (bool * string)
+
+#let f x = not x;;
+Value f = <fun> : (bool -> bool)
+
+#load"aux/a";;
+
+
+
+signature mismatch, unbound value g 
+
+signature mismatch, unbound constructor C2  in type t
+
+signature mismatch,
+current q binding must be a record type binding
+
+signature mismatch,
+f has an instance of type:
+(bool -> bool)
+which should match :
+'a -> 'a
+
+/usr/local/caml/V2-6.1/doc/manual/aux/a.ml loaded
+() : unit
+\end{verbatim}
+\normalsize
+\par\noindent
+\begin{bf}
+Anomalies:
+\end{bf}
+
+These rules seem quite natural, but unfortunately they are not sufficient
+to describe the specification of the proper environment in which a module
+will be loaded. Because of the last one, there are cases in which an 
+environment matches an 
+import specification and nevertheless
+they cannot be linked.
+To understand how this can happen, we must remark that in separate
+compilation not only type information is extracted from an import
+specification but also value representations are chosen for compiling
+construction or destruction of values on user defined types.
+ When matching a type declaration with an import
+type specification  the value representation for both types
+must be the same.
+
+We refer to type specifications introduced by \verb"type" $x$
+as type parameters, since they can be matched by any type declaration.
+In the current implementation, incompatibilities of representations
+can occasionally arise when matching with an import containing 
+type parameters and type
+specifications depending on them, as in the example:
+
+\small
+\begin{verbatim}
+module Problem
+  using type q;
+        type t = C1 of q | C2 of int;;
+end module;;
+\end{verbatim}
+\normalsize
+
+Because of optimisations done in value representation, the representation
+ for values of type $t$ chosen with the knowledge of 
+the representation for values of type $q$
+can be different of the one chosen without any information about $q$.
+When linking the module above with the environment containing the 
+following declaration, the system  reports a representation mismatch.
+
+\small
+\begin{verbatim}
+#type q = C of string
+#and  t = C1 of q | C2 of int;;
+Warning: type q redefined
+Warning: type t redefined
+Type q defined
+     C : (string -> q)
+Type t defined
+     C1 : (q -> t)
+   | C2 : (int -> t)
+
+#load"aux/problem";;
+
+
+signature mismatch,
+representation mismatch for constructor C1 in type t
+1 error in typechecking
+
+Typecheck Failed
+
+Evaluation Failed: load_code /usr/local/caml/V2-6.1/doc/manual/aux/problem.lo
+\end{verbatim}
+\normalsize
+
+We do not want to change the import match rules to take account of these 
+problems because it would make them implementation dependent,
+but we do not want either to completely avoid the
+ possibility of parametrizing a module by any type implemention. 
+As in CAML we have found that in practice the  
+representation mismatch errors arise rarely,
+we have decided to keep parameters types even if our typing rules are not
+exhaustive. As long as we do not have problems in linking that gives us
+ more generic modules. A straightforward solution when
+a representation mismatch arises is to specify the entire
+ description of those types appearing
+in types where a mismatch is reported, which means that in some cases
+we will have to abandon the generality to have good typechecking. 
+In the example
+above, we would have to specify the implementation of type
+$q$ which causes the representation mismatch:
+
+\small
+\begin{verbatim}
+module Problem
+  using type q;
+        type t = C1 of q | C2 of int;;
+end module;;
+\end{verbatim}
+\normalsize
+
+We finish our description of modules with a facility for creating
+linking environments when loading modules.
+It is possible to specify in a module the environment in which it will 
+be loaded. A list of files to be loaded before the module loading
+can be specified in the import part.
+
+\small
+\begin{verbatim}
+module Compiler
+ using type  expr = ..
+       value parser: ..
+       ....       from "parser";"typecheck";;
+
+  :
+  :
+end module
+ with ...;;
+\end{verbatim}
+\normalsize
+
+
+ The files in the implementation list must be compiled
+before loading and they will be loaded in the same
+order as they have been specified. The specified files
+ will be loaded only if they have not been loaded before. 
+
+

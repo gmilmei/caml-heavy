@@ -1,0 +1,1204 @@
+\chapter{Pitfalls and known bugs}
+\section{Syntactic problems}
+\subsection{Comments}
+\index{comments}
+\index{\verb"(*"}
+\index{\verb"*)"}
+\index{\verb|"|}
+\index{\verb|%|}
+
+Remember that comments are processed by the lexical analyser in  order to be
+able to suppress (almost) arbitrary  pieces of  code.   Thus inside comments
+strings and object languages parts are recognized and skipped properly.
+
+For beginners this could lead to errors as in:
+\begin{verbatim}
+(* In CAML strings begin and end with " *)
+let s = "yes";;
+\end{verbatim}
+or
+\begin{verbatim}
+(* Inside strings, " is written \" *)
+let s' = "A doublequote: \"";;
+\end{verbatim}
+where the comments never end.
+
+Known bug:  when object language  pieces of  syntax are  inside comments and
+contain themself special comments (as  set by  a comment  delimitor order in
+the header of a grammar definition --- see Object  Language Parsing chapter)
+the special comments may not contain the string \verb">>".
+
+\subsection{Keywords}
+\index{Keywords}
+
+It is not possible to use as an identifier one of the keywords of CAML: e.g.
+
+\begin{verbatim}
+#let lazy = false;;
+
+line 1 Syntax error: 
+Skipping: lazy = false ;; 
+Parse Failed
+\end{verbatim}
+
+The exhaustive list of the keywords of the language is given
+at the end of this chapter.
+
+By the way the two values \verb"true" and \verb"false" belong to a special
+lexical class. Thus it is not possible to use them as ordinary identifiers.
+
+\subsection{Toplevel keywords}
+
+\paragraph\ Toplevel  keywords are  keywords of  the toplevel  grammar.  The
+toplevel grammar is the  grammar which  parses a  toplevel CAML  phrase.  It
+just decides what kind of phrase it is given looking at the  first token and
+then calls a specific parser.  The list of toplevel keywords is given at the
+end of this chapter.
+
+A toplevel keyword has a special  meaning when  it begins  a toplevel phrase
+but has no special meaning inside an expression  or a  declaration except if
+it is also an ordinary keyword.
+
+For instance, we can write:
+\begin{verbatim}
+#let module = ();;
+Value module = () : unit
+\end{verbatim}
+but 
+\begin{verbatim}
+#module;;
+
+line 1 Syntax error: 
+Skipping: ;; 
+Parse Failed
+\end{verbatim}
+is supposed to enter the syntax of a module import.
+Though \kwd{end} is a toplevel keyword:
+\begin{verbatim}
+#let end = quit;;
+
+line 1 Syntax error: 
+Skipping: end = quit ;; 
+Parse Failed
+\end{verbatim}
+since \kwd{end} is also an ordinary keyword.
+
+\subsection{Infixes}
+\index{Infixes}
+
+Infix identifiers are treated in a special way by the parser.  When you need
+to use  them in  prefix position  remember to  prefix them  with the keyword
+\verb"prefix".  You  may  use  them  as  ordinary identifiers,  even in type
+declarations:
+
+\begin{verbatim}
+##infix plus;;
+Ident plus is now parsed as an infix
+Directive () : unit
+
+#type number = prefix plus of num & num;;
+Type number defined
+     prefix plus : (num * num -> number)
+
+#1 plus 2;;
+(1 plus 2) : number
+\end{verbatim}
+
+
+\begin{verbatim}
+##infix arrow;;
+Ident arrow is now parsed as an infix
+Directive () : unit
+
+#type 'a arrow 'b == 'a -> 'b;;
+Type ('a arrow 'b) abbreviates ('a -> 'b)
+
+#I;;
+<fun> : ('a arrow 'a)
+\end{verbatim}
+
+
+
+Thus a predefined infix identifier may be used as a
+type constructor as well:
+\begin{verbatim}
+#type ('a,'b) prefix + = Inl of 'a | Inr of 'b;;
+Warning: type + redefined
+Type + defined
+     Inl : ('a -> ('a + 'b))
+   | Inr : ('a -> ('b + 'a))
+\end{verbatim}
+
+\subsection{Closing syntactic constructions}
+\index{Closing syntactic constructions}
+\index{Parentheses}
+\index{match}
+\index{try}
+\paragraph\ 
+Some CAML syntactic constructions are open and then closed with special
+keywords.
+For instance, the \verb"while" \ldots \verb"do" \ldots \verb"done" 
+construction is open
+with \verb"while" and closed with \verb"done".
+In contrast, the \verb"if" \ldots \verb"then" \ldots \verb"else" \ldots
+construction is not closed.
+
+There are implicite rules, used by the CAML parser to close open constructions. 
+Nevertheless you can explicitly close a construction using parentheses:
+\begin{verbatim}
+(if true then 1 else 2);3;;
+\end{verbatim}
+
+CAML syntactic constructions which are not explicitly  closed generally tend
+to spread {\em as  long as  possible}.   This is  not true  for the previous
+example, since  the  sequence has  stronger precedence  than the conditional
+(thus parentheses may be removed in the above example).
+
+Common case is for instance:
+\begin{verbatim}
+if true then (if false then e1 else e2);;
+\end{verbatim}
+which is equivalent to:
+\begin{verbatim}
+if true then if false then e1 else e2;;
+\end{verbatim}
+
+Put it another way: an ``else part'' refers to the closest ``if'' without
+``else'' part.
+
+This rule is followed by ``match'' and ``try'' constructions:
+\begin{verbatim}
+match E with
+ p1 -> e1
+|p2 -> match E' with
+         p'1 -> e'1
+       | p'2 -> e'2;;
+\end{verbatim}
+the last ``match case'' \verb"| p'2 -> e'2" refers to \verb"match E' with".
+
+But be careful with the indentation, which is not understood by the
+parser, and may erroneously suggest that an open construction is closed:
+\begin{verbatim}
+match E with
+ p1 -> e1
+|p2 -> match E' with
+         p'1 -> e'1
+       | p'2 -> e'2
+|p3 -> e3;;
+\end{verbatim}
+is not equivalent to:
+\begin{verbatim}
+match E with
+ p1 -> e1
+|p2 -> (match E' with
+          p'1 -> e'1
+        | p'2 -> e'2)
+|p3 -> e3;;
+\end{verbatim}
+
+The rule is thus simply to parenthesize \verb"match" and \verb"try"
+constructs when they appear inside another \verb"match" and \verb"try"
+construct.
+
+\subsection{Reraising an exception}
+\index{reraise}
+
+You can reraise an exception by the {\em syntactic} construct:
+\begin{verbatim}
+try f x with E -> e reraise;;
+\end{verbatim}
+Note that you must write \verb"e reraise" but not \verb"e; reraise".
+
+
+\subsection{``and'' inside ``where''}
+\index{where}
+\paragraph\ 
+The \verb"where" construction is hard to use inside large expressions,
+especially when it introduces many declarations.
+
+Beginners should use it only in very simple cases, and to close
+it with parentheses, as in:
+
+\begin{verbatim}
+(E where x = e)
+\end{verbatim}
+
+\subsection*{Pretty printing}
+\index{Pretty printing (CAML programs)}
+As a matter of fact the system's pretty printer avoids \verb"where" as
+much as possible.
+It is a good habit for beginners to use the pretty printer to get clearer
+programs, with significant indentation:
+\index{\verb"pretty"}
+\glossary{\verb"pretty : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+pretty : (unit -> unit)
+\end{verbatim}
+
+\begin{verbatim}
+#pretty();;
+#match E with
+# p1 -> e1
+#|p2 -> match E' with
+#         p'1 -> e'1
+#       | p'2 -> e'2
+#|p3 -> e3;;
+
+match E with
+   p1 -> e1
+ | p2 -> match E' with p'1 -> e'1 | p'2 -> e'2 | p3 -> e3
+
+;;
+\end{verbatim}
+
+
+\section{Static binding}
+\index{Debug}
+\index{Static binding}
+\index{Dynamic binding}
+\paragraph\ 
+The ``static binding'' discipline of CAML may be surprising for the
+beginner. Consider:
+\begin{verbatim}
+#let rec fib = function
+#  1 -> 0 | 2 -> 1 | n -> fib(pred n) + fib(pred(pred n));;
+Value fib = <fun> : (num -> num)
+
+#let double_fib x = (fib x) + (fib x);;
+Value double_fib = <fun> : (num -> num)
+
+#fib 5;;
+3 : num
+
+#double_fib 5;;
+6 : num
+\end{verbatim}
+Then the user understands that the definition of \verb"fib" is erroneous. He
+corrects it with:
+\begin{verbatim}
+#let rec fib = function
+#  1 -> 1 | 2 -> 1 | n -> fib(pred n) + fib(pred(pred n));;
+Value fib = <fun> : (num -> num)
+
+#fib 5;;
+5 : num
+\end{verbatim}
+Now you can imagine that \verb"double_fib" is corrected:
+\begin{verbatim}
+#double_fib 5;;
+6 : num
+\end{verbatim}
+it is not the case! The static binding discipline has definitively bound
+\verb"double_fib" to the erroneous version of \verb"fib".
+
+Nevertheless, for debugging purposes, you can get a flavour of dynamic
+ binding using the primitive:
+\index{\verb"relet"}
+\glossary{\verb"relet : (string -> string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+relet : (string -> string -> unit)
+\end{verbatim}
+For instance:
+\begin{verbatim}
+#let rec fib = function
+#  1 -> 0 | 2 -> 1 | n -> fib(pred n) + fib(pred(pred n));;
+Value fib = <fun> : (num -> num)
+
+#let double_fib x = (fib x) + (fib x);;
+Value double_fib = <fun> : (num -> num)
+
+#let rec new_fib = function
+#  1 -> 1 | 2 -> 1 | n -> new_fib(pred n) + new_fib(pred(pred n));;
+Value new_fib = <fun> : (num -> num)
+
+#relet "fib" "new_fib";;
+() : unit
+
+#fib 5;;
+5 : num
+
+#double_fib 5;;
+10 : num
+\end{verbatim}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" This function is safe but {\em may fail} to change all the bindings
+done after the definition of the rebound identifier. This is clearly
+the case when rebinding a curried function which has already been
+partially applied to bind an identifier. Ror instance if \verb"g" was defined
+by \verb"let g = map succ;;" the evaluation of \verb|relet "map" "new_map"|
+ will not change the semantic of \verb"g" (this is already true for
+the \verb"fib" example above, since if \verb"x" was defined by
+\verb"let x = fib 5" the ``relet'' of \verb"fib" to \verb"new_fib"
+does not change the value of \verb"x" !). The \verb"relet" primitive
+is still very useful during the debugging phase of a program.
+
+\section{Equal}
+\index{equal}
+\index{eq}
+\index{=}
+\index{\verb"equal"}
+\glossary{\verb"equal : ('a * 'a -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+equal : ('a * 'a -> bool)
+\end{verbatim}
+
+The primitive \verb"=" may loop on cyclic values.   In this  case you should
+use \verb"equal".  This function is  autoloaded from  the CAML  library.  It
+knows how to treat such complex data, but it is less efficient than \verb"="
+since it may perform much more computation to test if its  two arguments are
+indeed isomorphic.
+
+\section{Typechecker messages}
+
+\subsection{Strange messages}
+\index{Error messages (strange)}
+
+The abstract syntax of CAML does not reflect exactly the user's input.  Thus
+the system pretty printer which works with the abstract syntax of a program,
+tries to figure out what the original program was.  It is usually quite good
+for this job, but sometimes it is completely fooled by the syntax
+transformations done by the parser,  such as  for the  \verb"&" or \verb"or"
+constructions, or  the  conditional with  dangling \verb"else".   The better
+example known of this fact is due to Alain Laville:
+
+\begin{verbatim}
+#true & (true,true);;
+
+ill-typed phrase, the constant false of type bool
+cannot be used with type instance (bool * bool) in
+true & (true,true)
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+Although \kwd{false}  does  not  appear  in  the  concrete  syntax,  it  is
+generated in the abstract syntax:
+
+\begin{verbatim}
+#parse_string"true & (true,true);;\n";;
+(ML
+ (MLcond
+  ((MLconst (mlbool true)),
+   (MLpair
+    ((MLconst (mlbool true)),(MLconst (mlbool true)))),
+   (MLconst (mlbool false))))) :
+ MLsyntax
+\end{verbatim}
+hence, the strange message of the typechecker.
+
+\subsection{Strange errors}
+Sometimes errors reported by the typechecker are rather surprising since they
+are inferred from previous errors :
+\begin{verbatim}
+#let l = ref ([] : foo list);;
+
+line 1: unbound type foo in ([] : foo list)
+
+line 1: cannot generalize type 'a list
+for argument of mutable sum constructor ref
+2 errors in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+In this case the typechecker has tried  to recover  from the  first error to
+continue the typechecking in  order to  report other  errors if  any.  Thus,
+having no informations at all about type  \verb"foo", it  uses \verb"'a" for
+the type \verb"foo".  But now the list \verb"[]" becomes polymorphic and the
+identifier \verb"l"  refers to  a polymorphic  reference, which  leads to an
+extra typechecking error.
+
+This is  not  very  common  and in  most cases  all the  reported errors are
+relevant to real bugs of the source text.
+
+\section{Interruptions}
+\index{interrupts}
+
+Interrupts seem to be ignored during garbage collection:   in  fact they are
+simply bufferized and taken into account {\em after}  the garbage collection
+process is completely achieved.
+
+{\bf However, it is not always advisable to interrupt the system, since when
+recovering from errors, it may be running some critical pieces  of code when
+it has to undo some actions.}
+
+\section{Formatting failures}
+\index{Formatting failures}
+
+The main reason why the formatting could fail:  you ask for closing too many
+boxes.  Namely  it is  2 more  than the  number you  have open:   you have
+already closed the system's box (1 more) and try to close another one.  This
+is easily recoverable, since it is a real bug of your printing routine.
+
+\section{System failures}
+\index{System failures}
+
+The so-called ``system'' errors are are due either to the underlying
+operating system (which occur for instance when trying invalid I/O operations)
+or to the basic primitives of the CAML system.
+
+\section{Compiler Warnings}
+\index{Compiler Warnings}
+
+\subsection{Partial matches}
+\index{Partial matches}
+\index{Warnings from compiler}
+
+\subsubsection*{In fun cases}
+
+When you write a definition by cases whose set of patterns is not exhaustive
+the compiler  sends  a warning  and automatically  adds an  extra match case
+which catches all  the forgotten  cases to  prevent from  run time failures.
+Namely, it adds:
+
+\begin{verbatim}
+| _ -> raise match_failure
+\end{verbatim}
+
+For instance :
+\begin{verbatim}
+let f = fun 1 -> true;;
+\end{verbatim}
+is automatically completed and the compiled definition becomes
+\begin{verbatim}
+let f = fun 1 -> true | _ -> raise match_failure;;
+\end{verbatim}
+
+\subsubsection*{In let}
+A very common source of partial matches is the ``let'' construction.
+For instance when you bind some variables to sub-patterns of a pattern, as
+in:
+\begin{verbatim}
+let (h::t) = l in ...
+\end{verbatim}
+
+It is more surprising when \verb"l" is a constant :
+\begin{verbatim}
+#fun x -> let l = [x] in let (h::t) = l in h;;
+Warning: 1 partial match in this phrase
+<fun> : ('a -> 'a)
+\end{verbatim}
+
+Remember that this kind of let is automatically replaced by a match :
+\begin{verbatim}
+let pat = e in e'    is rewritten as     match e with pat -> e'
+\end{verbatim}
+
+This explains the former partial match, since
+\begin{verbatim}
+match l with
+ (h::t) -> h
+\end{verbatim}
+does not care for the constructor \verb"[]" of the type \verb"list".
+
+By the way, notice that the type of non null lists may be
+
+\begin{verbatim}
+#type 'a non_null_list == 'a & 'a list;;
+Type 'a non_null_list abbreviates ('a * 'a list)
+\end{verbatim}
+since the second element of the pair may now perfectly be empty.
+
+Now we write :
+
+\begin{verbatim}
+#fun x -> let l = x,[] in let (h,t) = l in h;;
+<fun> : ('a -> 'a)
+\end{verbatim}
+
+\par\noindent
+{\bf Beware:}
+\par\noindent
+\verb"--" It is a very bad programming habit to let partial matches  in your programs,
+since the  message  you  get  in  case of  failure is  not very informative.
+Moreover a partial match often reveals a really forgotten case.
+
+\subsection{Erroneous partial matches}
+\paragraph\ 
+\index{Bugs}
+Sometimes the compiler fails to detect that a match is exhaustive, and
+erroneously reports a partial match. This is a real (minor)
+ bug of the CAML compiler, since the extra code
+added is in fact useless. Nevertheless the compiled code is correct, and
+the program still gets the proper semanctics:
+\begin{verbatim}
+#type complex = Real of num | Complex of num & num;;
+Type complex defined
+     Real : (num -> complex)
+   | Complex : (num * num -> complex)
+
+#let add_complexes =
+#function Real(x),y -> "add a real to a complex or a real"
+#       | x,Real(y) -> "add a complex to a real"
+#       | Complex(x,y),Complex(u,v) -> "add a complex to a complex";;
+Warning: 1 partial match in this phrase
+Value add_complexes = <fun> : (complex * complex -> string)
+
+#add_complexes (Real 1,Real 2);;
+"add a real to a complex or a real" : string
+
+#add_complexes (Real 1,Complex (1,2));;
+"add a real to a complex or a real" : string
+
+#add_complexes (Complex (1,2),Real 2);;
+"add a complex to a real" : string
+
+#add_complexes (Complex (1,2),Complex (1,2));;
+"add a complex to a complex" : string
+\end{verbatim}
+
+\subsection{Unused match cases}
+\index{Unused match cases}
+
+When the compiler detects that the set of patterns of a match is
+exhaustive,
+it throws away all the extra cases and warns you:
+\begin{verbatim}
+#function [] -> 1
+#     | x::l -> 2
+#     |   _  -> failwith"Unknown case";;
+Warning: 1 unused match case in this phrase
+<fun> : ('a list -> num)
+\end{verbatim}
+
+Very often this kind of warnings occurs for very large definitions when one
+adds an extra match case, as a life guard, to catch all possible forgotten
+cases, in order to report a message
+ (as in: \verb~| _ -> failwith"Forgotten case"~).
+
+In this situation all is fine: the compiler just informs you that the match
+is in fact complete. But when this warning occurs with many unused cases, it
+is likely to be a real error in your program: the classical source of such a
+bug is to use an ill-spelled constructor in a pattern, since this constructor
+(or rather what you think to be a constructor!) is understood by the
+compiler as a variable name. Here is an example:
+\begin{verbatim}
+#type foo = Foo of num | Foo_Bar | Bar;;
+Type foo defined
+     Foo : (num -> foo)
+   | Foo_Bar : foo
+   | Bar : foo
+
+#let check_foo = function
+#   Foo _ -> true
+# | Foo_bar -> false
+# | Bar -> failwith"Bar is not appropriate in this case";;
+Warning: 1 unused match case in this phrase
+Value check_foo = <fun> : (foo -> bool)
+\end{verbatim}
+
+In this definition, the second case catches all the other possible
+cases, since the constructor is named \verb"Foo_Bar" and not \verb"Foo_bar".
+Thus \verb"Foo_bar -> false" is equivalent to \verb"x -> false":
+\begin{verbatim}
+#check_foo (Foo 0);;
+true : bool
+
+#check_foo Bar;;
+false : bool
+\end{verbatim}
+
+
+\subsection{Recursive definitions of non abstraction}
+\index{Recursive definitions of non abstraction}
+\index{unsafe recursive declaration}
+\index{Ill construction of a recursive value}
+
+When the compiler cannot {\em ensure} that it can safely generate  code for a
+recursive declaration, it fails in normal mode with the following  message:
+
+\begin{verbatim}
+#let rec x = x;;
+
+Ill construction of a recursive value
+\end{verbatim}
+
+However, you can {\em force} the  compiler to  accept such  a declaration by
+saying:
+
+\begin{verbatim}
+##open compilation true;;
+Directive () : unit
+\end{verbatim}
+
+The compiler complains with a warning, but it will do its best.
+This warning indicates that you possibly have made a declaration which
+{\em cannot be compiled safely} by the CAML system. 
+For instance:
+\begin{verbatim}
+#let rec x = x;;
+Warning: unsafe recursive declaration
+Value x = (* MONSTRE *) : 'a
+\end{verbatim}
+
+Such a value of type \verb"'a" is obviously erroneous, so the pretty printer
+will insert  the   comment \verb"(* MONSTRE *)"  when it  detects a monster.
+MONSTRE is  an  acronym  for  Mysterious  Object  with  Non Significant Type
+Revealing an  Error.   Note  that such  monsters can  only  be   created  in 
+\verb"open" mode which is always unsafe.  It is easy to produce a real error
+with a monster.
+
+When you force the compilation of a recursive declaration, one cannot really
+predict what is going to happen, as shown by the following example:
+
+\begin{verbatim}
+#type bug = Bug of string | bug of string;;
+Type bug defined
+     Bug : (string -> bug)
+   | bug : (string -> bug)
+
+#let rec (Bug x) = Bug x;;
+Warning: unsafe recursive declaration
+Warning: 1 partial match in this phrase
+
+Pattern matching Failed
+
+#let rec (bug x) = bug x;;
+Warning: unsafe recursive declaration
+
+Ill construction of a recursive value
+\end{verbatim}
+
+In the  former  case  the  pattern was  tested before  being built.   In the
+latter, the loader, but not the compiler, detected that  something was going
+to be wrong, and reported an error.
+
+You may even create completely erroneous values:
+
+\begin{verbatim}
+#let rec x = [1] @ x @ [2];;
+Warning: unsafe recursive declaration
+Value x =
+      [1;
+       
+Evaluation Failed: num_of_obj
+\end{verbatim}
+
+But compare with:
+
+\begin{verbatim}
+#let rec x = [1] @ x in show x;;
+Warning: unsafe recursive declaration
+&1 where  &1 = (1 . &1)() : unit
+\end{verbatim}
+
+
+Roughly speaking a recursive declaration is safe if you declare only
+functional values which are {\em syntactic} abstractions.  
+
+For instance you cannot recursively declare basic constants: 
+\begin{verbatim}
+#let rec x = "o"^x;;
+Warning: unsafe recursive declaration
+
+System error: catenate <:obj<(())>>
+\end{verbatim}
+
+Nor can you apply a function while defining it:
+
+%\begin{caml_example}%
+%let rec fact = function 1 -> 1 | n -> n * fact(n-1)
+%and result = fact 10;;
+%\end{caml_example}
+\begin{verbatim}
+#let rec fact = function 1 -> 1 | n -> n * fact(n-1)
+#and result = fact 10;;
+Warning: unsafe recursive declaration
+Caml : I quit on signal 7
+\end{verbatim}
+
+Nevertheless in many cases, the code generated by the compiler will be correct,
+in particular when you declare some lists:
+\begin{verbatim}
+#let rec x = [1]
+#and y = 1::x;;
+Warning: unsafe recursive declaration
+Value x = [1] : num list
+Value y = [1; 1] : num list
+\end{verbatim}
+
+One could  think  that  the  compiler  should  simply  fail, but ``recursive
+declarations of non abstraction'' are still useful,  and it  seems better to
+allow them provided the user explicitly ask for unsafe compilation.  We then
+hope that  he  will  check  that  his  declaration  is in  fact correct (for
+instance asking  for  the system  to print  the bindings  of the recursively
+defined identifiers).
+
+\section{Termination}
+\index{loops}
+\index{termination}
+
+The CAML typechecker {\em does not} guarranty the termination of programs.
+Thus it is possible to compile a file {\em which cannot be loaded}.
+
+We recall that there are 4 main sources of infinite loops in the language:
+\begin{itemize}
+\item ``\verb"let rec"'' and ``\verb"while"'' constructs:
+\begin{verbatim}
+#let rec loop () = loop ();;
+Value loop = <fun> : (unit -> 'a)
+\end{verbatim}
+This example may be much more complex. In particular:
+\begin{verbatim}
+let f =
+ let rec loop x = let z = loop x in (fun y -> z) in
+ (* Optimising using partial evaluation *)
+ let y = loop 1 in
+ fun () -> y;;
+\end{verbatim}
+Identifier \verb"f" is defined with a pure ``\verb"let"'' construct.
+It has a functional type and is easily compiled. Nevertheless it cannot
+be evaluated.
+\item Mutable values:
+\begin{verbatim}
+#let loop =
+# let f = ref (I:unit -> unit) in f := (fun x -> !f x);;
+Value loop = <fun> : (unit -> unit)
+\end{verbatim}
+\verb"loop ()" fails to terminate.
+\item Values of {\em non positive} types. Non positive types are types
+$\tau$ which posseses constructors (or labels) with argument of type $\tau$.
+This is more difficult to find out:
+\begin{verbatim}
+#type negative = Looping of negative -> negative;;
+Type negative defined
+     Looping : ((negative -> negative) -> negative)
+
+#let mk_loop (Looping f) = f (Looping f);;
+Value mk_loop = <fun> : (negative -> negative)
+
+#mk_loop (Looping I);;
+(Looping <fun>) : negative
+\end{verbatim}
+The evaluation of \verb"mk_loop (Looping mk_loop)" never terminates.
+\item Dynamic values fall into the preceding category. For instance:
+\begin{verbatim}
+#let f = function
+# (dynamic (x:dyn -> dyn) as d) -> x d;;
+Warning: 1 partial match in this phrase
+Value f = <fun> : (dyn -> dyn)
+\end{verbatim}
+The evaluation of \verb"f (dynamic f)" loops!
+\end{itemize}
+
+Two extra sources of loops are:
+\begin{itemize}
+\item Forward values:
+\begin{verbatim}
+#forward f : unit -> unit;;
+Forward f : (unit -> unit)
+
+#let f () = f ();;
+Value f = <fun> : (unit -> unit)
+\end{verbatim}
+The definition of the body of the forward \verb"f" introduces a loop.
+\item Autoload values. Consider the content of the file
+\verb"essai_autoload.ml":
+\begin{verbatim}
+autoload f : unit -> 'a from "essai_autoload";;
+let f () = f ();;
+\end{verbatim}
+After sucessful load of this file, \verb"f ()" loops.
+\end{itemize}
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" The runtime system may get corrupted by certain non-terminating
+programs, or more generally by programs that exceeed the stack capacity.
+The result may be completely anomalous (illegal instruction, segmentation
+fault, unexpected return to Unix, impossibility to interrupt or even kill
+the process with normal kill signal (in this case,
+ use \verb"kill -9" followed by the process identification number), etc \ldots)
+
+\section{Undefined values}
+\subsection{Undefined lazy values}
+\index{\verb"undefined"}
+\index{\verb"lazy values"}
+\paragraph\ 
+As far as compilation is concerned, lazy values are similar to abstractions,
+ so  the compilation  of a recursive
+lazy value is safe, but its  execution may  raise the special exception
+\verb"undefined" or loop.
+
+\begin{verbatim}
+##open compilation false;;
+Directive () : unit
+
+#type 'a Freeze = lazy Freeze of 'a;;
+Type Freeze defined
+     Freeze : ('a -> 'a Freeze)
+
+#let rec (Freeze x) = Freeze x;;
+
+Undefined
+\end{verbatim}
+
+\subsection{Undefined forward}
+\index{Forward values}
+\paragraph\ 
+When you define a forward, it is bound to a special undefined value by the
+CAML system. Thus if you use it before having provided a real definition for
+the forward, a special exception is raised:
+\begin{verbatim}
+#forward foo : num -> num;;
+Forward foo : (num -> num)
+
+#(* Foo as not yet received a definition *)
+#foo 1;;
+
+Undefined forward foo
+
+#(* This is not a real definition !
+#   but once for all, it binds foo to ``undefined'' *)
+#let foo = foo;;
+Value foo = <fun> : (num -> num)
+
+#foo 1;;
+
+Undefined forward foo
+
+#(* We bind g to foo *)
+#let g = foo;;
+Value g = <fun> : (num -> num)
+
+#(* This does not define the forward value foo:
+#   the forward foo is definitively unbound.
+#   We just define a new foo global identifier *)
+#let foo x = 1;;
+Value foo = <fun> : ('a -> num)
+
+#(* Old forward is still unbound *)
+#g 1;;
+
+Undefined forward foo
+\end{verbatim}
+
+\section{it}
+\index{it}
+
+The keyword identifier \verb"it" is always bound to  the result  of the last
+toplevel {\em  expression}  evaluated,  but  it  is  {\em not}  rebound by a
+declaration:
+
+\begin{verbatim}
+#3;;
+3 : num
+
+#it;;
+3 : num
+
+#(* After this declaration which leads to evaluate (1+1) *)
+#(* to bound the result to x, the value of it will still be 3 *)
+#let x = 1+1;;
+Value x = 2 : num
+
+#(* The value of it remains 3 *)
+#it;;
+3 : num
+\end{verbatim}
+
+\par\noindent
+{\bf Beware:}
+\par\noindent
+\verb"--" The keyword identifier \kwd{it} cannot be used in compiled files.
+
+\section{Type abbreviations}
+\index{Type abbreviations}
+
+If you define polymorphic type abbreviations, be aware that the abbreviation
+mechanism always uses the most recent one when several of them may be
+applied to the same type:
+\begin{verbatim}
+#type 'a foo == 'a & num;;
+Warning: type foo redefined
+Type 'a foo abbreviates ('a * num)
+
+#true,2;;
+(true,2) : bool foo
+
+#type 'a bar == bool & 'a;;
+Type 'a bar abbreviates (bool * 'a)
+
+#true,"CAML";;
+(true,"CAML") : string bar
+
+#(* The two rules may be applied, the last is choosen *)
+#true,2;;
+(true,2) : num bar
+\end{verbatim}
+
+\section{Relaxed typechecking}
+\index{Typechecking}
+\index{Relaxed typechecking}
+\index{Conditionals}
+
+When an expression is included into a sequence of other expressions, the
+typechecker relaxes the normal type constraints, since the type of the whole
+expression is only determined by the last expression of the sequence (which
+is
+thus typechecked in the usual way).
+
+\subsection*{Typechecking conditionals}
+Remember that both arms of a conditional must have the same type:
+\begin{verbatim}
+#if true then 1 else ();;
+
+line 1: ill-typed phrase, the constant () of type unit
+cannot be used with type instance num in if true then 1
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+This constraint is relaxed when a conditional appears inside a sequence,
+since the result is thrown anyaway:
+\begin{verbatim}
+#(if true then 1 else ());1;;
+1 : num
+\end{verbatim}
+
+\subsection*{Typechecking ``match'' \ldots ``with'' 
+                        and ``try'' \ldots ``with''}
+\index{Match ... with}
+\index{Try ... with}
+
+When used inside sequences of expressions the typing rules for 
+\verb"match ... with" and \verb"try ... with" are relaxed:
+
+\begin{verbatim}
+#(match true with true -> 1 | _ -> ());2;;
+2 : num
+
+#(try 1 with
+#   failure _ -> message "1"
+# | io_failure _ -> 4);
+#();;
+() : unit
+\end{verbatim}
+
+\section{Large compilations}
+\index{Compilation}
+
+In case  of  compilation  of  very large  CAML phrases,  the compilation may
+suddenly become very slow.  For instance,  adding a  single small  line to a
+phrase as  large  as 100  lines may  increase twofold  the compilation time.
+This is not due to the CAML compiler itself  but to  the garbage collection:
+the number of cells required to build the abstract syntax of  the phrase has
+become almost  equal  to  the total  amount of  cells available  in the core
+image.  Then  the  system  remains  almost  continuously  garbage collecting
+(since each garbage collecting step recovers only a few cells).
+
+In this case it is advisable to use a  core image  with a  larger cell zone
+(use for example ``caml 40'').
+
+\section{Arithmetic}
+\index{integers}
+\index{\verb"$8000"}
+\index{System error}
+There is a strange ``small integer'' which is the successor of \verb"#32767".
+This integer is not properly printed and not properly handled by the
+generic operations (this is a real bug).
+
+\begin{verbatim}
+#succ_int #32767;;
+##$8000 : int
+
+#num_of_int it;;
+#$8000 : num
+
+#it + 65765;;
+
+System error: abs <:obj<#$8000>>
+\end{verbatim}
+
+\section{Directives and pragmas}
+\index{autoload directives}
+\index{Directives failure}
+\index{Pragmas failure}
+When the system has to ``pseudo load'' an already compiled file (when that
+file has been \verb"use"'d, for example), if that file needs an autoload
+directive (\verb"use", \verb"load_syntax" for example) then loading that
+directive may fail.
+
+To get rid of that problem, make sure that such directives are loaded before
+compiling (this will be corrected in future versions).
+
+\section{Fatal errors}
+\index{Errors}
+A fatal error is an unrecoverable error: the core image is usually
+definitively corrupted and you must leave the session.
+
+\subsection{Not enough room}
+
+\index{no room for lists}
+
+\subsubsection{List zone}
+When there is no more room in the cell zone you get the message:
+\begin{verbatim}
+***** Erreur fatale : zone des listes pleine.
+\end{verbatim}
+or
+\begin{verbatim}
+***** Fatal error : no room for lists.
+\end{verbatim}
+The core image you are using is then definitively corrupted. Thus
+you must quit the session.
+
+The first point to check is that none of your routines is looping
+while building some infinite structures.
+
+If it is not the case, you may try to run your program with a core image
+containing a larger cell zone, incrementing the numeric argument
+of the command calling CAML (for instance try ``caml 40'').
+
+\subsubsection{Heap zone}
+\index{heap overflow}
+
+When the heap zone (where strings and vectors are stored) becomes full, you get
+\begin{verbatim}
+***** Erreur fatale : zone du tas pleine.
+\end{verbatim}
+or
+\begin{verbatim}
+***** Fatal error : heap overflow.
+\end{verbatim}
+If the problem is not implied by a looping routine and if it remains when
+you use a new core image then
+ call a wizard: it is possible to make a new core image with a
+larger heap zone.
+
+\subsubsection{Code zone}
+\index{no room for code}
+When you have exhausted the code memory capabilities you get
+\begin{verbatim}
+***** Erreur fatale : zone du code pleine.
+\end{verbatim}
+or
+\begin{verbatim}
+***** Fatal error : no room for code.
+\end{verbatim}
+If this is due to multiple loading of the same files, you just have to quit
+and call a new core image.
+
+If not, call a wizard again: it is possible to make a new core image with a
+larger code zone.
+
+\subsubsection{Stack}
+
+\index{stack overflow}
+\index{stack underflow}
+
+The stack may overflow or underflow with the following messages:
+\begin{verbatim}
+***** Erreur fatale : pile pleine.
+***** Erreur fatale : pile pleine durant un GC.
+***** Erreur fatale : pile vide.
+\end{verbatim}
+or
+\begin{verbatim}
+***** Fatal error : stack overflow.
+***** Fatal error : stack overflow during GC.
+***** Fatal error : stack underflow.
+\end{verbatim}
+This could be due to a looping program.
+
+\subsection{Memory inconsistencies}
+\index{Memory inconsistencies}
+\index{HEAP OVNI}
+This error is fatal in the sense that it reveals that an object is either
+badly formed or stored in the wrong memory zone.
+
+In this case the garbage collector usually detects the error afterwards and
+complains with the message:
+\begin{verbatim}
+* HEAP-OVNI *
+\end{verbatim}
+where \verb"OVNI" is the french acronym for ``UFO''.
+
+Then leave the session and try to recompile your programs in a safe session,
+i.e.  without using the \verb"fast arith" nor \verb"open compilation" modes.
+If you can recompile your programs and if the error  is not  corrected it is
+likely to be a CAML system's error, so please report it.
+
+
+\section{Reporting bugs}
+\index{Bug report}
+\index{Error report}
+\subsection{Potential bugs}
+These are all the other bugs! Be sure that it is not a strange feature
+ described in this manual!
+
+First verify that the bug remains in a safe mode, i.e. that you have not
+asked for open compilation directives by:
+\begin{verbatim}
+#open compilation true;;
+\end{verbatim}
+or:
+\begin{verbatim}
+#fast arith true;;
+\end{verbatim}
+or use  \verb"compil_fast"  or  \verb"compile_fast"  to compile  one of your
+files.  Note  that  it  is  not  sufficient  that  the  bug  appear when the
+compilation is safe but in a session where compilation has always been safe,
+since a temporary unsafe compilation may introduce persistant monsters.
+
+If the bug remains, please report it using the ``bug report'' document.
+
+\subsection{Real bugs}
+If you get a message
+\begin{verbatim}
+Error in CAML system: ...
+\end{verbatim}
+you really have discovered a ``real bug''!
+So fill in a copy of the ``bug report''
+document you had with the distribution tape and send it to your CAML
+distributor or mail it at \verb"caml@margaux.inria.fr" with a session
+where the bug occurs.
+
+\section{Suggestions}
+
+\index{Suggestions to CAML}
+ You may have some proposal to improve some features of the language
+or to add new capabilities.
+Then mail to
+\par\noindent
+\verb"caml@margaux.inria.fr" or
+\par\noindent
+\verb"...!mcvax!inria!margaux!caml"
+\par\noindent
+with \verb"suggestion" as subject.
+
+
+ You may have written some interesting and
+general purpose pieces of code worth including in the CAML users library.
+Then document your file in the \\
+ ``\verb"latex_caml_file"'' format
+and send it to \verb"caml" with \verb"user_lib" as subject.
+
+

@@ -1,0 +1,148 @@
+\chapter{Maple Interface} \label{chap:maple}
+
+This interface is due to P. Zimmermann, from Algo project at Inria.
+
+
+\section{The maplecaml command} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+When we have to do some symbolic manipulations (simplifications,
+factorizations), why would we write routines that already exist ?
+
+The Maple language does such computations and it may run simultaneously
+with CAML, the two languages interacting nicely using unix virtual terminals
+and this interface.
+
+\begin{bf}
+Beware
+\end{bf}
+
+You must start the Maple process when the CAML process begins, and thus use
+the following command at shell command level:
+\begin{verbatim}
+% maplecaml
+\end{verbatim}
+and then, you will start an usual CAML session, with CAML welcome message,
+but a Maple process will have be instanciated in the background waiting
+for further input from the CAML process.
+
+Then if you type:
+
+\begin{caml_example}
+lib_load "maple";;
+\end{caml_example}
+Maple welcome message will be displayed on the standard output.
+
+When you leave the CAML session by
+
+\begin{caml_example}
+quit();;
+\end{caml_example}
+Maple will be automatically killed.
+
+\section{Sending a command to Maple \ldots} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{caml_primitive}
+maple_eval
+\end{caml_primitive}
+This command puts a command into the Maple input buffer, and displays the
+Maple response on standard output.
+
+\section{\ldots and receiving a result from Maple} %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{caml_primitive}
+to_maple
+\end{caml_primitive}
+This command differs from \verb|maple_eval| for two reasons:
+\begin{enumerate}
+  \item there is no echo on the standard output,
+  \item it returns a string containing the result of Maple last evaluation 
+	(this is done by the Maple function \verb|lprint|).
+\end{enumerate}
+
+\section{A Maple toplevel} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{caml_primitive}
+maple
+\end{caml_primitive}
+When you type:
+
+\begin{caml}
+maple();;
+\end{caml}
+you switch from CAML's toplevel to Maple's one. This command is useful
+when you have to give several commands to Maple, and you do not want to
+type each time \verb|maple_eval| or \verb|to_maple|. To return to CAML,
+just type ``quit''.
+
+\section{Maple errors}
+
+When an error occurs during evaluation of a Maple phrase, the corresponding
+message (of Maple) is displayed, and the exception failure is raised, with
+value ``maple'':
+\begin{verbatim}
+#maple_eval "a:=b + - 1;";;
+syntax error before: - 1;
+
+Evaluation Failed: maple
+\end{verbatim}
+
+\section{An example} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This is a script of a MapleCaml session:
+
+\begin{verbatim}
+% maplecaml 35
+   CAML (sun) (V 2-6) by INRIA Fri Apr 21
+
+#lib_load "maple";;
+Initializing maple ...
+    |\^/|
+._|\|   |/|_. INRIA - Rocquencourt
+ \  MAPLE  /  Version 4.2 --- Dec 1987
+ <____ ____>  For on-line help, type  help(); 
+      |
+#let binomial n k =
+# maple_eval("binomial("^string_of_num n^","^
+# string_of_num k^");");;
+Value binomial = - : (num -> num -> unit)
+
+#binomial 10 5;;
+                                      252
+
+() : unit
+
+#let binomial1 n k =
+# num_of_string(to_maple("binomial("^string_of_num n^","^
+# string_of_num k^");"));;
+Value binomial1 = - : (num -> num -> num)
+
+#binomial1 100 49;;
+98913082887808032681188722800 : num
+
+#maple_eval "a:=1;";;
+                                     a := 1
+
+() : unit
+
+#maple_eval "b:=2;";;
+                                     b := 2
+
+() : unit
+
+#maple();;
+> a;
+                                       1
+
+> b;
+                                       2
+
+> a+b;
+                                       3
+
+> quit
+() : unit
+
+#quit();;
+A bientot ...               
+% 
+\end{verbatim}

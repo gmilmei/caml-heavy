@@ -1,0 +1,176 @@
+\chapter{Maple Interface} \label{chap:maple}
+
+This interface is due to P. Zimmermann, from Algo project at Inria.
+
+
+\section{The maplecaml command} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+When we have to do some symbolic manipulations (simplifications,
+factorizations), why would we write routines that already exist ?
+
+The Maple language does such computations and it may run simultaneously
+with CAML, the two languages interacting nicely using unix virtual terminals
+and this interface.
+
+\begin{bf}
+Beware
+\end{bf}
+
+You must start the Maple process when the CAML process begins, and thus use
+the following command at shell command level:
+\begin{verbatim}
+% maplecaml
+\end{verbatim}
+and then, you will start an usual CAML session, with CAML welcome message,
+but a Maple process will have be instanciated in the background waiting
+for further input from the CAML process.
+
+Then if you type:
+
+\begin{verbatim}
+#lib_load "maple";;
+/usr/local/caml/V2-6.1/lib/maple.lo loaded
+() : unit
+\end{verbatim}
+Maple welcome message will be displayed on the standard output.
+
+When you leave the CAML session by
+
+\begin{verbatim}
+#quit();;
+
+A bientot ...
+\end{verbatim}
+Maple will be automatically killed.
+
+\section{Sending a command to Maple \ldots} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\index{\verb"maple_eval"}
+\glossary{\verb"maple_eval : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+maple_eval : (string -> unit)
+\end{verbatim}
+This command puts a command into the Maple input buffer, and displays the
+Maple response on standard output.
+
+\section{\ldots and receiving a result from Maple} %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\index{\verb"to_maple"}
+\glossary{\verb"to_maple : (string -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+to_maple : (string -> string)
+\end{verbatim}
+This command differs from \verb|maple_eval| for two reasons:
+\begin{enumerate}
+  \item there is no echo on the standard output,
+  \item it returns a string containing the result of Maple last evaluation 
+	(this is done by the Maple function \verb|lprint|).
+\end{enumerate}
+
+\section{A Maple toplevel} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\index{\verb"maple"}
+\glossary{\verb"maple : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+maple : (unit -> unit)
+\end{verbatim}
+When you type:
+
+\begin{verbatim}
+maple();;
+\end{verbatim}
+you switch from CAML's toplevel to Maple's one. This command is useful
+when you have to give several commands to Maple, and you do not want to
+type each time \verb|maple_eval| or \verb|to_maple|. To return to CAML,
+just type ``quit''.
+
+\section{Maple errors}
+
+When an error occurs during evaluation of a Maple phrase, the corresponding
+message (of Maple) is displayed, and the exception failure is raised, with
+value ``maple'':
+\begin{verbatim}
+#maple_eval "a:=b + - 1;";;
+syntax error before: - 1;
+
+Evaluation Failed: maple
+\end{verbatim}
+
+\section{An example} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This is a script of a MapleCaml session:
+
+\begin{verbatim}
+% maplecaml 35
+   CAML (sun) (V 2-6) by INRIA Fri Apr 21
+
+#lib_load "maple";;
+Initializing maple ...
+    |\^/|
+._|\|   |/|_. INRIA - Rocquencourt
+ \  MAPLE  /  Version 4.2 --- Dec 1987
+ <____ ____>  For on-line help, type  help(); 
+      |
+#let binomial n k =
+# maple_eval("binomial("^string_of_num n^","^
+# string_of_num k^");");;
+Value binomial = - : (num -> num -> unit)
+
+#binomial 10 5;;
+                                      252
+
+() : unit
+
+#let binomial1 n k =
+# num_of_string(to_maple("binomial("^string_of_num n^","^
+# string_of_num k^");"));;
+Value binomial1 = - : (num -> num -> num)
+
+#binomial1 100 49;;
+98913082887808032681188722800 : num
+
+#maple_eval "a:=1;";;
+                                     a := 1
+
+() : unit
+
+#maple_eval "b:=2;";;
+                                     b := 2
+
+() : unit
+
+#maple();;
+> a;
+                                       1
+
+> b;
+                                       2
+
+> a+b;
+                                       3
+
+> quit
+() : unit
+
+#quit();;
+A bientot ...               
+% 
+\end{verbatim}

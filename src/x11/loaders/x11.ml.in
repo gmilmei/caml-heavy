@@ -1,0 +1,23 @@
+load_external (@DIRECTORY@ ^ "/xlib.so");;
+load (@DIRECTORY@ ^ "/time");;
+load (@DIRECTORY@ ^ "/Xlib_stubs");;
+load (@DIRECTORY@ ^ "/Xlib_runtime");;
+load (@DIRECTORY@ ^ "/X.h");;
+type XWindowAttributes;;
+def_C_fun ("XSync", <:CAML:Type<Display * C_Int -> C_Void>>);;
+def_C_fun ("XRootWindow", <:CAML:Type<Display * C_Int -> Window>>);;
+def_C_fun ("alloc_XWindowAttributes", <:CAML:Type<C_Void -> XWindowAttributes>>);;
+def_C_fun ("free_XWindowAttributes", <:CAML:Type<XWindowAttributes -> C_Void>>);;
+def_C_fun ("free_XEvent", <:CAML:Type<XEvent -> C_Void>>);;
+def_C_fun ("XGetWindowAttributes", <:CAML:Type<Display * Window * XWindowAttributes -> C_Int>>);;
+def_C_fun ("XWindowAttributes_width", <:CAML:Type<XWindowAttributes -> C_Int>>);;
+def_C_fun ("XWindowAttributes_height", <:CAML:Type<XWindowAttributes -> C_Int>>);;
+def_C_fun ("XWindowAttributes_x", <:CAML:Type<XWindowAttributes -> C_Int>>);;
+def_C_fun ("XWindowAttributes_y", <:CAML:Type<XWindowAttributes -> C_Int>>);;
+XInitialize void;;
+define_external_function ("x11_take_error", <:CAML:Type<unit -> string>>, "ML_XTakeError");;
+let x11_sync dpy =
+  XSync (dpy, Zero_Int);
+  let error = x11_take_error () in
+  if error <> "" then failwith error;;
+load (@DIRECTORY@ ^ "/ddr_io");;

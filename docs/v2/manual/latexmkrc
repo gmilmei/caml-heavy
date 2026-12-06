@@ -1,0 +1,18 @@
+# Native PDF builds; rebuild the historical index and glossary as dependencies.
+$pdflatex = 'pdflatex -no-shell-escape %O %S';
+$max_repeat = 10;
+$makeindex = 'gawk -v kind=index -f "$CAML_DOC_INDEX" %S > %D';
+add_cus_dep('glo', 'gls', 0, 'caml_glossary');
+sub caml_entries {
+    my ($base, $extension, $kind) = @_;
+    my $pid = fork();
+    return 1 unless defined $pid;
+    if (!$pid) {
+        open(STDOUT, '>', "$base.gls") or die "Cannot create entries: $!";
+        exec('gawk', '-v', "kind=$kind", '-f', $ENV{'CAML_DOC_INDEX'}, "$base.$extension");
+        die "Cannot execute gawk: $!";
+    }
+    waitpid($pid, 0);
+    return $?;
+}
+sub caml_glossary { return caml_entries($_[0], 'glo', 'glossary'); }

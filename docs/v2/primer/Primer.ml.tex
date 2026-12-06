@@ -1,0 +1,4029 @@
+% Process in caml with:
+% latex_file "Primer";;
+% Latex Primer.ml.tex
+% mk_index
+% Latex Primer.ml.tex  de nouveau
+% Better yet: use make!
+
+% Warning:  dont add extra empty lines inside a caml_example, since
+%  it is treated as a top-level return and results in a bad extra #
+
+%               The CAML Primer
+
+% If caml is the same version as the Primer one's: 
+
+% If caml is not the same version number, change the former cd:  e.g.
+%\begin{caml_eval}%
+%let primer_directory = (abs_path (src_directory^"../../V2-6"))^"/doc/primer/";;
+%cd primer_directory;;
+%\end{caml_eval}
+
+\scrollmode
+
+\documentstyle[11pt,vaxfullpage,titlepage]{article}
+\makeindex
+\pagestyle{plain}
+\input{macros.tex}
+
+%============================================================================
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}{\Huge{\bf The CAML Primer}}\\[60pt]
+{\LARGE{\bf Guy Cousineau - G\'erard Huet}}\\[270pt]
+{\LARGE{\bf Projet Formel}}\\[40pt]
+{\LARGE{INRIA-ENS}}\\[120pt]
+{\LARGE{Version 2.6.1}}\\
+\end{center}
+\newpage
+\vspace*{520pt}
+\thispagestyle{empty}
+\begin{flushleft}
+{\large{Third Printing March 5th, 1990}}\\[20pt]
+{\large{\copyright INRIA 1989, 1990}}\\
+\end{flushleft}
+
+
+\setcounter{page}{0}
+\newpage
+\tableofcontents
+\newpage
+
+\section*{Foreword}
+
+CAML is a functional language in the ML family. The ancestor of CAML
+is the ISWIM\index{ISWIM} \cite{Landin66}
+formalism of Landin: a sugared version of
+$\lambda$-calculus in call by value with recursion, allowing the more
+readable
+styles ``\verb"let x=M in N"'' and ``\verb"N where x=M"'' in place of the
+{\sl redex} $``((\lambda x\cdot N)~~M)"$. The direct father of CAML is the
+meta-language of the LCF proof assistant, which gave its name to the
+family. ML is a typed version of ISWIM, with polymorphic types
+allowing generic objects. Every typable ML expression possesses a
+principal, or most general type, which may be synthesized by the
+compiler of the language. The original ML was designed by Robin Milner
+and his colleagues from the University of Edinburgh, for Edinburgh LCF.
+The description of this language appears in \cite{ML-LCF,LCF}.
+
+LCF ML ran in Stanford LISP on the PDP 10.
+Its basic data types were booleans, integers, strings (called
+``tokens'') and lists, and it had a simple exception mechanism
+(failure tokens).
+The next version was designed in 1981 by Luca Cardelli, who added record types
+and designed an elegant ``Functional Abstract Machine'' to execute it.
+This implementation is described in
+\cite{Cardelli82,Cardelli83,Cardelli84}.
+
+The original ML system was
+adapted to Maclisp on Multics by G\'erard
+Huet at INRIA in 1981, and a compiler was added. Larry Paulson
+from the University of Cambridge completely redesigned the LCF proving
+system, which stabilized in 1984 as Cambridge LCF. Guy Cousineau from
+University Paris VII added concrete types in the summer of 1984. Philippe
+Le Chenadec from INRIA implemented an interface with the Yacc parser generator
+system, for the versions of ML running under Unix. This allows one to associate
+a concrete syntax to a concrete type. This implementation is described
+in \cite{Handbook}.
+
+The ML language is still under design. It was decided in 1983 to completely
+re-engineer the language, in order to accommodate in particular the call by
+pattern feature of the language HOPE designed by Rod Burstall and David
+MacQueen. A committee of researchers from the Universities of Edinburgh and
+Cambridge, Bell Laboratories and INRIA, headed by Robin Milner,
+worked on the new extended language, called Standard ML. 
+A preliminary report on Standard ML appeared as
+\cite{Milner83}.
+This core language was completed by a facility for modules designed by
+David MacQueen. The modules are described in \cite{MacQueen84}.
+A good introduction to the language is 
+\cite{Harper-Mitchell}. The current official document describing
+Standard ML is \cite{SML2}. The main implementations conforming to this
+document are Standard ML of New Jersey, by D. MacQueen and A. Appel
+\cite{SMLNJ1,SMLNJ2},
+and Poly ML, by D. Matthews at Cambridge.\index{SML}
+The main differences between CAML and Standard ML are listed
+below in section~\ref{smltocaml}.
+
+The present implementation is based on a new model of abstract machine
+for executing functional programming languages, called the Categorical
+Abstract Machine, due to G. Cousineau, P.L. Curien and M. Mauny, and
+described in \cite{CAM}. CAML is thus the Categorical Abstract Machine
+Language.
+The CAML compiler produces CAM code which is then expanded
+in LLM3 code (the machine language of the
+Le-Lisp\footnote{Le-Lisp is a trademark of INRIA.}
+ system),
+which itself expands into native code of various concrete
+computers. The CAML implementation is a group effort of the Formel 
+project.
+The CAML compiler is based on the forthcoming thesis of Asc\'ander
+Su\'arez, who was the architect of the core of the translator, and the
+coordinator of the whole effort.
+
+The current version 2.6 of CAML has been developed by a team headed by
+Michel Mauny and Pierre Weis.
+Alain Laville designed a new
+pattern-matcher. His premature death prevented him from
+incorporating it in the current system.
+Mar\'{\i}a-Virginia Aponte implemented the module facility, and
+Didier R\'emy wrote the compiler back-end.
+This whole effort was made possible through the existence of the LLM3
+virtual machine of J\'er\^ome Chailloux. We thank the Le-Lisp
+team for allowing us to use and adapt LLM3 to our needs.
+Special thanks are due to Francis Dupont, 
+for his generous system help.
+\begin{flushright}
+Guy Cousineau, G\'erard Huet
+\end{flushright}
+
+\newpage
+\section{Introduction}
+
+\subsection{Learning CAML}
+
+This document is the first volume in the CAML documentation package. It
+is adressed to beginners, in the sense that we assume that the reader has
+already programmed in some programming language, but has no special
+familiarity with functional programming languages.
+
+The rest of CAML's documentation consists in a Reference 
+Manual\cite{Reference}, 
+to which we refer the user for a complete description of all of
+CAML's commands, supplemented by a document describing interfaces
+existing between CAML and respectively Maple, Postcript, and XDR.
+
+This whole primer is intended to
+be a complete CAML session. So you can type in all the examples 
+in the given order, and 
+familiarize yourself with the syntax and the answers from
+the system. But those examples not preceded by the sharp symbol \verb"#"
+cannot be typed in; they
+are perfectly legal CAML phrases, but would disturb the way the
+session runs.
+
+\subsection{Talking to CAML}
+
+CAML is an interactive language. It is possible to type in expressions
+at top-level. These expressions are parsed, analysed for type
+correctness, compiled and executed. The system then answers back, 
+either with an error message, or else  prints
+a representation of the value of the expression and its
+type. Control then returns to you.
+The top-level prompt symbol is the sharp symbol \verb"#".
+You must terminate your input with two consecutive semi-colons
+\verb";;" (followed by a carriage-return). When you want to exit CAML,
+just type-in \verb"quit();;".\index{quit}\index{exiting CAML}
+Certain expressions may fail to terminate. You may interrupt such
+looping computations with the interrupt signal (usually bound to the
+CTRL-C key).
+
+
+\section{The functional core language: values and types}
+
+\subsection{Functional programming}
+
+\subsubsection{Numbers and bindings}
+\label{arithmetic}\index{arithmetic}
+
+When you type-in \verb"4+6;;"
+you get the answer:
+\begin{verbatim}
+10 : num
+\end{verbatim}
+which tells you that the result of evaluating \verb"4+6" is the number 10.
+Then the CAML system prompts you with \verb"#", and waits for a new input.
+
+You may associate names to sub-expressions with the \verb"let" and
+\verb"where" constructs. For instance:
+\begin{verbatim}
+#let x=7+4*4 in x*3;;
+69 : num
+
+#x*3 where x=(7+4)*4;;
+132 : num
+\end{verbatim}
+Remark that, as usual, multiplication has precedence over addition.
+Explicit parenthesising forces different associations. Several variables
+may be bound simultaneously, and the notation may be nested to any
+level:
+\begin{verbatim}
+#let x=3 and y=5 in let z=x*y in z+z' where z'=y-x;;
+17 : num
+\end{verbatim}
+Such nesting is necessary for the correctness of scoping. For instance,
+the following expression would be rejected, since \verb"x" is unbound in the
+declaration of \verb"y":
+\begin{verbatim}
+#let x=2 and y=x+1 in x*y;;
+
+line 1: unbound variable x in x+1
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+It is possible to bind global variables at top-level, using a \verb"let"
+without a body:
+\begin{verbatim}
+#let x=7;;
+Value x = 7 : num
+\end{verbatim}
+Now the identifier \verb"x" is bound to the value 7 for the rest of the
+session, or until it is re-defined at top-level:
+\begin{verbatim}
+#x+1;;
+8 : num
+\end{verbatim}
+The set of \verb:num: values includes the rational numbers, which are printed
+as integers if they are integers or as reduced fractions otherwise.
+\begin{verbatim}
+#4/2;;
+2 : num
+
+#4/6;;
+2/3 : num
+\end{verbatim}
+The arithmetic operators are \verb"+",\verb"*",\verb"-" (unary and binary),
+and \verb"/". All these operations are total, i.e. they never fail even
+when division by 0 occurs.
+Rational numbers are completed with three special values 
+\verb"1/0", \verb"-1/0" (standing for ``infinity'')
+and \verb"0/0" (standing for ``undefined'').
+
+The infix operations \verb"quo" (integer division) and \verb"mod" (modulo) are
+provided, but their second argument should not be 0.
+
+Floating point numbers can also be used:
+\begin{verbatim}
+#2*3.5 + 0.4 + 5e3 + 9e-1;;
+5008.299 : num
+\end{verbatim}
+
+Arithmetic expressions involving both rational and floating-point numbers
+are accepted and give a floating-point result. Arithmetic expressions
+involving both special values (\verb:1/0:, \verb:-1/0:, \verb:0/0:) 
+and floating-point numbers cause a failure.
+
+\subsubsection{Booleans and conditionals}
+\index{booleans}\index{conditional}
+The Boolean values \verb"true" and \verb"false" form another basic
+data type, with infix operators \verb"&" and \verb"or". 
+\begin{verbatim}
+#false & true or true;;
+true : bool
+\end{verbatim}
+The arithmetic comparison operations \verb">", \verb"<", \verb"=",
+\verb">=" and \verb"<=" are provided as infix operators:
+\begin{verbatim}
+#2<3 & 4<=5 & 6>5 & 7>=7 & 0=0;;
+true : bool
+\end{verbatim}
+Comparisons between rational numbers and floating-point numbers are
+done after conversion to floating-point.
+
+Remark that \verb"=" may also be used between Booleans, meaning
+equivalence. However, the expression \verb"0=false" would be rejected
+as being incorrectly typed.
+
+\blanc
+Boolean expressions may be used in conditionals:
+\begin{verbatim}
+#let x=3 in if x>2 then x+5 else 0;;
+8 : num
+\end{verbatim}
+
+\subsubsection{Functions}
+\index{functions}
+One may define functions using the \verb"let" construction:
+\begin{verbatim}
+#let abs(x) = if x>0 then x else -x;;
+Value abs = <fun> : (num -> num)
+\end{verbatim}
+CAML does not print a representation  of the functional
+value, but simply prints \verb"<fun>" as an ellipsis.
+The parentheses above are not strictly necessary.
+We can also write:
+\begin{verbatim}
+let abs x = if x>0 then x else -x;;
+\end{verbatim}
+A third possibility, in which the functional value is explicit, is:
+\begin{verbatim}
+let abs = function x -> if x>0 then x else -x;;
+\end{verbatim}
+After the above declaration, we may call the function \verb"abs" with the
+usual mathematical notation:
+\begin{verbatim}
+#abs(-4);;
+4 : num
+\end{verbatim}
+
+It is also possible to define functions with several arguments. For 
+instance:
+\begin{verbatim}
+#let add x y = x+y
+#and mult x y = x*y;;
+Value add = <fun> : (num -> num -> num)
+Value mult = <fun> : (num -> num -> num)
+\end{verbatim}
+We may now write:
+
+\begin{verbatim}
+mult(5)(6);;
+\end{verbatim}
+and get 30, as expected. Parentheses are not really needed, and we
+could have written \verb"mult 5 6" as well. Actually the correct way
+to think about this expression is to consider its equivalent form
+\verb"(mult 5)(6)". That is, we may read the type 
+\verb"(num -> num -> num)" as abbreviating
+\verb"(num -> (num -> num))", and then we see that \verb"mult" is a
+function which takes as argument a \verb"num" and returns as result
+a functional value of type \verb"num -> num", which may be itself
+applied to a second argument of type \verb"num". Indeed, partial
+application of \verb"mult" is perfectly acceptable:
+
+\begin{verbatim}
+#let mult5 = mult 5;;
+Value mult5 = <fun> : (num -> num)
+\end{verbatim}
+and now ``\verb"mult5 6"" evaluates to 30.
+Note that in CAML variables which have functional values
+have no special status. They can be used freely in expressions
+provided that type constraints are satisfied. 
+For example, if you want to know the type of a function,
+just type in its name:
+\begin{verbatim}
+#abs;;
+<fun> : (num -> num)
+\end{verbatim}
+
+\subsubsection{Pairs}
+\index{pairs}\index{products}
+However, if you tried to write the more traditional notation
+\verb"mult(5,6)", you would get a type error. That is, the compound
+value ``(5,6)'' exists in CAML, but it is not a \verb"num", but a
+\verb"num * num", the type of pairs of \verb"num"s:
+\begin{verbatim}
+#let tuple = (5,6);;
+Value tuple = (5,6) : (num * num)
+\end{verbatim}
+
+If we now want to define a function of one argument of type
+pair of \verb"num", we may write:
+
+\begin{verbatim}
+#let prod(x,y) = x*y;;
+Value prod = <fun> : (num * num -> num)
+\end{verbatim}
+Or, equivalently:
+\begin{verbatim}
+#let prod = function (x,y) -> x*y;;
+Value prod = <fun> : (num * num -> num)
+\end{verbatim}
+And now we get:
+
+\begin{verbatim}
+#prod(5,6);;
+30 : num
+\end{verbatim}
+
+Notice that in this case, no partial application of \verb"prod" is
+possible. 
+
+Actually, predefined infix operators may be directly referred to as functional
+values with the keyword \verb"prefix". Thus \verb"prod" is an alias for:
+\begin{verbatim}
+#prefix *;;
+<fun> : (num * num -> num)
+\end{verbatim}
+
+\subsubsection{Unit}
+The\index{unit}
+basic data type \verb"unit" is the trivial one, containing a unique
+value denoted \verb"()"; it is used mostly for the result of imperative
+instructions, which do side-effects rather than returning
+a value. For instance, the command \verb"quit" used to exit CAML has
+type: \verb"unit -> unit". This is why you have to
+type: \verb"quit();;" in order to exit the system.
+
+\subsubsection{Functional expressions}
+\index{functions}
+Using the \verb"function" construct, one can define and use functional values
+without naming them. Functional expressions can be used anywhere in place
+of a function identifier.
+\begin{verbatim}
+#(function x -> x+2) 3;;
+5 : num
+\end{verbatim}
+Even in situations where the use of \verb"function" can be avoided, 
+using it can 
+lead to clearer definitions.  For example, to define the derivative of a 
+function \verb"f" computed using an interval \verb"dx".
+\begin{verbatim}
+#let deriv (f,dx) = function x -> (f (x+dx) - f x) / dx;;
+Value deriv = <fun> : ((num -> num) * num -> num -> num)
+\end{verbatim}
+This seems clearer than the following equivalent form:
+\begin{verbatim}
+let deriv (f,dx) x = (f (x+dx) - f x) / dx;;
+\end{verbatim}
+Besides clarity, efficiency can also be a reason for using functional
+expressions, as explained below in section~\ref{binding}
+on evaluation.
+
+An abbreviated form \verb"fun" of the keyword \verb"function" exists,
+with a slightly different syntactic convention. In all examples above,
+you could have used \verb"fun" in place of \verb"function". The
+construct \verb"let f x y = ..." has an exact analogue
+\verb"let f = fun x y -> ...", whereas  \verb"function" demands the
+formal arguments one at a time:
+\verb"let f = function x -> function y -> ...". 
+However, \verb"fun" demands well-parenthesised formal patterns which
+are not needed with the \verb"function" syntax, as in:
+\verb"let g = function x,y -> ...". Using \verb"fun" or \verb"function" is
+essentially a matter of style.
+
+\subsubsection{Case definitions}
+\index{patterns}
+The \verb"function" construct is generalized in CAML to functions defined
+by cases. Here is an exhaustive definition of the boolean implication:
+\begin{verbatim}
+#let imply =
+#function (true,true)   -> true
+#       | (true,false)  -> false
+#       | (false,true)  -> true
+#       | (false,false) -> true;;
+Value imply = <fun> : (bool * bool -> bool)
+\end{verbatim}
+Patterns with variables can be used in such definitions to group together
+several cases:
+\begin{verbatim}
+#let imply =
+#function (true,x)   -> x
+#       | (false,_)  -> true;;
+Value imply = <fun> : (bool * bool -> bool)
+\end{verbatim}
+The underscore symbol \verb"_" is used here to match any value of the proper
+type. For instance, we might also have written equivalently:
+\begin{verbatim}
+#let imply =
+#function (true,false) -> false
+#       |  _           -> true;;
+Value imply = <fun> : (bool * bool -> bool)
+\end{verbatim}
+
+Remark that overlapping patterns are allowed. There is no ambiguity though,
+since patterns are considered in sequence. 
+Functions can also be defined by cases without using the \verb"function" 
+construct:
+\begin{verbatim}
+#let imply (true,x) = x
+#  | imply (false,_) = true;;
+Value imply = <fun> : (bool * bool -> bool)
+\end{verbatim}
+
+\subsubsection{Recursion}
+\index{recursion}
+Functions may also be defined by recursion. For instance we can easily
+define the ``factorial'' function, which computes the product of the
+integers lesser than its argument:
+\begin{verbatim}
+#let rec fact (n) = if n=0 then 1 else n*fact(n-1);;
+Value fact = <fun> : (num -> num)
+\end{verbatim}
+or, equivalently
+\begin{verbatim}
+#let rec fact = function 0 -> 1 | n -> n*fact(n-1);;
+Value fact = <fun> : (num -> num)
+\end{verbatim}
+Then
+\begin{verbatim}
+#fact 45;;
+119622220865480194561963161495657715064383733760000000000 :
+ num
+\end{verbatim}
+Notice that in CAML, rational numbers are indeed exact values:
+\begin{verbatim}
+#it + 1;;
+119622220865480194561963161495657715064383733760000000001 :
+ num
+\end{verbatim}
+The special identifier \verb"it" used above has the value of the
+previous top-level expression evaluation.\index{it}
+
+Arbitrary recursive definitions may be costly. The following definition,
+which uses an auxiliary argument to store the temporary result, computes
+in an iterative way. The CAML compiler knows how to execute efficiently
+functions in such ``tail recursive'' form.
+\begin{verbatim}
+#let fact' = fact_rec 1 
+#    where rec fact_rec res = 
+#          function 0 -> res | n -> fact_rec (n*res) (n-1);;
+Value fact' = <fun> : (num -> num)
+\end{verbatim}
+
+It is not always possible to express an arbitrary recursive definition
+in iterative form. A famous counter-example has been given by
+Ackermann:
+\begin{verbatim}
+#let rec Ack =
+#function (0,n) -> n+1
+#       | (m,0) -> Ack(m-1,1)
+#       | (m,n) -> Ack(m-1,Ack(m,n-1));;
+Value Ack = <fun> : (num * num -> num)
+\end{verbatim}
+
+
+\subsubsection{Polymorphism}
+\index{polymorphism}
+The two projection functions, extracting the components of a pair,
+are definable using simple pattern-matching:
+\begin{verbatim}
+#let fst(x,y) = x
+#and snd(x,y) = y;;
+Value fst = <fun> : ('a * 'b -> 'a)
+Value snd = <fun> : ('a * 'b -> 'b)
+\end{verbatim}
+The identifiers \verb"'a" and \verb"'b" (pronounced alpha and beta)
+appearing in the type expressions for \verb"fst" and \verb"snd" are
+type variables, indicating that the projection functions are
+{\sl polymorphic}, that is they accept arguments of any type matching
+their type specifications. For instance:
+\begin{verbatim}
+#fst(0,true);;
+0 : num
+\end{verbatim}
+The pairing function itself is polymorphic. Any two values may be paired
+together:
+\begin{verbatim}
+#let pair x y = (x,y);;
+Value pair = <fun> : ('a -> 'b -> 'a * 'b)
+\end{verbatim}
+We say that \verb"pair" is the {\sl curried} version of the pairing
+function denoted by the infix comma operator, in the same way that
+\verb"add" (resp. \verb"mult") above was the curried version of \verb"+"
+(resp. \verb"*"). This terminology is in honor of the logician
+Haskell B. Curry.\index{currying}
+More generally, we may curry and uncurry functions:
+\begin{verbatim}
+#let curry f = fun x y -> f(x,y)
+#and uncurry f = fun (x,y) -> f x y;;
+Value curry = <fun> : (('a * 'b -> 'c) -> 'a -> 'b -> 'c)
+Value uncurry = <fun> : (('a -> 'b -> 'c) -> 'a * 'b -> 'c)
+\end{verbatim}
+Function composition is definable:
+\begin{verbatim}
+#let compose (f,g) = fun x -> f(g(x));;
+Value compose = <fun> :
+      (('a -> 'b) * ('c -> 'a) -> 'c -> 'b)
+\end{verbatim}
+For instance:
+\begin{verbatim}
+#let five_x_plus_y = compose(add,mult5);;
+Value five_x_plus_y = <fun> : (num -> num -> num)
+\end{verbatim}
+and then \verb"five_x_plus_y 3 4 = 19" evaluates to \verb"true".
+
+Actually, composition is a standard function of CAML's prelude, bound
+to the infix operator \verb"o", and we could thus have written:
+\verb"add o mult5". Many of the standard combinators from combinatory
+logic have been pre-defined in the prelude. For example:
+\begin{verbatim}
+#let I x = x             (* identity *)
+#and K x y = x           (* the kestrel,  or cancellator *)
+#and C f x y = f y x     (* the cardinal, or permutator  *)
+#and W f x   = f x x     (* the warbler,  or duplicator  *)
+#and B f g x = f (g x)   (* the bluebird, or curried composition *)
+#and S f g x = f x (g x) (* the starling *);;
+Value I = <fun> : ('a -> 'a)
+Value K = <fun> : ('a -> 'b -> 'a)
+Value C = <fun> : (('a -> 'b -> 'c) -> 'b -> 'a -> 'c)
+Value W = <fun> : (('a -> 'a -> 'b) -> 'a -> 'b)
+Value B = <fun> : (('a -> 'b) -> ('c -> 'a) -> 'c -> 'b)
+Value S = <fun> :
+      (('a -> 'b -> 'c) -> ('a -> 'b) -> 'a -> 'c)
+\end{verbatim}
+We remark en passant the syntax for comments, between starred
+parentheses:\\
+\verb"(* this is a comment *)". Note:\\
+\verb"(* comments (* may be nested *) arbitrarily *)".
+This allows to put in comments some commented code. Beware! Comment
+brackets have to be properly nested with strings and other 
+linguistic quotation symbols (\verb:<< ... >>:).
+\index{comments}
+
+The reader unfamiliar with the ML family of languages may wonder how
+CAML's compiler is able to infer such sophisticated types as that of
+\verb"S" above.
+We shall not
+explain this point fully in this primer, for lack of space. However, we
+would like the reader to convince himself that indeed those types are
+the most general ones consistent with the definitions given. We
+say that they are the {\sl principal} types of the given expressions.
+An explanation of principal types and their computation is given in
+\cite{Milner78}.
+
+\subsubsection{Strings}
+\index{strings}
+Strings are available in CAML. They can be given explicitly (enclosed
+between double quotes) or obtained as the result of a coercion or input
+function. String concatenation is denoted by the infix symbol \verb"^".
+\begin{verbatim}
+#(string_of_num 1987) ^ " is the year when CAML was created";;
+"1987 is the year when CAML was created" : string
+\end{verbatim}
+As the reader may have guessed, standard coercions between values of
+type \verb"num" and \verb"string" are provided:
+\begin{verbatim}
+#2+num_of_string "1987";;
+1989 : num
+\end{verbatim}
+
+Characters are strings of length 1;
+The function \verb:nth_char: returns the nth character of a string, starting 
+at 0:
+\begin{verbatim}
+#nth_char 2 "abcde";;
+"c" : string
+\end{verbatim}
+\index{characters}
+Characters may be coerced from integers, their ascii code, and conversely:
+\begin{verbatim}
+#ascii 76;;
+"L" : string
+
+#ascii_code "Looks only at its first character";;
+76 : num
+\end{verbatim}
+
+Many string primitives are provided in CAML. Here is a sample:
+\begin{verbatim}
+#sub_string "All characters between" 4 10;;
+"characters" : string
+
+#length_string "A string of 25 characters";;
+25 : num
+
+#pos_string "Gives 1st pos of pattern" "pattern";;
+17 : num
+
+#first_word "CAML is a very complete language";;
+"CAML" : string
+\end{verbatim}
+
+Strings can be used as literals in pattern-matching:
+\begin{verbatim}
+#let choose_a_function =
+#function "add"  -> (fun x y -> x+y)
+#       | "sub"  -> (fun x y -> x-y)
+#       | "mult" -> (fun x y -> x*y);;
+Warning: 1 partial match in this phrase
+Value choose_a_function = <fun> :
+      (string -> num -> num -> num)
+\end{verbatim}
+Notice here that the system indicates that the given set of patterns is
+not exhaustive. If applied to a string different from \verb:"add":,
+\verb:"sub": or \verb:"mult":, the function will fail:
+\begin{verbatim}
+#choose_a_function "div";;
+
+Pattern matching Failed
+\end{verbatim}
+
+Pattern matching failure is a particular case of the mechanism for exception
+handling, explained below in section~\ref{exceptions}.
+
+Many system functions have arguments of type \verb"string". For
+instance, the command \verb:comline: sends it argument to the
+underlying operating system:\index{comline}
+\begin{verbatim}
+#comline "date";;
+Wed Sep 27 11:20:32 MET 1989
+() : unit
+\end{verbatim}
+
+\subsubsection{Lists}
+\index{lists}
+Lists in CAML are homogeneous sequences.
+This means that all elements in a list must have the same type.
+If the elements have type \verb"element" then the list has 
+type \verb"element list".
+The list constructors are
+the infix \verb"::", of type\index{cons}\index{nil}
+\verb"'a * 'a list -> 'a list", and the empty list
+\verb"[]: 'a list".
+A curried function  \verb"cons" is also available. It could be defined as:
+\begin{verbatim}
+#let cons x y = x::y;;
+Value cons = <fun> : ('a -> 'a list -> 'a list)
+\end{verbatim}
+
+The concrete syntax of
+list values is to write the sequence of values separated by semicolons,
+and enclosed between brackets:
+\begin{verbatim}
+#1::2::1+2::[];;
+[1; 2; 3] : num list
+
+#["Monday";"Tuesday"];;
+["Monday"; "Tuesday"] : string list
+
+#[[1]];;
+[[1]] : num list list
+\end{verbatim}
+The head, or first element of a list, is obtained by operator \verb"hd";
+its tail, or rest of the list, is obtained similarly by \verb"tl".
+Operators \verb"hd" and \verb"tl" fail on the 
+empty list.\index{hd}\index{tl}
+
+The concatenation operation is \verb"append",\index{append}
+also available as the infix symbol \verb"@". For instance:
+\begin{verbatim}
+#let l=[1;2;3] in (tl l)@[hd l];;
+[2; 3; 1] : num list
+\end{verbatim}
+
+List processing functions are discussed at length in section~\ref{lists}.
+
+\subsubsection{Patterns}
+\index{patterns}\index{matching}
+It is time to elaborate a bit more on the use of patterns in CAML.
+Patterns are terms built from constructors, variables, and the
+wildcard symbol \verb:_:.
+We already know the predefined constructors
+\verb",", \verb"::" and \verb"[]". Values of basic types (unit, bool, num,
+string) are constant constructors. Every variable may occur only once in
+a given pattern (we say that CAML's patterns are {\sl linear}).
+
+Roughly speaking, syntactic conventions are the same in patterns as in expressions. For instance, square brackets may be used to abbreviate list
+patterns like 
+\verb"p1::(p2:: ...(pn::[])...))" into \verb"[p1;p2;...;pn]".
+
+For instance, \verb"(x,1::_)" is a pattern which matches pairs whose second
+component is a list with 1 as first element. Pattern matching will bind
+its first argument to variable \verb:x:. The expression \verb:(x,x): will
+not qualify as a legal pattern, however, since \verb"x" occurs twice.
+The expression \verb:x+1: is not allowed either, since \verb"+" is not
+a constructor. Remark that identifiers occurring in patterns are considered
+as fresh variables.
+
+Patterns are used in function definitions.
+They are most useful when several
+cases are considered since they are used to discriminate
+between the different
+cases. But they may also be used
+when only one case is considered, since they allow
+the argument to be destructured. A pattern or a set of patterns
+does not have to
+be exhaustive. In that case, a failure will occur at execution time if
+the function is applied to an argument that is not matched by any pattern.
+This situation is detected at compile time and a warning message is printed.
+Any set of patterns can be made exhaustive by using the wildcard
+symbol \verb"_".
+For instance you may test if a list is empty with:
+\begin{verbatim}
+#let null = function
+#    [] -> true
+#  | _  -> false;;
+Value null = <fun> : ('a list -> bool)
+\end{verbatim}
+and if a list is not empty using:
+\begin{verbatim}
+#let not_null = function
+#    _::_ -> true
+#  | _    -> false;;
+Value not_null = <fun> : ('a list -> bool)
+\end{verbatim}
+
+Pattern-matching can be useful independently of function definition, and thus
+a case instruction also exists with the 
+following syntax:\index{match}\index{case}
+\begin{verbatim}
+match expr with
+   pattern1 -> expr1
+   ...
+ | patternN -> exprN
+\end{verbatim}
+
+For instance, consider:
+\begin{verbatim}
+#let starts_with_underscore str =
+#    match explode(str) with
+#       "_"::_ -> true
+#     | _      -> false;;
+Value starts_with_underscore = <fun> : (string -> bool)
+\end{verbatim}
+The reader has guessed that \verb:explode: returns the list of characters
+of a string, represented as one-character lists. Its inverse is of course
+\verb:implode:.
+
+Patterns can also be used in declarations using ``let''. They allow
+simultaneous binding of all the variables appearing in the pattern
+together with some verification on the structure of the right-hand
+side of the definition.\index{let}
+\begin{verbatim}
+#let (x,y) = (1+2,3+4);;
+Value x = 3 : num
+Value y = 7 : num
+
+#let (x,y) = (y,x);;
+Value x = 7 : num
+Value y = 3 : num
+
+#let (u,v) = (x,y,x) (* note right-associativity *);;
+Value u = 7 : num
+Value v = (3,7) : (num * num)
+
+#let [u;_;v;4] = [1;2;3;4];;
+Value u = 1 : num
+Value v = 3 : num
+
+#let [x;2] = [3;4];;
+Warning: 1 partial match in this phrase
+
+Pattern matching Failed
+\end{verbatim}
+
+The system gives you a warning, when an initial subset of the patterns
+exhausts all the values of the type. For instance:
+\begin{verbatim}
+#let nil=[];;
+Value nil = [] : 'a list
+
+#let empty_list = function nil -> true
+#                        | _   -> false;;
+Warning: 1 unused match case in this phrase
+Value empty_list = <fun> : ('a -> bool)
+\end{verbatim}
+In this example, the warning points to a misunderstanding of the programmer,
+since \verb:nil: is not a constructor, but a variable, and thus
+\verb:empty_list: is the constant function returning always \verb:true:.
+
+Finally, we remark that sub-patterns may be given names with
+the keyword \verb"as". For instance, using\index{as}
+the special keyword \verb"fail", which raises the predefined exception
+\verb"failure":
+
+\begin{verbatim}
+#let check_distinct ((x,y) as pair) =
+# if x=y then fail else pair;;
+Value check_distinct = <fun> : ('a * 'a -> 'a * 'a)
+\end{verbatim}
+This could have been programmed equivalently with a local \verb"let":
+\begin{verbatim}
+#let check_distinct pair =
+# let (x,y) = pair in
+#  if x=y then fail else pair;;
+Value check_distinct = <fun> : ('a * 'a -> 'a * 'a)
+\end{verbatim}
+but this style may become very cumbersome for big patterns.
+
+
+\subsection{Binding discipline and order of evaluation}
+\label{binding}\index{binding}
+
+So far, we have skipped two important questions: What is the scope of
+CAML identifiers? and how are CAML expressions evaluated?  In CAML, a
+variable may be used only if it has been previously bound either in a
+declaration using \verb:let:
+(which can occur at top-level or locally) or in a
+function parameter pattern. But the same identifier may have been bound
+several times. The problem is thus to determine which binding a
+particular occurrence of an identifier refers to.  In CAML, textual
+scoping is adopted: to find the binding corresponding to some
+identifier occurrence, one has to look at the textual context of this
+occurrence and choose the closest binding in this context.  This is
+usually called {\sl lexical}, or {\sl static binding}.  This binding
+discipline is the natural one but it is to be contrasted with Lisp {\sl
+dynamic} binding discipline where the meaning of an identifier cannot
+be determined by looking at the textual context but may depend on
+evaluation.
+Textual scoping is mandatory in a typed language since type-checking
+cannot be performed if occurrences of variables cannot be related
+to their binder at type-checking (i.e. compile) time. The same
+argument holds for program verification.
+Moreover, textual scoping is also important for compilation
+since it enables efficient access to variables and this is why more
+modern Lisp dialects, such as SCHEME or Common Lisp, tend to adopt it.
+
+Order of evaluation is also an important topic. The purely functional
+view of programming is the following: the programmer writes expressions
+that have values; he is interested in knowing the values of these 
+expressions but not at all in the details of the computation processes
+that lead to them. This view leads to the concept of
+{\sl lazy}
+evaluation in which the order of evaluation is dynamically determined by 
+the needs of the evaluation process. Unfortunately, on present day
+computer systems, this view leads to strong difficulties at least
+when the functional language is to be used for real applications.
+For example, the CAML system that you are using is written in CAML itself. 
+It has to communicate with the UNIX world which does not behave in a
+functional way. Many operations  such as loading compiled code into memory
+or doing I/O can only be thought of as side-effects and are
+essentially sequential.  Also, some tasks such as symbol
+table management cannot be performed efficiently in a functional way.
+Thus, side-effects and sequentiality cannot be completely banned from CAML
+even if their use is not encouraged. Consequently, the programs that do
+side-effects will depend on the execution order and the programmer has
+to know it. 
+This explains why call-by-value has been chosen as the basic evaluation
+mode for CAML. However CAML also provides means to perform delayed
+evaluation, using special
+annotations of data-type constructors, as explained below in
+section~\ref{lazy}.
+
+We now detail the CAML binding discipline and evaluation modes with
+examples.
+
+
+\subsubsection{Lexical binding}
+\index{binding}
+It should be noticed that scoping problems occur only in programming
+examples where some function definition uses in its body a free
+identifier, i.e. an identifier which does not occur in the parameter
+pattern. Such a definition is meaningful only if the free identifier
+is bound somewhere in the definition textual context or has been
+defined previously at top-level. Now between definition time and
+application time many other bindings of the same identifier may occur
+which are considered by CAML as irrelevant. Here is a typical example
+involving identifiers bound at top-level.
+\begin{verbatim}
+#let n = 1;;
+Value n = 1 : num
+
+#let f x = x+n;;
+Value f = <fun> : (num -> num)
+
+#let n = 2;;
+Value n = 2 : num
+
+#f 3;;
+4 : num
+\end{verbatim}
+
+\subsubsection{Call by value versus call by need}
+\index{evaluation}
+As we said before, call-by-value is the default evaluation mode in CAML.
+Lazy evaluation is available through the use of lazy constructors or
+lazy fields in patterns as described in section~\ref{lazy}.
+It is to be noted that the evaluation of functional expressions leads
+solely to the building of the proper bindings. A functional value,
+or closure, encapsulates the code of the function with an environment
+saving the bindings of its global variables. This leads to a
+phenomenon of delayed evaluation, since the code part is executed only
+when all arguments are provided.
+Thus, an expression \verb"E" of functional type may lead to
+some evaluation whereas the functionally equivalent
+\verb"(function x -> E x)" will
+remain unevaluated. The second form should be used if delayed evaluation
+is required. On the other hand, efficiency can be gained by taking
+out of the abstraction expressions that do not depend on the abstracted
+parameters in order to execute them once and for all at function
+creation and not at each function application. Here is an example.
+\begin{verbatim}
+#let f1 x y = y+fact x;;
+Value f1 = <fun> : (num -> num -> num)
+
+#let f2 x = let z = fact(x) in fun y -> y+z;;
+Value f2 = <fun> : (num -> num -> num)
+
+#let g1 = f1 100 and g2 = f2 100;;
+Value g1 = <fun> : (num -> num)
+Value g2 = <fun> : (num -> num)
+\end{verbatim}
+Functions \verb"g1" and \verb"g2" are equivalent but will lead to very
+different computations. \verb"g1" will compute \verb"fact 100" each time
+it is applied to an argument, whereas \verb"fact 100" has been computed
+once and for all in the code of \verb"g2". 
+
+We end this section by indicating that a package for executing
+functions as ``memo functions'' is available. Such memo functions
+remember previous pairs of (argument, result) values in a table,
+which is looked up before attempting the computation. This
+memo facility is described in the Reference Manual.
+
+
+\subsection{Programming with Functionals}
+
+This section is an introduction to the use of functionals (functions
+involving functional parameters and/or results) in order to attain
+a high level of generality in programming. 
+
+\subsubsection{Iteration and Accumulation}
+\index{iteration}
+A quite general form of iteration is the following where the iterated
+function, the stop condition and the start value are all given as
+parameters. Moreover, it is defined in a terminal recursive way
+and is compiled efficiently.\index{loop}
+\begin{verbatim}
+#let loop f p = looprec where rec
+#    looprec x = if p x then x else looprec (f x);;
+Value loop = <fun> :
+      (('a -> 'a) -> ('a -> bool) -> 'a -> 'a)
+\end{verbatim}
+This functional can be used to compute roots using Newton's method.
+We first need a functional for derivation.
+\begin{verbatim}
+#let deriv (f,dx) = fun x -> (f(x+dx) - f x) / dx;;
+Value deriv = <fun> : ((num -> num) * num -> num -> num)
+\end{verbatim}
+Now the \verb"newton" functional takes as parameters the function,
+a start value and two numbers that are used for the derivative
+interval and the approximation of zero we want to achieve for the
+function.\index{newton}
+\begin{verbatim}
+#let newton(f,start,dx,approx) =
+#  let f' = deriv(f,dx)
+#  in
+#    let ok x = abs (f x) < approx
+#    and improve x = x - f x/f' x
+#    in 
+#      loop improve ok start;;
+Value newton = <fun> :
+      ((num -> num) * num * num * num -> num)
+
+#2*newton(cos,1.5,0.01,1e-5);;
+3.141593 : num
+\end{verbatim}
+A less general form of iteration is iteration on an integer which
+corresponds to a {\sl for} loop (primitive recursion)
+whereas the above one corresponds to
+a {\sl while} loop (general recursion).
+\begin{verbatim}
+#let iterate f = iterf where rec
+#    iterf n x = if n=0 then x else iterf (n-1) (f x);;
+Value iterate = <fun> : (('a -> 'a) -> num -> 'a -> 'a)
+\end{verbatim}
+This function could be defined using \verb"loop" in the following
+way.
+\begin{verbatim}
+#let iterate f n x =
+#  let body (n,x) = (n-1,f x)
+#  and ok (n,x) = (n=0)
+#  in
+#   snd (loop body ok (n,x));;
+Value iterate = <fun> : (('a -> 'a) -> num -> 'a -> 'a)
+\end{verbatim}
+Here is an iterative way of computing the Fibonacci numbers using
+\verb"iterate".\index{fibonacci}
+\begin{verbatim}
+#let fib n = fst (iterate (fun (u,v) -> (v,u+v)) n (0,1));;
+Value fib = <fun> : (num -> num)
+\end{verbatim}
+A related notion is accumulation which enables one to combine
+the set of iteration steps in different ways.\index{accumulate}
+\begin{verbatim}
+#let accumulate f p g = accu_rec where rec
+#    accu_rec e x = if p x then e else accu_rec (g e x) (f x);;
+Value accumulate = <fun> :
+      (('a -> 'a) -> ('a -> bool) -> ('b -> 'a -> 'b) ->
+       'b -> 'a -> 'b)
+\end{verbatim}
+An example is summation of the values of some function on some 
+interval [a,b].
+\begin{verbatim}
+#let Sum(f,a,b) = let gr_b x = x>b and add_f x y = x+f(y)
+#in accumulate succ gr_b add_f 0 a;;
+Value Sum = <fun> : ((num -> num) * num * num -> num)
+\end{verbatim}
+Accumulation can also be defined in terms of a function \verb"g" which
+associates to the right. This does not lead however to a terminal
+recursive definition.
+\begin{verbatim}
+#let accumulate' f p g e = accu_rec' where rec
+#    accu_rec' x = if p x then e else g x (accu_rec' (f x));;
+Value accumulate' = <fun> :
+      (('a -> 'a) -> ('a -> bool) -> ('a -> 'b -> 'b) ->
+       'b -> 'a -> 'b)
+\end{verbatim}
+
+\subsubsection{List Processing}
+\label{lists}\index{lists}
+
+List manipulation also involves interesting functionals.
+Here is a list generator.
+\begin{verbatim}
+#let gen_list f p = gen_rec where rec
+#    gen_rec x = if p x then [] else x :: gen_rec(f x);;
+Value gen_list = <fun> :
+      (('a -> 'a) -> ('a -> bool) -> 'a -> 'a list)
+
+#let interval m n = let p x = x>n in gen_list succ p m;;
+Value interval = <fun> : (num -> num -> num list)
+
+#interval 3 8;;
+[3; 4; 5; 6; 7; 8] : num list
+\end{verbatim}
+\verb"gen_list" can also be defined using the above notion of
+accumulation.
+\begin{verbatim}
+#let gen_list f p = accumulate' f p cons [];;
+Value gen_list = <fun> :
+      (('a -> 'a) -> ('a -> bool) -> 'a -> 'a list)
+\end{verbatim}
+A form of list accumulation is given by the function \verb"it_list"
+which has the flavor of \verb"accumulate".\index{it\_list}
+\begin{verbatim}
+#let it_list f = itf where rec 
+#    itf a = fun [] -> a | (b::l) -> itf (f a b) l;;
+Value it_list = <fun> :
+      (('a -> 'b -> 'a) -> 'a -> 'b list -> 'a)
+\end{verbatim}
+\verb"it_list" is similar to the APL ``reduce'' operator.
+Sum or product of elements of a number list can be easily defined
+with \verb"it_list":
+\begin{verbatim}
+#let sigma = it_list add 0
+#and pi = it_list mult 1;;
+Value sigma = <fun> : (num list -> num)
+Value pi = <fun> : (num list -> num)
+\end{verbatim}
+
+Here is an unusual definition of the factorial function:
+\begin{verbatim}
+#let fact'' = pi o (interval 2);;
+Value fact'' = <fun> : (num -> num)
+\end{verbatim}
+List reversal is also easily obtained as:\index{rev}
+\begin{verbatim}
+#let rev = it_list (fun x y -> y::x) [];;
+Value rev = <fun> : ('a list -> 'a list)
+\end{verbatim}
+A variant of \verb"it_list" is \verb"list_it" which has the flavor of
+\verb"accumulate'" .\index{list\_it}
+\begin{verbatim}
+#let list_it f l b = itfb l where rec
+#    itfb = fun [] -> b | (a::l) -> f a (itfb l);;
+Value list_it = <fun> :
+      (('a -> 'b -> 'b) -> 'a list -> 'b -> 'b)
+\end{verbatim}
+Remark for instance that we could define the \verb"append" concatenation
+operation as \verb"list_it cons".
+Here is the \verb"map" functional.\index{map}
+\begin{verbatim}
+#let map f l = list_it (fun x y -> f x::y) l [];;
+Value map = <fun> : (('a -> 'b) -> 'a list -> 'b list)
+
+#map square (interval 1 10) where square x = x*x;;
+[1; 4; 9; 16; 25; 36; 49; 64; 81; 100] : num list
+\end{verbatim}
+Another example is the flattening of a list of lists into a list:
+\begin{verbatim}
+#let flat ll = list_it append ll [];;
+Value flat = <fun> : ('a list list -> 'a list)
+\end{verbatim}
+
+You can also use \verb"it_list" to partition a list according to
+some criterion.\index{partition}
+\begin{verbatim}
+#let partition p = it_list fork ([],[])
+#    where fork (pos,neg) x =  
+#     if p x then (x::pos),neg else pos,(x::neg);;
+Value partition = <fun> :
+      (('a -> bool) -> 'a list -> 'a list * 'a list)
+\end{verbatim}
+You might be interested only in selecting positive or negative
+elements according to some property p.\index{filter}
+\begin{verbatim}
+#let filter_pos p = fst o (partition p)
+#and filter_neg p = snd o (partition p);;
+Value filter_pos = <fun> :
+      (('a -> bool) -> 'a list -> 'a list)
+Value filter_neg = <fun> :
+      (('a -> bool) -> 'a list -> 'a list)
+\end{verbatim}
+You can use \verb"partition" to sort a list according to some order \verb"le":
+\begin{verbatim}
+#let sort le = quicksort where rec quicksort = function
+#      []   -> []
+#    | a::l -> let (left,right) = partition (fun x -> le(x,a)) l
+#              in (quicksort left) @ (a :: (quicksort right));;
+Value sort = <fun> :
+      (('a * 'a -> bool) -> 'a list -> 'a list)
+
+#sort (prefix <) [1; 9; 5; 2; 3; 4; 2; 1; 0];;
+[0; 1; 1; 2; 2; 3; 4; 5; 9] : num list
+\end{verbatim}
+
+Let us now give a less standard example of list processing.
+First we define the list of permutations of a list:
+\begin{verbatim}
+#let rec permut = 
+#    (* (except x l) removes the first occurrence of x from l *)
+#    let perms l x = map (cons x) (permut (except x l)) in
+#    fun [] -> [[]] 
+#      |  l -> flat (map (perms l) l);;
+Value permut = <fun> : ('a list -> 'a list list)
+\end{verbatim}
+You may now compose scientifically your love letters:
+\begin{verbatim}
+#let love_letter = permut
+#[" belle marquise";" vos beaux yeux";" me font";" mourir";" d'amour"] 
+#in length(love_letter) = fact 5;;
+true : bool
+\end{verbatim}
+
+Various functions for manipulating {\sl association lists} are provided.
+
+\begin{verbatim}
+#assoc 2 [(1,"a");(2,"b")];;
+"b" : string
+
+#assoc 3 [(1,"a");(2,"b")];;
+
+Evaluation Failed: find
+\end{verbatim}
+
+Similarly, the standard prelude declares all the standard set
+operations:
+\begin{verbatim}
+#union [1;2;3] [2;3;4];;
+[1; 2; 3; 4] : num list
+\end{verbatim}
+A complete list of association list and set manipulation functions
+is given in the Reference Manual.
+
+\subsection{Defining types}
+
+\subsubsection{Concrete types}
+\label{concretetypes}\index{concrete types}
+
+The types we have considered so far are expressions built from basic types
+such as bool, num or string and type variables using basic type constructors
+such as \verb"*" (cartesian product), \verb"->" (functional arrow) or list.
+We shall now see how to add new types and new type constructors to the
+previous lists. New types can be defined in CAML by giving a set of value
+constructors that can be used to build objects of that type. For
+instance:
+\begin{verbatim}
+#type stone = 'Diamond | 'Ruby | 'Sapphire;;
+Type stone defined
+     'Diamond : stone
+   | 'Ruby : stone
+   | 'Sapphire : stone
+\end{verbatim}
+The new type \verb"stone" has been defined with three constant
+constructors. Constructor names are preceded by a quote symbol. Although
+this is not mandatory, we think it is a good practice to use this quote symbol 
+in order to distinguish constructors from value identifiers.
+These constructors can be used as value constructors or as
+patterns in case definitions, in 
+exactly the same way as we have used the constants
+\verb"true" and \verb"false" of type \verb"bool" in previous examples:
+\begin{verbatim}
+#let stones = 
+#    ['Diamond ; 'Ruby ; 'Sapphire];;
+Value stones = ['Diamond; 'Ruby; 'Sapphire] : stone list
+
+#let worth = function
+#    'Diamond  -> 10
+# |  'Ruby     -> 8
+# |  'Sapphire -> 5;;
+Value worth = <fun> : (stone -> num)
+\end{verbatim}
+In fact, a type ``Bool'' similar to predefined ``bool'' could perfectly
+be defined and used in place of ``bool''.
+\begin{verbatim}
+#type Bool = 'True | 'False;;
+Type Bool defined
+     'True : Bool
+   | 'False : Bool
+\end{verbatim}
+
+Constructors may also have arguments. In that case, their types must
+be given in the type declaration.\index{constructors}
+\begin{verbatim}
+#type suit = 'Heart | 'Diamond | 'Club | 'Spade
+#and card = 'Ace of suit
+#         | 'King of suit
+#         | 'Queen of suit
+#         | 'Jack of suit
+#         | 'Plain of suit * num
+#and deck == card list;;
+Type suit defined
+     'Heart : suit
+   | 'Diamond : suit
+   | 'Club : suit
+   | 'Spade : suit
+Type card defined
+     'Ace : (suit -> card)
+   | 'King : (suit -> card)
+   | 'Queen : (suit -> card)
+   | 'Jack : (suit -> card)
+   | 'Plain : (suit * num -> card)
+Type deck abbreviates card list
+\end{verbatim}
+Note that the two types \verb:suit: and \verb:card: are simultaneously defined
+using \verb:and:. The type deck is a mere {\sl abbreviation} for the type
+\verb:card list:. This type abbreviation mechanism is described below in
+section~\ref{abbrevs}.
+Constructors with arguments are typed as functions. They can be used to build
+values of the corresponding type and also to form patterns for function 
+definitions.
+For instance, you may define all the cards belonging to a given suit as:
+\begin{verbatim}
+#let all_the_suit s = ['Ace s; 'King s; 'Queen s; 'Jack s] @
+#                     (map (fun n -> 'Plain(s,n)) (interval 7 10));;
+Value all_the_suit = <fun> : (suit -> deck)
+\end{verbatim}
+You may recognize the suit of a card by pattern-matching:
+\begin{verbatim}
+#let suit_of = function
+#    'Ace(s)     -> s
+#  | 'King(s)    -> s
+#  | 'Queen(s)   -> s
+#  | 'Jack(s)    -> s
+#  | 'Plain(s,_) -> s;;
+Value suit_of = <fun> : (card -> suit)
+
+#let is_flush = function
+#    []          -> true
+#  | card::cards -> let s = suit_of card
+#                   in for_all (fun c -> suit_of c = s) cards;;
+Value is_flush = <fun> : (deck -> bool)
+\end{verbatim}
+
+
+Here is how we count points at ``belote'', depending on what the trump is.
+\begin{verbatim}
+#let count trump = function
+#    'Ace _        -> 11
+#  | 'King _       -> 4
+#  | 'Queen _      -> 3
+#  | 'Jack c       -> if c=trump then 20 else 2
+#  | 'Plain (c,10) -> 10
+#  | 'Plain (c,9)  -> if c=trump then 14 else 0
+#  | _             -> 0;;
+Value count = <fun> : (suit -> card -> num)
+\end{verbatim}
+Let us verify the total value of a whole deck:
+\begin{verbatim}
+#let suits = ['Heart;'Diamond;'Club;'Spade];;
+Value suits = ['Heart; 'Diamond; 'Club; 'Spade] : suit list
+
+#let the_whole_deck = flat (map all_the_suit suits) in
+#(* The total value in the deck *)
+#sigma (map (count 'Heart) the_whole_deck) + 10 (* DE DER *) ;;
+162 : num
+\end{verbatim}
+
+Beware! A non-constant constructor is not usable as a functional value,
+it may only appear literally applied to its argument:
+\begin{verbatim}
+#map 'King suits;;
+
+line 1: illegal use of functional constructor 'King
+as a constant constructor in 'King
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+Of course, it is easy to define this value:
+\begin{verbatim}
+#let King = fun s -> 'King(s);;
+Value King = <fun> : (suit -> card)
+
+#map King suits;;
+[('King 'Heart); ('King 'Diamond); ('King 'Club);
+ ('King 'Spade)] : deck
+\end{verbatim}
+
+In this version of CAML, constructors may be defined with names not starting
+with the quote symbol, and then the system implicitly defines a functional
+value with the same name. However, we do not encourage using this feature,
+which is a source of confusion, and
+which may become obsolete in a future version.
+
+Types may be recursive.\index{recursive types} 
+Here is a definition for arithmetical expressions:
+\begin{verbatim}
+#type expression =  'Constant of num
+#                 | 'Variable of string
+#                 | 'Addition of expression * expression
+#                 | 'Multiplication of expression * expression;;
+Type expression defined
+     'Constant : (num -> expression)
+   | 'Variable : (string -> expression)
+   | 'Addition : (expression * expression -> expression)
+   | 'Multiplication :
+     (expression * expression -> expression)
+\end{verbatim}
+This kind of definition, which mimics an abstract syntax grammar,
+is a typical use of CAML type definitions. Recursive functions
+defined by cases on the structure of their argument are naturally
+definable by pattern-matching.
+
+Here is the definition of a simple calculator, as an interpreter of
+the \verb"expression" language. Its environment argument \verb"env"
+is implemented  as an association list.
+\begin{verbatim}
+#type environment == (string * num) list;;
+Type environment abbreviates (string * num) list
+
+#let bind ident val env = (ident,val)::env
+#and calc env = calcrec 
+#  where rec calcrec = function
+#     'Constant(n)           -> n
+#   | 'Variable(x)           -> assoc x env
+#   | 'Addition(e1,e2)       -> calcrec(e1)+calcrec(e2)
+#   | 'Multiplication(e1,e2) -> calcrec(e1)*calcrec(e2);;
+Value bind = <fun> :
+      ('a -> 'b -> ('a * 'b) list -> ('a * 'b) list)
+Value calc = <fun> : (environment -> expression -> num)
+
+#calc env ('Multiplication('Variable "x",'Constant(117))) 
+#     where env = bind "x" 17 [];;
+1989 : num
+\end{verbatim}
+Defined types may also have parameters. The names of these type
+parameters are identifiers prefixed with a quote. For instance,
+a new type similar to the
+standard type \verb"list" could be defined by:
+\begin{verbatim}
+#type 'a List = 'Nil | 'Cons of 'a * 'a List;;
+Type List defined
+     'Nil : 'a List
+   | 'Cons : ('a * 'a List -> 'a List)
+\end{verbatim}
+Several parameters may be used:
+\begin{verbatim}
+#type ('a,'b) btree = 'Leaf of 'a 
+#                   | 'Node of 'b * ('a,'b) btree * ('a,'b) btree;;
+Type btree defined
+     'Leaf : ('a -> ('a,'b) btree)
+   | 'Node :
+     ('a * ('b,'a) btree * ('b,'a) btree -> ('b,'a) btree)
+\end{verbatim}
+
+\subsubsection{Record Types}
+\index{records}
+We may structure data in records, similar to the records of PASCAL.
+A record holds values in slots named by labels.
+Mathematically, record types can be described as named tagged products
+whereas concrete
+types are named tagged sums.
+
+Here is the syntax for defining a record type:
+\begin{verbatim}
+#type point = {xc:num; yc:num};;
+Type point defined
+     .xc : (point -> num)
+   ; .yc : (point -> num)
+
+#type line_segment = {A:point; B:point};;
+Type line_segment defined
+     .A : (line_segment -> point)
+   ; .B : (line_segment -> point)
+
+#let mk_point x y = {xc=x; yc=y};;
+Value mk_point = <fun> : (num -> num -> point)
+
+#let mk_line_segment p1 p2 = {A=p1; B=p2};;
+Value mk_line_segment = <fun> :
+      (point -> point -> line_segment)
+\end{verbatim}
+Record fields may be accessed using the traditional dot notation:
+\begin{verbatim}
+#let segment_length1 s = sqrt (sq (s.A.xc - s.B.xc) 
+#                            + sq (s.A.yc - s.B.yc))
+#                        where sq x = x*x;;
+Value segment_length1 = <fun> : (line_segment -> num)
+\end{verbatim}
+An alternative is pattern-matching on records:
+\begin{verbatim}
+#let segment_length2 {A={xc=x1; yc=y1};B={xc=x2; yc=y2}} 
+#     = sqrt (sq (x1-x2) + sq (y1-y2))
+#            where sq x = x*x;;
+Value segment_length2 = <fun> : (line_segment -> num)
+\end{verbatim}
+In record patterns, it is possible to mention only some of the fields of a
+record and use the underscore symbol to match the rest:
+\begin{verbatim}
+#let x_coord {xc=x; _} = x;;
+Value x_coord = <fun> : (point -> num)
+\end{verbatim}
+Record types definitions can be recursive and admit parameters:
+\begin{verbatim}
+#type 'a tree = {label:'a; sons:'a tree list};;
+Type tree defined
+     .label : ('a tree -> 'a)
+   ; .sons : ('a tree -> 'a tree list)
+
+#let rec traversal {label=lab; sons=sl} =
+#      lab :: flat (map traversal sl);;
+Value traversal = <fun> : ('a tree -> 'a list)
+\end{verbatim}
+Record fields names may be overloaded, i.e. the same field name may be
+used in several record types. This can lead to some type ambiguity for a
+given record. The CAML typechecker will accept a record if there is a
+unique possible type and reject it otherwise.
+\begin{verbatim}
+#type 'a A = {a:'a; b:bool};;
+Type A defined
+     .a : ('a A -> 'a)
+   ; .b : ('a A -> bool)
+
+#type 'a B = {a:num; b:'a};;
+Type B defined
+     .a : ('a B -> num)
+   ; .b : ('a B -> 'a)
+
+#{a="hello";b=true};;
+{a="hello"; b=true} : string A
+
+#{a=3;b=[]};;
+{a=3; b=[]} : 'a list B
+
+#{a=3;b=true};;
+
+line 1: ill-typed phrase,
+cannot resolve overloading ambiguity in {a=3; b=true}
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+
+\subsubsection{Segments}
+\index{segments}
+Segments are structures containing homogeneous elements
+indexed by integers. They are similar to lists, but with a constant
+access time.
+The first element has index 0. A segment can be defined by giving the
+list of its elements between symbols \verb"[<" and \verb">]" or by
+giving its length and an initial value for its elements.
+It can also be coerced from an existing list.
+\begin{verbatim}
+#let s1 = [<1;2;3;4;5>];;
+Value s1 = [<1; 2; 3; 4; 5>] : num seg
+
+#let s2 = segment 5 of "baz";;
+Value s2 = [<"baz"; "baz"; "baz"; "baz"; "baz">] :
+      string seg
+
+#let s3 = segment of ["foo";"bar"];;
+Value s3 = [<"foo"; "bar">] : string seg
+\end{verbatim}
+Segment elements can be accessed with the primitive \verb:seg_item:.
+A function may be mapped to a segment, giving a list, using 
+\verb:map_seg:. Finally, \verb:seg_length: and \verb:is_null_seg: have
+the obvious meaning.
+\begin{verbatim}
+#seg_item(s3,1);;
+"bar" : string
+
+#let map_segment f seg = segment of (map_seg f seg)
+#in map_segment explode s3;;
+[<["f"; "o"; "o"]; ["b"; "a"; "r"]>] : string list seg
+
+#seg_length it;;
+2 : num
+\end{verbatim}
+
+\subsubsection{Type abbreviations}
+\label{abbrevs}\index{type abbreviations}
+
+Type declarations of the above forms (Concrete types and Record types)
+create new types, different from
+all previously existing types. Sometimes it is useful to introduce 
+a new name for some composition of previously existing types.
+Type abbreviations are defined using \verb"==".
+\begin{verbatim}
+#type numpair == num * num;;
+Type numpair abbreviates (num * num)
+
+#1,2;;
+(1,2) : numpair
+
+#prefix +;;
+<fun> : (numpair -> num)
+\end{verbatim}
+
+We may now use the name \verb"numpair" as an abbreviation for
+\verb"num*num". Also,
+types printed by the top-level loop are abbreviated according to the most
+recent abbreviations.
+
+Type abbreviations and ordinary type declaration may be mixed.
+\begin{verbatim}
+#type operation = 'Move | 'Push | 'Pop | 'Jump
+#and machine_code  == operation list;;
+Type operation defined
+     'Move : operation
+   | 'Push : operation
+   | 'Pop : operation
+   | 'Jump : operation
+Type machine_code abbreviates operation list
+
+#let object_code = ['Push; 'Pop];;
+Value object_code = ['Push; 'Pop] : machine_code
+\end{verbatim}
+Type abbreviations may be polymorphic too, as in:
+\begin{verbatim}
+#type 'a hom == 'a -> 'a
+#and command == unit hom;;
+Type command abbreviates (unit -> unit)
+Type 'a hom abbreviates ('a -> 'a)
+\end{verbatim}
+Now you would get:
+
+\begin{verbatim}
+#quit;;
+<fun> : command
+
+#succ;;
+<fun> : num hom
+\end{verbatim}
+
+You may also disable the abbreviation printing mechanism for a specific
+abbreviation by:
+\begin{verbatim}
+#echo_abbrev "hom" false;;
+() : unit
+
+#succ;;
+<fun> : (num -> num)
+\end{verbatim}
+Similarly, the command \verb"echo_abbrevs" turns abbreviation printing
+on and off for all abbreviations:
+\begin{verbatim}
+#echo_abbrevs false;;
+() : unit
+\end{verbatim}
+Of course, abbreviations may be turned back on:
+\begin{verbatim}
+#echo_abbrev "machine_code" true;;
+() : unit
+\end{verbatim}
+
+
+\subsubsection{Hidden types}
+
+Types are statically scoped, like values. We thus have the classical
+phenomenon of hidden types (the ``hole in the scope'') by
+redefining a new type with an existing type name. 
+When a concrete type definition is hidden by redefining another type with the 
+same name, the constructors introduced in the first definition are no more
+in the scope and therefore cannot be used directly to build values of the
+old type. However, values of the old type can still be obtained since
+identifiers may have been bound to values of the old type or to functions
+producing values of the old type.
+\begin{verbatim}
+#type card = 'Identity | 'Credit;;
+Warning: type card redefined
+Type card defined
+     'Identity : card
+   | 'Credit : card
+\end{verbatim}
+
+then we have:
+\begin{verbatim}
+#'Credit;;
+'Credit : card
+
+#'King('Heart);;
+
+line 1: unbound constructor 'King in 'King 'Heart
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+but still, using function \verb:King: instead of
+the hidden constructor \verb:'King::
+\begin{verbatim}
+#King('Heart);;
+('King 'Heart) : card?
+\end{verbatim}
+
+The convention is that the ``old'' type has its name suffixed with
+a question mark (possibly iterated).\index{question mark}
+
+The situation is similar for record types. Values of an old record type
+cannot be built directly using the record notation with field names but
+can be built through previously defined functions.
+
+Finally, when a type abbreviation is hidden by a new type declaration with
+the same name, it just disappears.
+
+\subsubsection{Dynamic types}
+\index{dynamic types}
+In some circumstances, it is useful to be able to write functions than can
+accept arguments of several types and discriminate on the type to decide
+what to do with the argument. The type \verb|dynamic| has been introduced
+for that purpose. Objects of type \verb|dynamic| are implemented as pairs
+(ty,val) containing a type ty and a value val which are such that val has
+type ty. They are created using the construction \verb|dynamic|.
+\begin{verbatim}
+#dynamic (1,true);;
+(dynamic ((1,true) : (num * bool))) : dyn
+\end{verbatim}
+CAML offers special patterns to deal with dynamic objects. These patterns
+allow to discriminate both on the value and on the type. Here is an example
+where dynamics are used to write an evaluator for expressions involving
+numbers and booleans.
+\begin{verbatim}
+#type exp = 'Numconst of num
+#         | 'Boolconst of bool
+#         | 'Application of operator * exp * exp
+#and operator = 'Sum | 'Equal | 'Or;;
+Type exp defined
+     'Numconst : (num -> exp)
+   | 'Boolconst : (bool -> exp)
+   | 'Application : (operator * exp * exp -> exp)
+Type operator defined
+     'Sum : operator
+   | 'Equal : operator
+   | 'Or : operator
+
+#let rec eval = function
+#    'Numconst(n)           -> dynamic n
+#  | 'Boolconst(b)          -> dynamic b
+#  | 'Application(op,e1,e2) -> apply(op,eval e1,eval e2)
+#and apply = function
+#    ('Sum,dynamic(n1:num),dynamic(n2:num))     -> dynamic(n1+n2)
+#  | ('Equal,dynamic(n1:num),dynamic(n2:num))   -> dynamic(n1=n2)
+#  | ('Equal,dynamic(b1:bool),dynamic(b2:bool)) -> dynamic(b1=b2)
+#  | ('Or,dynamic(b1:bool),dynamic(b2:bool))    -> dynamic(b1 or b2)
+#;;
+Warning: 1 partial match in this phrase
+Value eval = <fun> : (exp -> dyn)
+Value apply = <fun> : (operator * dyn * dyn -> dyn)
+\end{verbatim}
+In this example, a mistyping of an expression to be evaluated will result in
+a pattern-matching failure in function apply.
+
+\index{external storage}
+Dynamic values may be stored on external storage as remanent values, with
+the system primitive \verb"extern". They may be retrieved with the
+primitive \verb:intern:. Here is an example:\index{intern}\index{extern}
+\begin{verbatim}
+#extern "code" (dynamic object_code);;
+/usr/local/caml/V2-6.1/doc/primer/code.obj written
+() : unit
+
+#match (intern "code") with dynamic (l : machine_code) -> l;;
+Warning: 1 partial match in this phrase
+['Push; 'Pop] : machine_code
+\end{verbatim}
+
+\subsection{Lazy Evaluation}
+\label{lazy}\index{lazy evaluation}
+
+CAML offers the possibility of evaluating things lazily (i.e. only when
+needed and at most once). When defining a concrete type or a record type,
+one may mark some constructors or record fields as \verb"lazy". When a lazy
+constructor is applied or when a record with some lazy field is built, the
+evaluation of the involved value is delayed until an access to the value is
+performed.
+
+For instance, if what you want is to have a standard way to delay the
+evaluation of some argument to a function, you may define the following
+type:
+\begin{verbatim}
+#type 'a frozen = lazy 'Frozen of 'a;;
+Type frozen defined
+     'Frozen : ('a -> 'a frozen)
+\end{verbatim}
+Notice that \verb"lazy" is a keyword whereas \verb"'Frozen" is an arbitrary
+constructor name. Now, to delay the evaluation of an object, you just have
+to make sure that it is of type \verb"frozen".
+\begin{verbatim}
+#let f (x,'Frozen y) = if x<0 then x+y else x;;
+Value f = <fun> : (num * num frozen -> num)
+
+#f(3,'Frozen(loop_forever 4)) 
+#            where rec loop_forever x = loop_forever x;;
+3 : num
+\end{verbatim}
+One unfreezes a \verb:frozen: merely by looking into it:
+\begin{verbatim}
+#let unfreeze ('Frozen x) = x;;
+Value unfreeze = <fun> : ('a frozen -> 'a)
+\end{verbatim}
+
+Here is a possible way of defining streams:
+\begin{verbatim}
+#type 'a stream = lazy 'Stream of 'a * 'a stream;;
+Type stream defined
+     'Stream : ('a * 'a stream -> 'a stream)
+
+#let rec nth_stream n ('Stream(hd,tl)) =
+#    if n=1 then hd else nth_stream (n-1) tl;;
+Value nth_stream = <fun> : (num -> 'a stream -> 'a)
+
+#let rec map_stream f ('Stream(hd,tl)) =
+#    'Stream(f hd, map_stream f tl);;
+Value map_stream = <fun> :
+      (('a -> 'b) -> 'a stream -> 'b stream)
+
+#let rec ('Frozen(Ints)) =
+#         'Frozen('Stream(1, map_stream succ Ints));;
+Value Ints = ('Stream *) : num stream
+\end{verbatim}
+Remark that above the compiler would have rejected defining directly
+\verb:let rec Ints = ...: as potentially ill-built.
+At this point our stream \verb:Ints: is completely non-evaluated, as
+indicated by the star \verb:*: in the value printed by the system.
+Let us now pull greedily on this stream, in order to get at its 
+elements.
+\begin{verbatim}
+#let ('Stream(one,_)) = Ints in one;;
+1 : num
+
+#Ints;;
+('Stream (1,('Stream *))) : num stream
+
+#let rec consume n stream = 
+#    if n=0 then []
+#    else let ('Stream(x,y)) = stream in x::consume (n-1) y;;
+Value consume = <fun> : (num -> 'a stream -> 'a list)
+
+#consume 10 Ints;;
+[1; 2; 3; 4; 5; 6; 7; 8; 9; 10] : num list
+\end{verbatim}
+Here is a more tricky example. We define the stream of Fibonacci integers:
+\begin{verbatim}
+#let rec map_stream2 f ('Stream(hd1,tl1)) ('Stream(hd2,tl2))
+#      = 'Stream(f hd1 hd2, map_stream2 f tl1 tl2);;
+Value map_stream2 = <fun> :
+      (('a -> 'b -> 'c) -> 'a stream -> 'b stream ->
+       'c stream)
+
+#let rec ('Frozen('Stream(_,Fib1) as Fib))
+#       = 'Frozen('Stream(1,'Stream(1,map_stream2 add Fib Fib1)));;
+Value Fib1 = ('Stream *) : num stream
+Value Fib = ('Stream (1,('Stream *))) : num stream
+
+#consume 10 Fib;;
+[1; 1; 2; 3; 5; 8; 13; 21; 34; 55] : num list
+\end{verbatim}
+
+Such streams are not maximally lazy: they demand evaluation of the
+streamed items. The natural way to program fully lazy streams is to
+use records with lazy fields:\index{lazy fields}
+\begin{verbatim}
+#type 'a lazy_stream = {lazy item:'a; lazy rest:'a lazy_stream};;
+Type lazy_stream defined
+     .item : ('a lazy_stream -> 'a)
+   ; .rest : ('a lazy_stream -> 'a lazy_stream)
+
+#let rec map_stream f {item=hd; rest=tl} 
+#     = {item=f hd; rest=map_stream f tl};;
+Value map_stream = <fun> :
+      (('a -> 'b) -> 'a lazy_stream -> 'b lazy_stream)
+
+#let rec {item=_; rest=Ints} 
+#     =  {item=0; rest={item=1;rest= map_stream succ Ints}};;
+Value Ints = {item=1; rest=*} : num lazy_stream
+
+#Ints.rest.rest.item;;
+3 : num
+\end{verbatim}
+
+The keyword lazy may be abbreviated into an asterisk. Thus, we might have
+defined\index{asterisk}
+\verb.type 'a lazy_stream = {*item:'a; *rest:'a lazy_stream}. above.
+
+More information on how to use CAML's lazy features is given in the Reference
+Manual.
+
+\section{Imperative features}
+        
+\subsection{Sequencing}
+
+As already mentioned in section~\ref{binding},
+imperative features cannot be avoided in a functional language which
+is intended to be used for practical applications. The existence of
+imperative features in a language implies that the programmer must
+be able to ensure some sequentiality between instructions involving
+imperative features and thus must be aware of the order in which
+the different components of his programs will be evaluated.
+This leads to call-by-value and explicit sequencing. Sequencing
+will be denoted by ``;'' as usual. The value of an expression
+\verb"e1;e2" is the value of \verb"e2". Therefore this construct
+is meaningful only if the evaluation of \verb"e1" involves some
+side-effects. A useful construct is \verb"do_list" which is similar
+to \verb"map" but is used only for side-effects.\index{do\_list}
+\begin{verbatim}
+#let rec do_list f = function
+#      []     -> ()
+#    | (x::l) -> f x; do_list f l;;
+Value do_list = <fun> : (('a -> 'b) -> 'a list -> unit)
+\end{verbatim}
+Sequentiality also goes well with exception raising and handling
+and this is a serious motivation to adopt call-by-value even
+for programs which do not involve side-effects.
+
+\subsection{Exceptions}
+\label{exceptions}\index{exceptions}
+
+Exceptions are CAML entities that can be declared and then used.
+Using an exception means being able to raise it and trap it.
+When an exception is raised, it goes with some value
+which is supposed to carry some information and which can be used for
+further computation when the exception is trapped.
+All values used when raising a particular exception must be of the
+same type and this type has to be given when the exception is declared.
+For example, the following declaration declares an exception
+\verb"Failure" with type \verb"string".
+\begin{verbatim}
+#exception Failure of string;;
+Exception Failure of string defined
+\end{verbatim}
+A similar exception is predefined in the system (exception \verb"failure")
+and occurs for example
+when an arithmetic operation fails.
+For instance, the operation \verb"quo" (integer division) fails when the
+second argument is 0.
+\begin{verbatim}
+#3 quo 0;;
+
+Evaluation Failed: quo
+\end{verbatim}
+Here the exception \verb"failure" has been raised with value \verb:"quo":
+and, since it has not been trapped, it appears at top-level.
+Exceptions may be trapped by encapsulating expressions which can cause
+the exception inside a ``\verb"try ... with ..."'' construct.
+\begin{verbatim}
+#try 3 quo 0 with (failure _) -> 0/0;;
+0/0 : num
+\end{verbatim}
+Here, the exception has been trapped and the value of the expression is
+finally the indeterminate value \verb"0/0" (see section~\ref{arithmetic}).
+The \verb"with" part of the \verb"try ... with ..." construct is 
+similar to a match and may have several cases.
+Exception names appear as pseudo-constructors
+applied to ordinary patterns. This enables one to discriminate according
+to the exception name and to the accompanying value. Underscores have
+their ordinary catchall meaning.
+In the case of the \verb"quo" function, it is reasonable that an
+exception should occur when the second argument is 0 but the string
+\verb:"quo": is not informative enough. We can use the \verb"raise"
+construct to be more precise.
+\begin{verbatim}
+#let m quo n = 
+#    if n=0 then raise (failure "argument 0 to integer division")
+#    else m quo n;;
+Value prefix quo = <fun> : (num * num -> num)
+
+#3 quo 0;;
+
+Evaluation Failed: argument 0 to integer division
+\end{verbatim}
+Here again the exception name appears as a pseudo constructor applied 
+to the corresponding value.
+
+Very often you may not need to declare new exceptions, and simply
+use the \verb"failure" predefined exception for your own programming.
+\index{failure}\index{fail}\index{failwith}\index{question mark}
+To this end, the construction \verb"failwith string" is provided as
+an abbreviation for \verb"raise (failure string)". Finally, \verb"fail"
+is an abbreviation for \verb:failwith "fail":, and
+\verb"exp1 ? exp2" is an abbreviation for
+\verb"try exp1 with failure(_) -> exp2".
+Note the difference between failure and a functional value which always
+fails. For instance, consider the difference between the two functions:
+
+\begin{verbatim}
+#let trap_zero x = if x=0 then failwith "zero argument" 
+#                  else fun y -> x/y;;
+Value trap_zero = <fun> : (num -> num -> num)
+
+#let lazy_trap_zero x y = if x=0 then failwith "zero argument" 
+#                         else x/y;;
+Value lazy_trap_zero = <fun> : (num -> num -> num)
+
+#let trap = trap_zero 0 in "I will not get a chance";;
+
+Evaluation Failed: zero argument
+
+#let lazy_trap = lazy_trap_zero 0 in "Coucou me voila";;
+"Coucou me voila" : string
+\end{verbatim}
+
+Another predefined exception is \verb:match_failure:, which is signaled
+whenever pattern matching fails:\index{match\_failure}
+\begin{verbatim}
+#let car (x::_) = x;;
+Warning: 1 partial match in this phrase
+Value car = <fun> : ('a list -> 'a)
+
+#car [];;
+
+Pattern matching Failed
+
+#let car' x = try car x 
+#             with match_failure -> -1
+#in map car' [[1;2];[];[3]];;
+[1; -1; 3] : num list
+\end{verbatim}
+Such sloppy programming with incomplete pattern lists should be avoided.
+
+Exceptions are not meant only for ``exceptional'' situations. They are
+useful in all situations where one has to terminate execution
+of a recursive function without having to transmit the result through
+successive calls. A good example is searching. In the following example,
+after defining a concrete type of trees,
+we look for a tip having a property p in some tree and give the depth
+at which this tip is found.
+\begin{verbatim}
+#type 'a Tree = 'Tip of 'a | 'Node of 'a Tree list;;
+Type Tree defined
+     'Tip : ('a -> 'a Tree)
+   | 'Node : ('a Tree list -> 'a Tree)
+
+#let find_and_give_depth p t =
+#  exception Found of num 
+#  in let rec search n = function
+#       'Tip(x)   -> if p x then raise (Found n)
+#     | 'Node(tl) -> do_list (search (n+1)) tl
+#     in try  search 0 t;-1
+#        with (Found n) -> n;;
+Value find_and_give_depth = <fun> :
+      (('a -> bool) -> 'a Tree -> num)
+\end{verbatim}
+Note that we have defined an exception \verb"Found" which is local to the
+definition of function \verb"find_and_give_depth".
+This is very reasonable here
+since there is no reason why we should introduce at top-level a new
+exception that is used only in function \verb"find_and_give_depth".
+
+Finally, it is possible to handle an exception partially, for instance
+in order to close a file, and then to raise the same exception again
+with the same value, using
+the construction \verb"reraise", placed as a terminator of the
+corresponding case. For instance:
+
+\begin{verbatim}
+#let spy_exception f x =
+#    try (f x) with _ -> message "Exception!" reraise;;
+Value spy_exception = <fun> : (('a -> 'b) -> 'a -> 'b)
+
+#spy_exception hd [];;
+Exception!
+
+Evaluation Failed: hd
+\end{verbatim}
+
+This construction is mostly useful to insure that I/O operations such
+as file handling are properly terminated when exceptional situations
+occur.
+
+Beware! The procedure \verb"spy_exception" above will trap only
+the exceptions occurring when function \verb"f" is applied to its
+first argument, in case of a curried function.
+
+\subsection{References}
+\index{references}
+References are pointers to objects. A reference is created by prefixing
+a value by the keyword \verb"ref". Access to the pointed object is obtained
+by the dereferencing operator \verb"!". \verb"ref" is also the name of the 
+unary (suffix) type constructor, used to type references.
+\begin{verbatim}
+#(prefix !);;
+<fun> : ('a ref -> 'a)
+
+#let x = ref (3+4);;
+Value x = (ref 7) : num ref
+
+#!x+2;;
+9 : num
+\end{verbatim}
+References can be redirected using the assignment operation.\index{assignment}
+\begin{verbatim}
+#x:=1;;
+1 : num
+
+#x:=!x+1;;
+2 : num
+
+#x;;
+(ref 2) : num ref
+
+#x:=x+1;;
+
+line 1: ill-typed phrase, the variable x of type num ref
+cannot be used with type instance num in x+1
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+One can use references to build functions whose result depends on 
+some internal state.\index{gensym}
+\begin{verbatim}
+#let gensym =
+#  let c = ref 0 in 
+#        (function () -> c:=!c+1; ("x"^(string_of_num !c)));;
+Value gensym = <fun> : (unit -> string)
+
+#gensym();;
+"x1" : string
+
+#gensym();;
+"x2" : string
+\end{verbatim}
+
+The equality of references may be checked with the primitive \verb"eq".
+\index{eq}
+\begin{verbatim}
+#let x=ref 1 and y=ref 1;;
+Value x = (ref 1) : num ref
+Value y = (ref 1) : num ref
+
+#x=y;;
+true : bool
+
+#eq(x,y);;
+false : bool
+
+#let z=x;;
+Value z = (ref 1) : num ref
+
+#eq(x,z);;
+true : bool
+\end{verbatim}
+
+Finally, let us note that it is forbidden to create references
+to polymorphic objects, since this could invalidate the type
+system:
+\begin{verbatim}
+#ref [];;
+
+line 1: cannot generalize type 'a list
+for argument of mutable sum constructor ref
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+For instance, this forbids declaring a type of mutable polymorphic
+lists. However, note that it is perfectly possible to give a reference
+to an empty list of a specific type, either explicitly given by a
+constraint, or determined by type inference:
+\begin{verbatim}
+#ref ([]:num list);;
+(ref []) : num list ref
+
+#let f n = if n=0 then ref [] else ref [n];;
+Value f = <fun> : (num -> num list ref)
+\end{verbatim}
+
+\subsection{Iterative control structures}
+
+A \verb"while" command permits one to iterate other commands, in the
+style of PASCAL programming:
+\index{while}
+\begin{verbatim}
+#x:=3;;
+3 : num
+
+#while !x>0 do print_num !x; x:=!x-1 done; print_newline();;
+321
+() : unit
+\end{verbatim}
+
+The printing functions \verb:print_num: and \verb:print_newline: are
+system primitives for printing the corresponding representations on the
+current output stream. All the text printed by CAML goes through
+a user-programmable pretty printer, which is fully\index{print}\index{message}
+described in the Reference Manual. A useful printing primitive is
+\verb:message:, which is defined as:
+\begin{verbatim}
+#let message str = print_string str; print_newline();;
+Value message = <fun> : (string -> unit)
+\end{verbatim}
+
+
+\subsection{Mutable records}
+\index{mutable fields}
+Fields in records can be declared as mutable when a record type is declared.
+In that case, they can be modified using an operation denoted by \verb"<-".
+\begin{verbatim}
+#type moving_object = {name:string; mutable position:point};;
+Type moving_object defined
+     .name : (moving_object -> string)
+   ; .position : (moving_object -> point)
+
+#let moveto obj pos = obj.position <- pos; obj;;
+Value moveto = <fun> :
+      (moving_object -> point -> moving_object)
+\end{verbatim}
+
+In the same way as the keyword \verb:lazy: may be replaced by an initial
+\verb:*:, the keyword \verb:mutable: may be replaced by an initial \verb:!:.
+\index{exclamation mark}\index{rplaca}
+Here is a representation of LISP pairs with mutable records:\index{LISP}
+\begin{verbatim}
+#type Lisp = 'Nul | 'Con of Pair
+#and Pair =  {!car:Lisp; !cdr:Lisp};;
+Type Lisp defined
+     'Nul : Lisp
+   | 'Con : (Pair -> Lisp)
+Type Pair defined
+     .car : (Pair -> Lisp)
+   ; .cdr : (Pair -> Lisp)
+
+#let rplaca cell val = match cell with
+#    'Con p  -> p.car <- val;cell
+#  | 'Nul    -> failwith "Completement nul";;
+Value rplaca = <fun> : (Lisp -> Lisp -> Lisp)
+
+#let cell_1 = 'Con{car='Nul; cdr='Nul};;
+Value cell_1 = ('Con {car='Nul; cdr='Nul}) : Lisp
+
+#let cell_2 = 'Con{car='Nul; cdr=cell_1};;
+Value cell_2 =
+      ('Con {car='Nul; cdr=('Con {car='Nul; cdr='Nul})}) :
+      Lisp
+
+#rplaca cell_2 cell_1;;
+('Con
+ {car=('Con {car='Nul; cdr='Nul});
+  cdr=('Con {car='Nul; cdr='Nul})}) :
+ Lisp
+\end{verbatim}
+
+Of course, it is easy to build non-printable structures this way:
+
+\begin{verbatim}
+#rplaca cell_1 cell_1;;
+('Con
+ {car=
+   ('Con
+    {car=
+      (................................................ ...
+
+limit_print_depth exceeded
+ : Lisp
+\end{verbatim}
+
+
+Remark that we have created a finite, but cyclic, data structure. The
+only problem comes from the printing routine; the standard printing 
+routine does not check for circularities, and thus the output is only
+limited by the values of the printing parameters. A printing routine
+that checks for circularity is also available. Here is an example of use:
+\index{sharing printing}
+\begin{verbatim}
+##sharing printer for type Lisp;;
+() : unit
+
+#cell_1;;
+Lisp0
+ where Lisp0 = ('Con {car=Lisp0; cdr=Lisp1})
+ and Lisp1 = 'Nul : Lisp
+\end{verbatim}
+The reader may wonder why we had to prefix the directive \verb:sharing printer:
+with a sharp symbol. This is precisely because it is a directive in
+the sense of section~\ref{directives} below.
+
+\subsection{Vectors}
+\index{vectors}
+Vectors are updatable structures containing homogeneous elements
+indexed by integers. They are to segments what mutable records are to records.
+The first element has index 0. A vector can be defined by giving the
+list of its elements between symbols \verb"[|" and \verb"|]" or by
+giving its length and an initial value for its elements.
+It can also be coerced from an existing list.
+\begin{verbatim}
+#let v1 = [|1;2;3;4;5|];;
+Value v1 = [|1; 2; 3; 4; 5|] : num vect
+
+#let v2 = vector 3 of "Zulu";;
+Value v2 = [|"Zulu"; "Zulu"; "Zulu"|] : string vect
+
+#let v3 = vector of ["Isabelle";"Olivier";"Florence"];;
+Value v3 = [|"Isabelle"; "Olivier"; "Florence"|] :
+      string vect
+\end{verbatim}
+Vector elements can be accessed using the dot notation, where the index
+integer expression is parenthesized:
+\begin{verbatim}
+#v3.(1);;
+"Olivier" : string
+\end{verbatim}
+This notation may be combined with the  \verb"<-" operation for vector
+modification:
+\begin{verbatim}
+#v2.(1) <- "Zebu";;
+"Zebu" : string
+
+#v2;;
+[|"Zulu"; "Zebu"; "Zulu"|] : string vect
+\end{verbatim}
+
+We end this section with the example of a simple hash-table mechanism.
+\index{hash\_table}
+\begin{verbatim}
+#type values == dyn
+#and bucket == (string * values ref) list;;
+Type bucket abbreviates (string * dyn ref) list
+Type values abbreviates dyn
+
+#(* Initialization *)
+#let read_table,write_table =
+#    (fun key -> hash_table.(key)),
+#    (fun key val -> hash_table.(key) <- val)
+#where hash_table = vector 264 of ([]:bucket);;
+Value read_table = <fun> : (num -> bucket)
+Value write_table = <fun> : (num -> bucket -> bucket)
+\end{verbatim}
+
+We use below a system function \verb:hash_code: which maps 
+a string into a number in the range [0..263].\index{hash\_code}
+\begin{verbatim}
+#exception NotFound;;
+Exception NotFound defined
+
+#let search_item name bucket = 
+#    assoc name bucket ? raise NotFound;;
+Value search_item = <fun> : ('a -> ('a * 'b) list -> 'b)
+
+#let get_value st = !(search_item st (read_table (hash_code st)))
+#and store_value (st,v) =
+#   let key = hash_code st 
+#   in let bucket = read_table(key)
+#      in try let val = search_item st bucket in val := v
+#         with NotFound -> write_table key ((st,ref v)::bucket);v;;
+Value get_value = <fun> : (string -> values)
+Value store_value = <fun> : (string * values -> values)
+
+#store_value ("zero",dynamic 0);;
+(dynamic (0 : num)) : values
+
+#store_value ("true",dynamic true);;
+(dynamic (true : bool)) : values
+
+#match get_value "zero" with dynamic(n:num) -> n;;
+Warning: 1 partial match in this phrase
+0 : num
+\end{verbatim}
+
+Similarly to references, vector types cannot be polymorphic.
+
+\section{Input/output}
+\index{input}\index{output}\index{I/O}
+The basic notion in the CAML I/O system is the notion of a channel.
+CAML distinguishes between input channels and output channels,
+\index{in\_channel}\index{out\_channel}\index{std\_in}\index{std\_out}which
+are objects of types \verb"in_channel" and \verb"out_channel"
+respectively. Two predefined channels \verb"std_in" and \verb"std_out"
+are associated to the user's process standard input and standard output,
+which normally correspond to the user's terminal.
+\begin{verbatim}
+std_in : in_channel
+std_out : out_channel
+\end{verbatim}
+Streams\index{streams} can be created and associated to files using functions
+\verb"open_in" and \verb"open_out".\index{open\_in}\index{open\_out}
+They can be closed using\index{close\_in}\index{close\_out}
+\verb"close_in" and \verb"close_out".
+\begin{verbatim}
+open_in : (string -> in_channel)
+open_out : (string -> out_channel)
+close_in : (in_channel -> unit)
+close_out : (out_channel -> unit)
+\end{verbatim}
+Reading from a channel can be performed using function\index{input}
+\verb"input", or\index{lookahead}\index{end\_of\_channel}
+\verb"lookahead" if the characters have to remain in the channel.
+End of channel can be checked using function \verb"end_of_channel".
+\begin{verbatim}
+input : (in_channel -> num -> string)
+lookahead : (in_channel -> string)
+end_of_channel : (in_channel -> bool)
+\end{verbatim}
+Writing to a channel can be performed using function \verb"output".
+\index{output}
+\begin{verbatim}
+output : (out_channel -> string -> unit)
+\end{verbatim}
+The exception \verb"io_failure" of type \verb"string" is associated
+with Input/Output operations.\index{io\_failure}
+We shall give here some examples of how to use the I/O system of CAML.
+
+\subsection{Opening and failure}
+
+We assume the file \verb"tto" exists and the file \verb"toto" does not
+exist in the current directory.
+
+
+We shall now try to open these two files as input for reading. It will of
+course succeed with \verb"tto" and fail with \verb"toto". We shall trap the
+\verb"io_failure" exception to print the string it received.
+
+\begin{verbatim}
+#open_in "tto";;
+(in_channel
+ (file "/usr/local/caml/V2-6.1/doc/primer/tto",opened,
+  non interactive,port 6)) :
+ in_channel
+
+#try open_in "toto";() with
+#     io_failure s -> message s;;
+cannot open file /usr/local/caml/V2-6.1/doc/primer/toto
+() : unit
+\end{verbatim}
+
+If one does not trap the \verb"io_failure" exception, it gives a message at
+top-level which is the concatenation of the string \verb|"I/O error: "|
+with the string that \verb"io_failure" received.
+
+\begin{verbatim}
+#open_in "toto";;
+
+I/O error: cannot open file /usr/local/caml/V2-6.1/doc/primer/toto
+\end{verbatim}
+
+Now if we open file \verb"toto" as output, an empty file with this name will
+be created. This file  may in turn be used as input.
+
+\begin{verbatim}
+#let toto = open_out "toto";;
+Value toto = (out_channel
+      (file "/usr/local/caml/V2-6.1/doc/primer/toto",
+       opened,port 5)) :
+      out_channel
+
+#let toti = open_in "toto";;
+Value toti = (in_channel
+      (file "/usr/local/caml/V2-6.1/doc/primer/toto",
+       opened,non interactive,port 4)) :
+      in_channel
+\end{verbatim}
+
+The identifiers \verb"toto" and \verb"toti" are bound to respectively the 
+\verb:out_channel: and the \verb:in_channel: that we
+have opened and connected with the file \verb"toto". In
+order to use the I/O system, you don't have to care
+about what exactly are these values and their different fields.
+
+By the way, notice that it is impossible
+to create such a value, unless you explicitly call a system function
+devoted to this purpose. Thus you cannot type in the values printed by the
+CAML system for a channel. This is quite unusual, but is designed to 
+protect the I/O channel's state from being corrupted.
+% However their use may be found in the (system) file \verb"channels.ml".
+
+\subsection{Reading and Writing}
+
+As was said above, the file toto as created by \verb"open_out" is empty.
+This fact is easy to verify. Remember that no input was already done from
+the channel \verb"toti". We can ask if the input position is at the end of the
+channel (we have to use the \verb"in_channel", not the file name):
+
+\begin{verbatim}
+#end_of_channel toti;;
+true : bool
+\end{verbatim}
+
+We also could have tried to see the next available character in the channel:
+
+\begin{verbatim}
+#lookahead toti;;
+"" : string
+\end{verbatim}
+
+Another way to show that the file is empty is to try to input some
+characters (or a complete line) from the channel:\index{input\_line}
+
+\begin{verbatim}
+#input toti 4;;
+"" : string
+
+#input_line toti;;
+"" : string
+\end{verbatim}
+
+We make two remarks about the use of \verb"input" and
+\verb"input_line". First, one can see from the example above that it is 
+{\sl not}
+an error to ask for more characters than there are in an \verb:in_channel:;
+in such
+a case, the I/O system simply returns what is available. The second remark
+is that one has to distinguish between \verb"lookahead" or
+\verb"end_of_channel" and \verb"input" or \verb"input_line". The first two
+functions do not take any character from the channel, the last two do. Hence
+the reading position in the file changes when using the last two, and not
+when using the first two.
+
+We shall now begin to write into the file toto.
+
+\begin{verbatim}
+#output toto "first line";;
+() : unit
+\end{verbatim}
+
+This is not sufficient to effectively write into the file, as can be seen
+in the following example:
+
+\begin{verbatim}
+#lookahead toti;;
+"" : string
+\end{verbatim}
+
+In order to minimize the use of system calls, CAML uses a
+buffer for writing.\index{flush}
+The file is only accessed in three cases:  when the buffer is full,
+when the \verb:out_channel: is closed or when an explicit request is done.
+
+\begin{verbatim}
+#flush toto;;
+() : unit
+
+#lookahead toti;;
+"f" : string
+
+#end_of_channel toti;;
+false : bool
+
+#lookahead toti;;
+"f" : string
+
+#input toti 4;;
+"firs" : string
+
+#input_line toti;;
+"t line" : string
+
+#lookahead toti;;
+"" : string
+\end{verbatim}
+
+After the call to \verb"input_line", the reading position is once again
+at the end of the channel. If one looks carefully at the result given by
+\verb"input_line", one sees that the string does {\sl not} end with an
+\verb"end_of_line" mark. The reason is that no such mark was sent to the
+channel. Thus we may now extend the first line.\index{output\_line}
+
+\begin{verbatim}
+#output_line toto " is now terminated";;
+() : unit
+
+#flush toto;;
+() : unit
+
+#input_line toti;;
+" is now terminated
+" : string
+\end{verbatim}
+
+Now the string returned by \verb"input_line" ends with the
+\verb"end_of_line" mark.
+
+Flushing is automatically done when closing an \verb:out_channel::
+
+\begin{verbatim}
+#output_line toto "last line";;
+() : unit
+
+#close_out toto;;
+() : unit
+
+#output_line toto  "one more ?";;
+
+I/O error: closed
+
+#input_line toti;;
+"last line
+" : string
+
+#input_line toti;;
+"" : string
+
+#close_in toti;;
+() : unit
+\end{verbatim}
+
+The terminal may be used in the same way as with files, except that
+\verb"flush" has no effect since the terminal is not buffered.
+
+
+We end this section by remarking that a pretty-printing package
+permits one to format output in a pleasant way. See below in 
+section~\ref{printers}.
+
+
+\section{Manipulating an object language}
+
+\subsection{Grammars for values}
+\index{grammars}
+An interface with the parser generator 
+Yacc\footnote{Yacc: Yet Another Compiler-Compiler, S.C. Johnson, Bell Labs, 
+Unix Programmer's Manual, Vol.2B.}
+is available in CAML running under Unix. The user provides a
+description of the syntax for an object language
+(OL).
+CAML actions are attached to the grammar rules, and the corresponding values
+are produced when the corresponding production is reduced. The non-terminals
+of the grammar are used in grammar rules as unary constructors.
+
+For instance, we may define a concrete syntax for the expressions
+defined above in section~\ref{concretetypes}  by declaring:
+
+\begin{verbatim}
+#grammar for values Expr = 
+#precedences
+#  left "+";
+#  left "*";
+#rule entry exp =
+#    parse NUM n               -> 'Constant n
+#        | IDENT name          -> 'Variable name
+#        | exp e1; "+"; exp e2 -> 'Addition(e1,e2)
+#        | exp e1; "*"; exp e2 -> 'Multiplication(e1,e2)
+#        | "("; exp e; ")"     -> e
+#and entry expdot = 
+#    parse exp e; "." -> e;;
+Calling Yacc ... .......................................................
+Value Expr = <fun> : (string -> Parsers)
+Grammar Expr for values defined
+  entry exp : expression
+  entry expdot : expression
+\end{verbatim}
+
+And now, rather than entering expressions via abstract syntax as in
+for instance:
+\begin{verbatim}
+#let E = 'Addition('Constant 1,
+#                 'Multiplication('Constant 2,'Constant 3));;
+Value E =
+      ('Addition
+       (('Constant 1),
+        ('Multiplication (('Constant 2),('Constant 3))))) :
+      expression
+
+#calc [] E;;
+7 : num
+\end{verbatim}
+one can simply write:
+\begin{verbatim}
+#let E'=<<1+2*3>>;;
+Value E' =
+      ('Addition
+       (('Constant 1),
+        ('Multiplication (('Constant 2),('Constant 3))))) :
+      expression
+
+#calc [] E';;
+7 : num
+\end{verbatim}
+
+A grammar for values such as \verb:Expr: above is analysed by CAML, which
+verifies its type consistency  in order to guarantee that semantic values
+corresponding to each non-terminal are of compatible types. This ensures
+that no type violation will occur at parse time. The result of the
+evaluation of a grammar declaration is first, 
+to define in the global environment a
+function which associates to each non-terminal a record containing
+parsers, and second, to extend the CAML parser to allow 
+expressions between quotation marks, as for \verb:E': above.
+Thus:\index{parsers}
+\begin{verbatim}
+#let parsers_of_expr_expdot = Expr "expdot";;
+Value parsers_of_expr_expdot =
+      {Parse=<fun>; Parse_string=<fun>;
+       Parse_channel=<fun>; Parse_raw=<fun>} :
+      Parsers
+\end{verbatim}
+The various parsers differ in the way they read their input. The parser
+\verb:Parse: reads its input from the terminal, 
+\verb:Parse_channel: reads its input from a specified channel, and
+\verb:Parse_string: reads its input from its string argument, as in the
+following:
+
+\begin{verbatim}
+#let parse_string = parsers_of_expr_expdot.Parse_string;;
+Value parse_string = <fun> : (string -> ML)
+\end{verbatim}
+
+Remark that \verb:parse_string: returns a value of type \verb:ML:, i.e. a tree
+of representations of CAML expressions. Such expressions can be evaluated
+into a dynamic value, using the system function \verb:eval_syntax:. Here
+the only work of \verb:eval_syntax: will actually be to unquote the 
+representation of the corresponding value, i.e. all computation is really
+done at parse time. The dynamic value may in turn be coerced to a standard
+typed value:
+\begin{verbatim}
+#let string_to_expression str = 
+#     match eval_syntax (parse_string str) with
+#           dynamic(exp:expression) -> exp;;
+Warning: 1 partial match in this phrase
+Value string_to_expression = <fun> : (string -> expression)
+
+#string_to_expression "2*x+y.";;
+('Addition
+ (('Multiplication (('Constant 2),('Variable "x"))),
+  ('Variable "y"))) :
+ expression
+\end{verbatim}
+
+
+The special parser \verb:Parse_raw: is usable recursively inside further
+grammar definitions, in order to ``pipe'' together different parsers.
+Here is an example.
+\begin{verbatim}
+#let expression () = match eval_syntax ((Expr "exp").Parse_raw ())
+#                    with dynamic(exp:expression) -> exp;;
+Warning: 1 partial match in this phrase
+Value expression = <fun> : (unit -> expression)
+\end{verbatim}
+
+Now we may parse an expression in an input stream by using the
+phrase \verb:expression(): as if it was a non-terminal of the extended
+grammar. For instance, let us define a syntax for ``let expressions''
+as follows.
+\begin{verbatim}
+#grammar for values Calc = 
+#rule entry result =
+#    parse calc code -> code []
+#and calc = parse
+#          "let"; IDENT name; "="; exp e; "in"; calc fe ->
+#             (fun env -> fe (bind name (calc env e) env))
+#        | calc fe; "where"; IDENT name; "="; exp e ->
+#             (fun env -> fe (bind name (calc env e) env))
+#        | exp e -> (fun env -> calc env e)
+#and exp = parse {expression ()} e -> e;;
+Calling Yacc ... ......................................................
+Value Calc = <fun> : (string -> Parsers)
+Grammar Calc for values defined
+  entry result : num
+\end{verbatim}
+
+A grammar need not be limited to constructing abstract syntax
+expressions. Here we have built in an evaluator for arithmetic
+expressions, which returns a numerical value:
+
+\begin{verbatim}
+#<<let x=2 in let y=2*x+1 in y*z+x where z=y+x>>;;
+37 : num
+\end{verbatim}
+
+Thus several grammars may coexist, and the user may invoke them 
+simultaneously.
+The notation \verb:<<...>>: is a shorthand for \verb!<:gram<...>>!,
+where \verb.gram. is the current default grammar, and this is itself
+a shorthand for \verb!<:gram:entry<...>>!,
+where \verb.entry. is the main entry point of grammar \verb:gram:.
+For instance, we may still use the syntax of plain expressions by being
+more explicit:
+
+\begin{verbatim}
+#<:Expr:exp<2*x+3>>;;
+('Addition
+ (('Multiplication (('Constant 2),('Variable "x"))),
+  ('Constant 3))) :
+ expression
+\end{verbatim}
+
+\subsection{Grammars for programs}
+
+The facility just described permits us to generate values of an object language
+as concrete strings. For this reason, we speak of grammar for values.
+It is also possible to declare grammars
+that generate pieces of CAML programs whose execution produces values.
+This permits us to use concrete strings inside CAML programs by using an
+antiquotation facility. For instance, consider now:
+
+\begin{verbatim}
+#grammar for programs Expr_meta = 
+#precedences
+#  left "+";
+#  left "*";
+#rule entry exp = 
+#    parse NUM n                       -> 'Constant n
+#        | IDENT name                  -> 'Variable name
+#        | exp e1; "+"; exp e2         -> 'Addition(e1,e2)
+#        | exp e1; "*"; exp e2         -> 'Multiplication(e1,e2)
+#        | "("; exp e; ")"             -> e
+#        | "^"; {parse_caml_expr0()} e -> e;;
+Calling Yacc ... .......................................................
+Value Expr_meta = <fun> : (string -> Parsers)
+Grammar Expr_meta for programs defined
+  entry exp
+\end{verbatim}
+
+Remark how we have used the system ``raw'' parser \verb:parse_caml_expr0:
+which recognizes an arbitrary CAML expression of precedence 0 (i.e. a
+variable, a constant, or any parenthesized expression).
+Similarly to above, we may write:
+\begin{verbatim}
+#let E=<<1+2*3>>;;
+Value E =
+      ('Addition
+       (('Constant 1),
+        ('Multiplication (('Constant 2),('Constant 3))))) :
+      expression
+
+#calc [] E;;
+7 : num
+\end{verbatim}
+
+The main difference is that now the typechecking occurs at parse time,
+as opposed to at parser generation time. The added facility is that we
+may use antiquotations and interleave ML and OL in complex ways.
+We have declared here our antiquotation symbol to be \verb:^:, but
+the user may specify the way he wants to mesh
+his escapes to the meta-language inside his object language syntax.
+Here is an example of antiquotation: we refer to the previously built
+expression \verb:E:.
+\begin{verbatim}
+#let E'=<<^E * ^E +1>>;;
+Value E' =
+      ('Addition
+       (('Multiplication
+         (('Addition
+           (('Constant 1),
+            ('Multiplication (('Constant 2),('Constant 3))))),
+          ('Addition
+           (('Constant 1),
+            ('Multiplication (('Constant 2),('Constant 3))))))),
+        ('Constant 1))) :
+      expression
+
+#calc [] E';;
+50 : num
+\end{verbatim}
+
+The above example shows the spectacular economy of expression which one
+gets from using a compact concrete notation rather than the cumbersome
+abstract syntax trees.
+
+The generated piece of CAML program may appear in patterns. This is nice for
+defining translators by induction on the concrete representation of objects.
+For instance, we could now define:
+\begin{verbatim}
+#let calc env = calcrec 
+#  where rec calcrec = function
+#     'Constant(n)  -> n
+#   | 'Variable(x)  -> assoc x env
+#   | <<^e1 + ^e2>> -> calcrec(e1)+calcrec(e2)
+#   | <<^e1 * ^e2>> -> calcrec(e1)*calcrec(e2);;
+Value calc = <fun> :
+      ((string * num) list -> expression -> num)
+
+#let env = bind "x" 17 []
+#in  calc env <<x*^cx>> where cx=<<100+x>>;;
+1989 : num
+\end{verbatim}
+
+
+A more complete description of the grammar facility is given in the
+Reference Manual, and in \cite{Mauny89}.
+In particular, it is possible for the user to design an object language
+environment with a user  top-level interpreted in CAML.
+
+\subsection{Printers}
+\label{printers}\index{printers}\index{formating}\index{pretty print}
+
+Besides the standard I/O primitives, CAML provides the user
+with a package of output formating primitives. The basic notion is that
+of a box, some boxes favor vertical alignment, others favor horizontal
+layout. This package is completely described in the reference manual.
+The casual user will not program his pretty-printers with explicit
+use of these primitives, but will rather use a system language for
+printers, which allows the description of formatters in a syntax
+dual to that of parsers. Here is an example of a simple formatter
+for our expression language.
+\begin{verbatim}
+#let rec print_exp0 = <:Pretty<
+#    print 'Constant n -> NUM n
+#        | 'Variable name -> IDENT name
+#        | e -> ["("; print_exp2 e; ")"]>>
+#
+#and print_exp1 = <:Pretty<
+#    print 'Multiplication(e1,e2)
+#            -> print_exp1 e1; "*"; print_exp0 e2
+#        | e -> print_exp0 e>>
+#
+#and print_exp2 = <:Pretty<
+#    print 'Addition(e1,e2) 
+#            -> print_exp2 e1; \-; ["+"; -; print_exp1 e2]
+#        | e -> print_exp1 e>>
+#and print_exp = <:Pretty<print e -> [print_exp2 e]>>;;
+Value print_exp0 = <fun> : (expression -> unit)
+Value print_exp1 = <fun> : (expression -> unit)
+Value print_exp2 = <fun> : (expression -> unit)
+Value print_exp = <fun> : (expression -> unit)
+\end{verbatim}
+
+The brackets indicate boxing, the backslashes specify places where
+to break the line, and hyphens indicate spacing. We refer the reader to
+the Reference Manual for the full description
+of the language ``Pretty''.
+
+Such a user-defined printer may be declared to the system as the
+function to use when displaying values of the corresponding type.
+For instance, we may easily install our printer as the system printer
+for expressions by declaring:
+\begin{verbatim}
+##printer print_exp;;
+New printer defined for type: expression
+() : unit
+\end{verbatim}
+
+Here is an example of output using the above printer. For this
+demonstration, we display with various values of the pretty-printer
+right-hand margin.
+
+\begin{verbatim}
+#let E = <<1*2*3*4 + foo*bar*zut*zob + turlututu*chapeau*pointu>>;;
+Value E =
+      1*2*3*4 + foo*bar*zut*zob + turlututu*chapeau*pointu :
+      expression
+
+#set_margin 30;;
+() : unit
+
+#print_exp E;;
+1*2*3*4
++ foo*bar*zut*zob
++ turlututu*chapeau*pointu
+() : unit
+
+#set_margin 40;;
+() : unit
+
+#print_exp E;;
+1*2*3*4 + foo*bar*zut*zob
++ turlututu*chapeau*pointu
+() : unit
+
+#set_margin 72;;
+() : unit
+
+#print_exp E;;
+1*2*3*4 + foo*bar*zut*zob + turlututu*chapeau*pointu() : unit
+\end{verbatim}
+
+Another useful printing\index{default printer}
+directive is the one who turns off a printer, in order to get the default
+CAML printing of values of the specified type:
+\begin{verbatim}
+#<<1+2>>;;
+1 + 2 : expression
+
+##default printer for type expression;;
+() : unit
+
+#<<1+2>>;;
+('Addition (('Constant 1),('Constant 2))) : expression
+\end{verbatim}
+
+
+\section{Modules}
+\index{modules}
+CAML provides a module facility, which permits one to compile files separately.
+The CAML modules are non-parametric, and thus weaker than the modules
+from SML\cite{MacQueen84}.
+
+A module has three parts. The first part is a top-level phrase
+declaring the module with the signature of its imports. 
+The second part, the body of the module, is a sequence of
+top-level phrases. The third part is a top-level phrase specifying the
+export signature of the module. The import and export signatures control
+the global scope of types, values and exceptions.
+For instance, if in the current environment we tried to begin a module
+with the following import specification:
+\begin{verbatim}
+module Wrong using
+type expression;
+value compute : expression -> num;;
+\end{verbatim}
+we would get an error because \verb:compute: is not known in the current
+environment. Let us declare \verb:compute:, and proceed with a slightly
+more complex module.
+\begin{verbatim}
+#let compute = calc [];;
+Value compute = <fun> : (expression -> num)
+
+#module Money using
+#type expression;
+#value compute : expression -> num;
+#type card = 'Identity | 'Credit;
+#type stone;
+#value worth : stone -> num;;
+\end{verbatim}
+
+Remark that we have specified \verb:expression: and
+\verb:stone: as abstract types: we do not list their
+constructors, whereas \verb:card: is fully specified.
+We now proceed with the module body.
+\begin{verbatim}
+#type heterogeneous =
+#     'Card of card
+#   | 'Jewel of stone * num
+#   | 'Cash of expression;;
+Type heterogeneous defined
+     'Card : (card -> heterogeneous)
+   | 'Jewel : (stone * num -> heterogeneous)
+   | 'Cash : (expression -> heterogeneous)
+
+#type money = 'Dollars of num;;
+Type money defined
+     'Dollars : (num -> money)
+
+#let appraise x = 'Dollars(match x with
+#     'Card('Identity)     -> 0
+#   | 'Card('Credit)       -> 100
+#   | 'Jewel(stone,carats) -> 1000*carats*worth(stone)
+#   | 'Cash(expr)          -> compute(expr));;
+Value appraise = <fun> : (heterogeneous -> money)
+
+#let card_value x = appraise ('Card x)
+#and jewel_value x = appraise ('Jewel x)
+#and cash_value x = appraise ('Cash x);;
+Value card_value = <fun> : (card -> money)
+Value jewel_value = <fun> : (stone * num -> money)
+Value cash_value = <fun> : (expression -> money)
+\end{verbatim}
+
+Now we close our module definition, exporting the type
+\verb:money: and our functions permitting us to appraise various
+objects:
+
+\begin{verbatim}
+#end module with
+#    type money; 
+#    value card_value and jewel_value and cash_value;;
+\end{verbatim}
+
+And thus we are back in our original environment, augmented by the exports,
+where we may appraise:
+\begin{verbatim}
+#cash_value<<37*18>>;;
+('Dollars 666) : money
+\end{verbatim}
+
+However, the type \verb:heterogeneous: is now completely hidden:
+\begin{verbatim}
+#'Cash<<1000000>>;;
+
+line 1: unbound constructor 'Cash in 'Cash ('Constant 1000000)
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+This example of a module {\sl in the small} shows that modules may be
+used for abstract data types specifications. However, their main use is
+{\sl in the large}, i.e. to structure large programs into manageable
+sub-units which may be compiled separately. We rarely use module definitions
+interactively. Rather, we write module definitions in files, which are
+compiled and loaded. 
+
+A module is {\sl legal} if the following conditions are satisfied.
+First, the import signature should be self-sufficient: all types of
+imported values are either predefined, or else are imported.
+Then, the body should type-check correctly in the scope of the import
+signature. Finally, the export should be self-sufficient, and specify
+as exported only items constructed in the module. Under these conditions,
+a module is compilable in any environment, in particular in the
+initial CAML environment. If the module is stored in file say
+\verb:money.ml:, we may compile it with the command:
+
+\begin{verbatim}
+compil "money";;
+\end{verbatim}
+This creates in the current directory a file \verb:money.lo:.
+\index{compile}\index{load}
+
+At some other time, when we decide to build a package by linking together
+several modules, we may load the module \verb:money: with:
+
+\begin{verbatim}
+load "money";;
+\end{verbatim}
+
+It is at this point that the system will check that the loading environment
+is consistent with the import requirements. As a facility, the import
+specification may include indications of which file ought to be loaded
+in order to build the importing environment. For instance,
+if polyhedra have been declared in file \verb"poly.ml", we may request
+the prior loading of this file by postfixing the import specification 
+as follows:\\\index{from}
+\verb:from "poly":.
+
+The loader will try to load a compiled file if one exists with that name,
+otherwise it will load the source file. The system function \verb:compile:
+compiles and loads a file in sequence.
+
+\section{The CAML environment}
+
+\subsection{Information}
+An elementary help system is provided by the function\index{info}
+\begin{verbatim}
+info : (string -> unit)
+\end{verbatim}
+Evaluating \verb"info" with the name of an identifier (more generally with
+any string), will give you what the system knows concerning this identifier: 
+\begin{verbatim}
+#info "fact";;
+fact is : 
+ -- a variable bound to the value
+      <fun> : (num -> num)
+() : unit
+
+#let list = [1;2];;
+Value list = [1; 2] : num list
+
+#info "list";;
+list is : 
+ -- a concrete type with :
+      constant constructor [] : 'a list
+      superfluous constructor prefix ::
+      : ('a * 'a list -> 'a list)
+ -- a variable bound to the value
+      [1; 2] : num list
+() : unit
+
+#info "SML";;
+SML is : unbound (but "SML" is a string)
+() : unit
+\end{verbatim}
+
+The ``superfluous'' constructor information above means that occurrences
+of this constructor do not take any more space in their implementation
+than the memory cell used to store its pair of arguments. The user does
+not have to worry about such indications as long as he does not worry
+about space occupation of his structures. However, such optimizations
+are crucial to the efficiency of the system. 
+
+Several information functions are provided for searching the current
+environment for a binding whose identifier contains a given string:
+\index{search}
+\begin{verbatim}
+#search_variable "search";;
+search_item search_exception search_constructor search_path 
+search_type search_variable search_symbol_start search_symbol 
+() : unit
+
+#search_symbol "bool";;
+Values
+bool_of_string string_of_bool mlbool echo_bool display_bool 
+print_bool Trace_bool 
+Types and exceptions
+bool 
+() : unit
+\end{verbatim}
+
+\subsection{Phase distinctions}
+
+\subsubsection{Infixes}
+\label{infixes}\index{infixes}\index{uninfix}\index{prefix}
+Infix status can be given to an identifier or symbol
+via the \verb"infix" command.
+This status can be changed back using \verb"uninfix". 
+Moreover an identifier having infix status can be used
+in a non-infix way by prefixing it with the keyword \verb"prefix". For instance
+you can declare \verb"U" to be the infix set union operation, as in:
+\begin{verbatim}
+#infix "U";;
+Ident U is now parsed as an infix
+() : unit
+
+#let x U y = union x y;;
+Value prefix U = <fun> : ('a list * 'a list -> 'a list)
+
+#let A = [4;5;6] and B = [5;6;7] in
+#A U B;;
+[4; 5; 6; 7] : num list
+\end{verbatim}
+
+\subsubsection{Pragmas}
+\index{pragmas}
+Pragmas are expressions which are evaluated at read-time rather than at
+run-time. This is not an important distinction when one uses CAML
+interactively. It is however crucial when one compiles files, since
+pragmas are executed when compiling the file, whereas usual phrases
+will be executed at load-time.
+
+Pragmas are often instructions for the compiler. They are recognized
+by their mandatory prefix \verb:#pragma:. Pragmas are evaluated in a special
+environment, distinct from the standard environment for ordinary values.
+
+The main use of pragmas is for defining {\sl macros}, which are the standard
+way to extend the syntax of programming languages. Macros are
+also useful for conditional reading, which permits one to have unique sources
+which compile to different executables, for instance
+to make packages which behave differently
+according to the installation site.\index{macros}
+
+Here is a very simple example;
+assume that in our compiling environment we have declared a boolean pragma
+\verb:Berkeley: indicating the flavor of Unix: 
+\begin{verbatim}
+##pragma let Berkeley = true (* No nonsense *);;
+Pragma Value Berkeley = true : bool
+\end{verbatim}
+
+Now we may write a package that manipulates file names safely
+with the help of the following check:
+\begin{verbatim}
+#let file_name name =
+#  #(if Berkeley then <:Caml<name>>              (* Winner *)
+#    else <:Caml<if length_string(name)>14 then  (* Loser  *)
+#                   failwith "Truncated file name in System V"
+#                else name>>);;
+Value file_name = <fun> : ('a -> 'a)
+\end{verbatim}
+
+\index{sharp symbol}
+The parenthesized expression after the sharp symbol is evaluated at read
+time, in the world of pragmas. Inside this expression we have used the
+grammar for CAML abstract syntax values \verb:Caml:.
+Note that we get a polymorphic function, since here \verb:Berkeley=true:.
+Otherwise, we would of course get \verb"file_name : string -> string".
+
+Macros permit one also  to capture parametricity
+not available through polymorphism. Here is an example of a {\sl dependent
+type}. The macro \verb:#add_all: takes as argument an integer n, and returns
+an object of type \verb:(num -> (num -> ( ... (num -> num) ...))): of
+arity n, which adds together all of its arguments.
+First we program two gensym\index{gensym} macros.
+
+\begin{verbatim}
+##pragma let gen_left n = MLvarpat ("x" ^ (string_of_num n))
+#        and gen_right n = MLvar ("x" ^ (string_of_num n));;
+Pragma Value gen_left = <fun> : (num -> MLpat)
+Pragma Value gen_right = <fun> : (num -> ML)
+\end{verbatim}
+
+We may check our macros by macro-expansion, i.e. execution in the
+pragma world. 
+\begin{verbatim}
+##pragma (gen_right 100) (* in concrete syntax *);;
+Pragma <:Caml:Expr<x100>> : ML
+
+##default printer for type ML;;
+() : unit
+
+##pragma (gen_right 100) (* now in abstract syntax *);;
+Pragma (MLvar "x100") : ML
+
+#let #(gen_left 1) = 0;;
+Value x1 = 0 : num
+\end{verbatim}
+
+Here we have used knowledge about the abstract syntax constructors of the
+grammar of CAML. In general such knowledge is not necessary, and one may
+use CAML's concrete syntax as a grammar for programs, with \verb"#" as the
+escape symbol.
+\index{set default grammar}
+\begin{verbatim}
+##set default grammar CAML;;
+Default grammar is now CAML:Expr
+Pragma () : unit
+
+##pragma let add_all = add_rec <<0>>
+#   where rec add_rec c = function
+#      0 -> c
+#    | n -> <<fun #(gen_left n) -> 
+#             #(add_rec <<#(gen_right n)+#c>> (n-1))>>;;
+Pragma Value add_all = <fun> : (num -> ML)
+\end{verbatim}
+
+We may now use our macro to generate instances, such as:
+
+\begin{verbatim}
+#let add4 = #(add_all 4);;
+Value add4 = <fun> : (num -> num -> num -> num -> num)
+
+#add4 7 3 5 8;;
+23 : num
+\end{verbatim}
+
+\subsubsection{Directives}
+\label{directives}\index{directives}
+
+We call {\sl directive} any top-level statement
+which is evaluated both at compile and at load time.
+
+Directives are obtained from CAML expressions by prefixing them
+by the \verb"directive" keyword. For instance,
+when using an \verb"infix" command inside a file, it is necessary
+to turn it into a directive in order to have its effect enforced when
+compiling the file. Thus, we would write the union example above
+in a file with:
+\begin{verbatim}
+#directive infix "U";;
+\end{verbatim}
+
+Various directives are predefined. We already saw above the use of
+directives:
+\begin{itemize}
+\item \verb:printer:
+\item \verb:default printer for type:
+\item \verb:sharing printer for type:
+\item \verb:set default grammar:.
+\end{itemize}
+
+\subsubsection{Autoload files}
+
+It is useful to specify that certain functions potentially exist
+in a software package, but that the corresponding code will be loaded
+in the session only on demand. This autoload facility exists in CAML.
+For instance, if you want to load conditionally the module Money when
+calling the function \verb:card_value:, you would declare:
+\index{autoload}
+\begin{verbatim}
+#autoload card_value : (card -> money) from "money";;
+Forward card_value : (card -> money)
+Directive () : unit
+\end{verbatim}
+
+What the system declares at this point in the environment is a so-called
+{\sl forward} functional value. At the first call of function
+\verb:card_value:, the file \verb:money: will be loaded, and the
+consequent declaration of the real function will replace the fake one.
+\index{forward}
+
+%The user may use this facility of forward declarations for complex%
+%recursions. Here is an example.%
+%\begin{caml_example}%
+%forward fact : num -> num;;%
+%fact 5;;%
+%let fact n = if n=0 then 1 else n*fact(n-1);;%
+%fact 5;;%
+%\end{caml_example}%
+%Note how we have defined \verb:fact: by a hidden recursion...%
+
+\subsection{Top-level control}
+
+\subsubsection{Top-level output}
+It is possible to control the behavior of the CAML top-level, in order to
+build your own system above CAML.\index{top level}\index{prompt}
+You can define the character prompted by the system using the function
+\begin{verbatim}
+set_prompt : (string -> unit)
+\end{verbatim}
+The current prompt string is returned by calling the function: 
+\begin{verbatim}
+prompt : (unit -> string)
+\end{verbatim}
+You may turn on and off the printing of values and types with\index{echo}
+\begin{verbatim}
+echo_values : (bool -> unit)
+echo_types : (bool -> unit)
+\end{verbatim}
+
+\subsubsection{Timing informations}
+You can have global runtime reported using:\index{timer}
+\begin{verbatim}
+timer : (bool -> unit)
+\end{verbatim}
+One has to be aware that non significant times are omitted.
+\begin{verbatim}
+#timer true;;
+() : unit
+
+#fib 200;;
+280571172992510140037611932413038677189525 : num
+Runtime: 0.04s 
+\end{verbatim}
+In order to have more detailed timing information, such as the time
+spent in garbage collection, use the command \verb:timers: instead.
+
+A way to ``time'' specific user's defined functions is described in the
+Reference Manual.
+
+\subsection{CAML files}
+
+\subsubsection{Naming conventions and search rules}
+
+CAML text may be put in a text file and then loaded from top-level
+using the \verb"load" command.\index{load}
+\begin{verbatim}
+load : (string -> unit)
+\end{verbatim}
+The convention for naming CAML files is to give them the suffix
+\verb".ml". A compiled version having suffix \verb".lo" may also exist
+if the file has been compiled (see below in section~\ref{compiling}.)
+Then executing \verb:load "foo": at top-level will cause
+the file \verb:foo.ml: or the file \verb:foo.lo: to be loaded.
+The system will search the
+directories for these files according to search rules that can be
+redefined by the user. To print or modify search rules, use the
+following functions
+\begin{verbatim}
+search_path : (unit -> string list)
+add_path : (string -> string list)
+delete_path : (string -> string list)
+\end{verbatim}
+See the Reference Manual for more information.
+
+\subsubsection{Loading CAML files}
+
+When a \verb:load "foo": command is issued, the system uses
+the current search rules to find a directory where either
+\verb"foo.ml" or \verb"foo.lo" or both exist.
+If only \verb"foo.lo" exists or if both exist but \verb"foo.lo"
+is more recent, then \verb"foo.lo" is loaded.
+If only \verb"foo.ml" exists or if both exist but \verb"foo.ml"
+is more recent, then \verb"foo.ml" is loaded.
+
+It is possible to force the loading of source or compiled
+version, by appending to the file name the proper extension:
+\verb|load "toto.ml"| will always load the source version, while
+\verb|load "toto.lo"| will always load the code version.
+
+\subsubsection{Compiling CAML files}
+\label{compiling}\index{compiling}
+Top-level CAML phrases are always compiled on the fly, so compiling a
+file does not speed up execution. However, loading a compiled file
+is much faster than loading the corresponding source version and this is why
+compiling a file is very useful if this file is to be used often.
+
+The compiling function is
+\begin{verbatim}
+compil : (string -> unit)
+\end{verbatim}
+The command \verb:compil "foo": looks for a file \verb"foo.ml" using
+the search rules and compiles it into an object file \verb"foo.lo"
+which is put in the source file directory.
+The command \verb:compile "foo": has the same effect as \verb:compil "foo":
+followed by \verb:load "foo":.
+
+\subsubsection{Saving and restoring core-images}
+
+Two commands are available for saving and restoring core images of CAML
+sessions.\index{core images}\index{save\_image}\index{restore\_image}
+\begin{verbatim}
+save_image : (unit -> unit)
+restore_image : (string -> unit)
+\end{verbatim}
+The function \verb"save_image" is interactive (since it is not safe to use
+\verb"save_image" in a file) and it asks for two strings:
+the first one is the name
+of the core image (to which \verb".core" is appended), and the second
+is the banner which is displayed when reentering the core.
+The function \verb"restore_image" uses one string argument which is the
+name of the image to be restored.
+
+\subsection{External communication}
+
+It is possible to send a command line to the underlying
+Unix system by using the \verb:comline: function:\index{comline}\index{unix}
+\begin{verbatim}
+#comline "which caml";;
+/usr/local/bin/caml
+() : unit
+\end{verbatim}
+
+Certain very usual system commands, such as \verb:cd: and \verb:pwd: are
+CAML primitives.\index{cd}\index{pwd}
+
+\index{exit}\index{stop}\index{fg}
+It is possible to escape to the shell in various ways. Using a command
+such as \verb:comline "csh": gives a shell in a sub-process, and we come
+back to CAML with \verb:exit:. Sending 
+the signal \verb:STOP:, usually bound to the
+key CTRL \verb:Z:, returns to the parent process. CAML is put
+in background, and we may come back to it with \verb:fg:.
+
+\index{interfaces}
+It is also possible to write interfaces with external procedures written in,
+say, the C programming language. This facility uses the XDR standard of data
+representation, and  allows remote procedure calls. This is reserved for
+very advanced, and indeed adventurous, users; see the CAML Interfaces Manual.
+
+\subsection{Controlling memory allocation}
+
+\index{memory allocation}
+At present, there is no way to control dynamically the size of the
+dynamic storage area allocated for CAML objects. When you call CAML with no
+further argument, you get a storage area of 440K bytes. 
+If you want more storage,
+you may call CAML with a numerical argument. The call \verb"caml n",
+where \verb"n" is an integer, will allocate a storage area of $64\times n$ 
+Kbytes, minus the 520K used by the system.
+For instance, \verb"caml 20"  will allocate 760K bytes.
+
+The size argument may be crucial to obtaining reasonable performance.
+All the timings given in this Primer concern a CAML session with
+the default size (15), running on a SUN 3-260 under UNIX 4.3 BSD.
+
+%\subsection{Objs}
+
+%A data type of implementation objects, called \verb"obj", has
+%been defined for system purposes. Operations on this data type are
+%completely described in the Reference Manual.
+
+\subsection{The trace package}
+In most cases the best debugger for CAML programs is the system
+typechecker. You will quickly appreciate the numerous stupid errors it
+will detect for you, and very often notice howuseful is the information
+it provides. Nevertheless some well typed programs will fail to achieve
+their aim. Then you may use the trace facility, to follow the runtime
+behavior of such ill-written pieces of code.
+\index{trace}
+
+If \verb"fact" is the name of the function to be traced,
+you just evaluate the function
+\verb"trace" with argument \verb|"fact"|, and every call to \verb"fact"
+will be displayed on the terminal:
+\begin{verbatim}
+#trace "fact";;
+() : unit
+Runtime: 6.82s 
+
+#fact 5;;
+<0>fact (5) --> 
+ <1>fact (4) --> 
+  <2>fact (3) --> 
+   <3>fact (2) --> 
+    <4>fact (1) --> 
+     <5>fact (0) --> 
+     <5>fact (.)   = 1
+    <4>fact (.)   = 1
+   <3>fact (.)   = 2
+  <2>fact (.)   = 6
+ <1>fact (.)   = 24
+<0>fact (.)   = 120
+120 : num
+Runtime: 0.09s 
+\end{verbatim}
+Notice that the trace package has to be loaded, so a delay occurs at
+the first call to the function \verb"trace".
+
+The trace package provides numerous options to finely tune trace
+behavior. Also it is possible to drive the trace 
+with commands in a special trace language. All
+of this is described in the Reference Manual.
+
+
+\subsection{Automated documentation}
+
+\index{documentation}\index{comment\_file}
+It is possible to use CAML in a special mode, in which we process a CAML
+file and automatically insert comments showing the types of
+the top-level expressions and some cross-referencing information.
+Calling
+\verb"comment_file toto" will read the source file \verb"toto.ml"
+and automatically annotate it with comments. The old version is
+saved in file \verb"toto.sv.ml".
+For instance, assume that  \verb"toto.ml" contains:
+
+\begin{verbatim}
+let sort le = quicksort 
+    where rec quicksort = function
+        []   ->  []
+      | a::l -> let (left,right) = partition (fun x -> le(x,a)) l
+                in (quicksort left) @ (a::(quicksort right));;
+
+let sorting = sort (prefix <);;
+\end{verbatim}
+
+After processing by \verb"comment_file toto", the contents of
+\verb"toto.ml" will be:
+
+\begin{verbatim}
+(*|
+Value sort : (('a * 'a -> bool) -> 'a list -> 'a list)
+ CAML_system{@,partition}
+|*)
+let sort le = quicksort 
+    where rec quicksort = function
+        []   ->  []
+      | a::l -> let (left,right) = partition (fun x -> le(x,a)) l
+                in (quicksort left) @ (a::(quicksort right));;
+
+(*|
+Value sorting : (num list -> num list)
+{sort}
+|*)
+let sorting = sort (prefix <);;
+\end{verbatim}
+
+A special version of the \verb"compil" function comments the source
+file in the same manner. See the Reference Manual.
+
+A future version of CAML will produce a complete cross-reference table
+from commented source files.
+
+\subsection{\LaTeX\  macros}
+
+This CAML primer has been composed with the text-processing system
+\LaTeX, which is a sub-system of Knuth's composer \TeX.
+The input to \LaTeX\  has been mechanically generated by CAML,
+which executed all the examples given in one session. Thus the types
+and results indicated were actually printed by CAML.
+
+The general philosophy of our implementation is that all the tools of
+the CAML system designers should be conceived of as usable by
+any CAML user. Thus the tools that we used to produce the system's
+documentation are generally available, as a preliminary version of 
+a machine-assisted program documentation package, in the spirit of
+Knuth's WEB system.
+
+This subsystem can be thought of as a filter which reads a \LaTeX\  file
+\verb"myfile.tex", containing CAML code written in pre-defined
+specialized environments, and writes another file
+\verb"myfile.ml.tex", which may be processed by the standard
+\LaTeX\  system. In this example, all the processing is
+effected by executing the CAML command
+\verb:latex_file "myfile":.\index{latex\_file}\index{latex\_caml\_file}
+This preprocessor may also be applied to a CAML source file \verb:source.ml:, 
+using command \verb:latex_caml_file "source":.
+
+The complete description of the specialized \LaTeX\  environments
+is given in the Reference Manual.
+
+\section{Compatibility with other ML dialects}
+
+\subsection{LCF ML}
+
+\index{ML}
+CAML is a direct extension of the LISP implementation of ML known
+as Version 6.2 and documented in \cite{Handbook}.
+The main points of incompatibility are explained in the following table, 
+which explains how to translate ML into CAML.
+
+\begin{itemize}
+\item Comments \verb"% ... %"
+should now be written \verb"(* ... *)". Notice that a filter
+\verb"new_comment_file" defined in the file \verb"new_comments"
+from the CAML's library performs automatic translation.
+\item Strings \verb"` ... `" should now be written
+\verb:" ... ":.
+\item Object language words
+\verb:" ... ": should now be written
+\verb:<< ... >>:.
+\item \verb"letrec" is replaced by \verb"let rec" 
+\item \verb"whererec" is replaced by \verb"where rec" 
+\item Type \verb"int" is replaced by type \verb"num"
+\item Type constructor \verb"#" is replaced by \verb"*" 
+\item List constructor \verb"." is replaced by \verb"::" 
+\item \verb"fun  p1 . e1 | ... | pn . en" is replaced by\\
+ \verb"function p1 -> e1 | ... | pn -> en"
+\item \verb"\ x y . body" is replaced by \verb"fun x y -> body"
+\item Identifiers conflicting with the new keywords
+\verb"as", \verb"prefix", \verb"value", \verb"match" etc~\ldots,
+ should be renamed.
+\item \verb"while exp do body" is replaced by
+\verb"while exp do body done".
+\item The association list primitives \verb"assoc"
+and \verb"rev_assoc" now return the associated value, not the pair.
+\end{itemize}
+
+\subsection{Standard ML}
+\label{smltocaml}\index{SML}
+
+CAML is not an approximation to Standard ML. The two languages are
+different, sometimes for simple syntactic reasons, sometimes for
+deeper semantic reasons. We list below a few of the main differences.
+As far as functionality is concerned, the core languages are
+very similar. At present, Standard ML has no facility for concrete syntax,
+and CAML does not allow parametric modules (i.e. functors).
+
+The syntax of declarations is fairly different. Here is a very rough
+translation table between Standard ML and CAML:
+
+\begin{itemize}
+\item \verb"val" becomes \verb"let"
+\item \verb"fun" becomes \verb"let rec"
+\item \verb"let decl in exp end" becomes \verb"decl in exp"
+\item \verb"fn" becomes \verb"function"
+\item There are no declarations local to declarations in CAML at present.
+\item \verb"=>" becomes \verb"->"
+\end{itemize}
+
+Top-level phrases must be terminated by \verb";;" in CAML. 
+Among the minor differences, the atomic type \verb"int" 
+becomes \verb"num".
+Local infix declarations are not
+permitted in CAML, and there are no precedences: CAML infix operators
+are right associative, all at the same level of precedence.
+Finally,
+exception handling is different, in that the case analysis of the
+exception first, and then of the associated value, is shortened
+in CAML in one analysis of a pseudo-pattern. For instance,
+\begin{verbatim}
+exp handle X1 with p1 => e1 | p2 => e2
+        || X2 with p3 => e3
+        || ? e4
+\end{verbatim}
+becomes:
+\begin{verbatim}
+try exp with X1(p1) -> e1
+           | X1(p2) -> e2
+           | X2(p3) -> e3
+           | _      -> e4
+\end{verbatim}
+
+%{\bf Remark}. The CAML construction \verb"reraise", used for instance in
+%\verb"try exp with _ -> clean_io() reraise",
+%cannot be expressed in Standard ML.
+
+\subsection{CAML V2.5}
+
+\index{compatibility}
+The present release V2.6 of CAML is upward compatible with
+the previous distribution V2.5, with minor exceptions.
+The main incompatibility is that pattern matching failure raises an
+exception \verb:match_failure:, instead of raising the
+exception \verb:failure "pattern":.
+This will invalidate programs such as:
+\begin{verbatim}
+#let search x l = ((search_rec l) ? false)
+#    where rec search_rec (item::list) = item=x or search_rec list;;
+Warning: 1 partial match in this phrase
+Value search = <fun> : ('a -> 'a list -> bool)
+\end{verbatim}
+since now:
+\begin{verbatim}
+#search 0 [1];;
+
+Pattern matching Failed
+\end{verbatim}
+Of course there is no excuse for writing such a program, instead of:
+\begin{verbatim}
+#let search x = search_rec
+#    where rec search_rec = function
+#           [] -> false
+#         | (item::list) -> item=x or search_rec list;;
+Value search = <fun> : ('a -> 'a list -> bool)
+\end{verbatim}
+
+Another source of incompatibility comes from new reserved keywords.
+Here is a list of the new keywords,
+which should not be used as identifiers:
+\begin{itemize}
+\item \verb:at:
+\item \verb:begin:
+\item \verb:continue:
+\item \verb:dynamic:
+\item \verb:end:
+\item \verb:force:
+\item \verb:from:
+\item \verb:it:
+\item \verb:mutable:
+\item \verb:segment:
+\item \verb:tags:
+\end{itemize}
+
+Furthermore, certain identifiers, such as \verb:module:, \verb:import:, 
+\verb:export:,  \verb:grammar:, \verb:forward:, are used as 
+keywords when starting a phrase.
+
+Finally, expressions denoting lists of concrete syntax items, such as
+\verb:[<<0>>]: are now rejected as syntactically incorrect, because of
+conflict with the segments notation \verb:[< ... >]:. You should now write
+an extra space, like in \verb:[ <<0>>]:.
+
+Destructuring assignments such as
+\verb"x,y:=!y,!x" are not  allowed any more.
+
+Some syntactic constructs have been retained for compatibility, but may
+disappear in some future version as obsolete. For instance, the atomic
+type \verb:void:, which is now called \verb:unit:. Similarly for the
+product type constructor \verb:&:, now written \verb:*:.
+
+The new \verb:grammar: construct supersedes the previous Yacc interface.
+We provide a system utility \verb:translate_mly_file: which translates
+a grammar file in the old format into a grammar definition in the new
+format. More precisely, \verb:translate_mly_file "old" "new": will
+translate a file old.mly into a grammar definition
+and put its result in the file new.ml.
+
+In the I/O system, some terminology has changed, streams being replaced
+by channels. Thus the type \verb"instream" becomes \verb"in_channel",
+\verb"outstream" becomes \verb"out_channel", the function \verb"end_of_stream"
+becomes \verb"end_of_channel", etc...
+
+\section{A quick guide to common difficulties}
+
+This section gives a few of the common difficulties encountered by a
+novice CAML user. If you run into undocumented problems, tell us
+by sending electronic mail to \verb"caml@inria.inria.fr",
+giving the version
+number, obtainable by calling:
+\begin{verbatim}
+#print_banner();;
+   CAML (sun) (V 2-6.1) by INRIA Fri Nov 24 1989 (Sainte_Flora)
+() : unit
+\end{verbatim}
+and possibly a listing of the problematic session.
+
+\subsection{Syntactic pitfalls}
+
+One of the most common difficulties concerns the left associativity of 
+application. A common mistake of CAML beginners is to write
+\verb"f g(x)" instead of \verb"f(g(x))", which may however be abbreviated
+as \verb"f (g x)". Because of CAML's higher order character, the wrong
+syntax may be accepted, usually resulting into some very puzzling type
+assignment.
+
+One other common mistake concerns the syntax of the \verb"where"
+construct, which may interfere in bizarre ways with an outer \verb"let".
+For instance, consider:
+\begin{verbatim}
+#let y=0;;
+Value y = 0 : num
+
+#let x=y+z where z=2
+#and y=3
+#in x,y;;
+(5,0) : (num * num)
+\end{verbatim}
+You were probably fooled by your way of indenting this example, and
+probably meant instead:
+\begin{verbatim}
+#let x=(y+z where z=2)
+#and y=3
+#in x,y;;
+(2,3) : (num * num)
+\end{verbatim}
+
+When the CAML parser detects an error, it prints ``Syntax error'',
+followed by ``skipping:'' and then a part of the erroneous input,
+starting at the point when the error was detected.
+
+Sometimes the message is not very informative, for instance when a CAML
+keyword is used in place of an identifier:
+
+\begin{verbatim}
+#let match = 0;;
+
+line 1 Syntax error: 
+Skipping: match = 0 ;; 
+Parse Failed
+\end{verbatim}
+
+The user must also be aware of the syntax difficulties associated with
+infix operators:
+\begin{verbatim}
+#let f m n o = m+n*o;;
+
+line 1 Syntax error: 
+Skipping: o = m + n * o ;; 
+Parse Failed
+\end{verbatim}
+
+Finally, let us warn about a common confusion.
+When you write a declaration
+\verb"let f x = ...", you declare the function \verb:f: with
+parameter \verb:x:.  However, if you write instead
+\verb"let (f x) = ...", you declare \verb:x: by pattern matching,
+which is legal if \verb:f: is a constructor in the current
+environment. This is a cause of very frustrating
+``bugs''. For this reason, we have systematically adopted the convention
+in this Primer to name constructors with identifiers starting with
+quotes. Such style discipline may prevent similar mistakes.
+However, we warn again that if \verb:'F: is a non-constant
+constructor it may be used only in those contexts where it is applied to
+its arguments to build a value, and not in contexts where we mean
+the functional value \verb:F = fun x -> 'F(x):.
+
+\subsection{When you are lost...}
+
+If you want to quit CAML, when you are in the normal interaction loop,
+you have to type-in \verb"quit();;" followed by RETURN.\index{quit}
+If this does not work, you are probably not in the normal interaction
+loop. If you have the standard prompt \verb"#", but no answer to what
+you type in, you may be in some strange scanning mode. If CAML thinks 
+you are typing in a string, close it with the string character \verb:":.
+For comments, the closing sequence is \verb"*)". Beware! CAML may still
+accept an older convention where comments are enclosed between percents.
+For concrete syntax, the closing sequence is \verb">>".
+
+If you do not have the prompt symbol, maybe CAML is not listening to
+you. Read the section of the Reference manual chapter
+``Known bugs and pitfalls''.
+
+When everything else fails, send the interrupt signal INT (usually bound to key
+CTRL C). The system should reply\index{interrupt}
+\begin{verbatim}
+Interrupted
+\end{verbatim}
+followed by the prompt. This is generally 
+a good remedy if you were in a looping
+situation. You may then continue your session.
+However, certain very short loops are deaf to interrupts.
+
+When the system is garbage-collecting, it is (temporarily) deaf to
+interrupts. It would actually be dangerous to send several interrupts
+in that state, since it may  definitely corrupt the system. In the
+current version, it is not advisable to interrupt the loading
+of compiled files.
+
+In despair, send the QUIT signal (usually bound to key CTRL \verb:\:).
+CAML should say good-bye with:
+\begin{verbatim}
+Caml : I quit on signal 3
+\end{verbatim}
+
+If this does not work, you are in deeper trouble. Call a wizard!
+
+\newpage
+
+\begin{thebibliography}{99.}
+
+\bibitem{Handbook}
+``The ML Handbook, Version 6.2.''
+Internal document, Projet Formel, INRIA (July 1985).
+
+\bibitem{SMLNJ1}
+A. Appel and D. MacQueen.
+``A Standard ML compiler.''
+Proceedings of the Conference on Functional Programming and Computer
+Architecture, Portland, Sept. 1987, G. Kahn ed., LNCS Vol. 274,
+Springer-Verlag, 1987. 
+
+\bibitem{Cardelli82}
+L. Cardelli.
+``ML under UNIX.''
+Bell Laboratories, Murray Hill, New Jersey (1982).
+
+\bibitem{Cardelli83}
+L. Cardelli.
+``The Functional Abstract Machine.''
+Bell Labs Technical Report TR-107 (1983)
+
+\bibitem{Cardelli84}
+L. Cardelli.
+``Compiling a Functional Language.''
+Conference Record of the 1984 ACM Symposium on LISP and
+Functional Programming, Austin, Texas, (Aug. 1984) 208--217.
+
+\bibitem{CAM}
+G. Cousineau, P.L. Curien and M. Mauny.
+``The Categorical Abstract Machine.''
+In Functional Programming Languages and Computer Architecture,
+Ed. J. P. Jouannaud, Springer-Verlag LNCS 201 (1985) 50--64.
+
+\bibitem{ML-LCF}
+M.  Gordon, R.  Milner, C.  Wadsworth.
+``A Metalanguage for Interactive Proof in LCF.''
+Internal Report CSR-16-77, Department of Computer Science,
+University of Edinburgh (Sept. 1977).
+
+\bibitem{LCF}
+M. J.  Gordon, A. J.  Milner, C. P.  Wadsworth.
+``Edinburgh LCF''
+Springer-Verlag LNCS 78 (1979).
+
+\bibitem{Harper-Mitchell}
+R. Harper and K. Mitchell.
+``Introduction to Standard ML.''
+Laboratory for Foundations of Computer Science,
+University of Edinburgh (1986).
+
+\bibitem{SML2}
+R. Harper, R. Milner and Mads Tofte.
+``The Definition of Standard ML Version 2.''
+Technical report ECS-LFCS-88-62 (Aug. 1988), University of Edinburgh.
+
+\bibitem{Landin66}
+P. J. Landin.
+``The next 700 programming languages.''
+Comm. ACM  9,3 (1966) 157--166.
+
+\bibitem{MacQueen84}
+D. MacQueen.
+``Modules for Standard ML.''
+Conference Record of the 1984 ACM Symposium on LISP and
+Functional Programming, Austin, Texas, (Aug. 1984) 198--207.
+
+\bibitem{SMLNJ2}
+D. MacQueen.
+``An Implementation of Standard ML Modules.''
+Proceedings, 1988 ACM Conference on LISP and Functional Programming,
+Snowbird (July 1988) 212--223.
+
+\bibitem{Mauny89}
+M. Mauny.
+``Parsers and Printers as Stream Destructors and Constructors Embedded
+in Functional Languages''.
+1989 Conf. on Functional Programming Languages and
+Computer Architecture, London (Sept. 1989) 360--370.
+
+\bibitem{Milner78}
+R. Milner.
+``A Theory of Type Polymorphism in Programming.''
+Journal of Computer and System Sciences 17 (1978) 348--375.
+
+\bibitem{Milner83}
+R. Milner.
+``A proposal for Standard ML.''
+Report CSR-157-83, Computer Science Dept., University of Edinburgh (1983).
+Also Conference Record of the 1984 ACM Symposium on LISP and
+Functional Programming, Austin, Texas, (Aug. 1984) 184--197.
+
+\bibitem{Reference}
+P. Weis et al.
+The CAML Reference Manual. Projet Formel, INRIA-ENS, technical report.
+Version 2.6, 1989.
+
+\bibitem{Wikstrom87}
+A. Wikstrom.
+``Functional Programming Using Standard ML.''
+Prentice Hall (1987).
+
+
+\end{thebibliography}
+
+\input{Primer.ml.idx.tex}
+
+
+\end{document}
+

@@ -1,0 +1,8 @@
+{
+  "archive": "doc.tar.Z",
+  "sha256": "44b187530c191d2753136594cbeb6c9415770131693d053aefdac3b75ce7af7b",
+  "version": "Caml Heavy V2-6.1",
+  "role": "Historical language and system documentation; not a V3 Linux port manual.",
+  "archive_retained": false,
+  "layout": "docs/v2/manual and docs/v2/primer; each contains build sources and finished PDFs"
+}

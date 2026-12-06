@@ -1,0 +1,19 @@
+{
+  "purpose": "Local source inspection; runtime tests use the installed /usr/bin/lelisp, not this vendor tree.",
+  "sources": [
+    {
+      "path": "/home/gemi/Projects/fedora/SOURCES/lelisp.tar.xz",
+      "sha256": "b1c316ee6186276c75e3003d7e437ef7cb7d42a03589b0f5119946c019bffb9a"
+    },
+    {
+      "path": "/home/gemi/Projects/fedora/SOURCES/lelisp-15.26-fixes.patch.xz",
+      "sha256": "6ad676eb3f22f1a54d2ed605a2259026fadc1f3f6a9f24dc4177e0305fc87536"
+    }
+  ],
+  "preparation": [
+    "tar -xf /home/gemi/Projects/fedora/SOURCES/lelisp.tar.xz -C port/vendor",
+    "xz -dc /home/gemi/Projects/fedora/SOURCES/lelisp-15.26-fixes.patch.xz > port/vendor/lelisp-fedora.patch",
+    "patch -p1 --batch -i ../lelisp-fedora.patch (working directory: port/vendor/lelisp)"
+  ],
+  "local_source_changes": "Only the existing Fedora packaging patch has been applied. No Caml modifications to the vendor source."
+}

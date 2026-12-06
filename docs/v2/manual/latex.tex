@@ -1,0 +1,399 @@
+\chapter{Latex Interface}
+\index{Latex Interface}
+\index{Latex environments for CAML}
+
+A simple interface between CAML and latex files has been written using
+the package \verb"automat".
+It is useful for people who need to write documentation based on
+CAML programs.
+This interface is a filter which produces a latex file, reading from
+another latex file (or in fact any file) and which allows automatic
+treatment of CAML parts in the later file.
+
+%\section{Automatic Treatment of CAML parts}
+\section{CAML examples}
+\index{CAML examples}
+\subsection{Regular environment}
+
+Examples written in CAML, surrounded by \verb"\begin{caml_example}" and\\
+ \verb"\end{caml_example}" are executed\footnote{Evaluation is done in the global  environment of the latex filter.} and their output added to the file
+produced.
+\par\noindent
+Example:
+\begin{verbatim}
+\begin{caml_example} 
+let x =1;;
+x;;
+\end{caml_example} 
+\end{verbatim}
+becomes in the ouput file:
+\begin{verbatim}\begin{verbatim}\end{verbatim}
+\begin{caml_example}
+let x =1;;
+x;;
+\end{caml_example}
+\verb"\end{verbatim}"
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\verb"--" Caml phrases must imperatively end with the exact sequence of
+characters \verb";;\n". Otherwise the phrase is not recognised by the filter
+and is ignored.
+
+\subsection{CAML examples ``star''}
+
+There is an option to \verb"caml_example" which is \verb"caml_example*"
+with which the evaluated phrase is not copied into the file, but its result
+is.
+
+\subsection{CAML examples ``double star''}
+
+This is the basic option, \verb"caml_example**"
+ which only evaluates a phrase for its side-effects (which are written into
+the file). Neither the phrase nor the result are copied into the file.
+
+
+\section{Single CAML phrase}
+\index{CAML phrase}
+A single phrase may be processed if enclosed between
+\verb"begin{caml_phrase}" and \verb"\end{caml_phrase}".
+This phrase is treated as a ``\verb"caml_example"''. This is useful
+when one wants to send a phrase to a parser:
+\par\noindent
+\verb|\begin{caml_phrase}|
+\begin{verbatim}
+parse_caml_syntax();;
+1;;
+\end{verbatim}
+\verb|\end{caml_phrase}|
+\par\noindent
+is then handled properly.
+
+In addition ``star'' versions are provided (\verb"caml_phrase*" and
+\verb"caml_phrase**" with the same meaning as for \verb"caml_example").
+
+\section{CAML print it}
+
+The environment \verb"caml_print_it" is used to print the value of
+the variable \kwd{it}.
+
+\verb"caml_print_it*" is also available.
+
+\section{CAML eval}
+\index{CAML eval}
+
+One may specify that a given expression must be evaluated
+quietly, i.e. without printing the results. One uses
+\verb"\begin{caml_eval}" and \verb"\end{caml_eval}".
+
+Example:
+\begin{verbatim}
+\begin{caml_eval} 
+load"mon_fichier";;
+init();;
+(* Don't forget that now 1 must be equal to 0, *)
+(* in order to compile correctly \-expressions *)
+hack();;
+\end{caml_eval} 
+\end{verbatim}
+all this stuff will desappear, and will not be printed on the latex file produced,
+but CAML file \verb"mon_fichier.ml" will have been loaded
+ and phrase \verb"init()" and \verb"hack()" executed.
+
+Environment \verb"caml_eval" is different from the environment
+\verb"caml_example**" since printing side-effects are done in the CAML toplevel
+environment (thus generally to the channel \verb"std_out").
+
+\section{CAML type of idents}
+\index{CAML type of idents}
+
+The CAML system may find and record for you the type of a
+function or identifier using \verb"\begin{caml_type_of}" and
+\verb"\end{caml_type_of}".
+
+Example:
+\begin{verbatim}
+\begin{caml_type_of} 
+map
+prefix +
+\end{caml_type_of} 
+\end{verbatim}
+will produce\\
+\verb"\begin{verbatim}"
+\begin{caml_type_of}
+map
+prefix +
+\end{caml_type_of}
+\verb"\end{verbatim}"
+
+%\subsection{CAML decl}
+%\index{CAML decl}
+
+%A C program insert definitions of CAML identifiers picked up
+%from a file given as argument. This routine replaces the old text in the
+%latex file by the one it finds in the CAML file. You must precise the
+%kind of ident you need:
+%\begin{itemize}
+%\item \verb"Val foo" is a reference to the CAML variable \verb"foo".
+%\item \verb"Type foo" is a reference to the CAML type \verb"foo".
+%\item \verb"Exception foo" is a reference to the CAML exception \verb"foo".
+%\end{itemize}
+
+%Example:
+%\verb"\caml_decl{Val map}{prelude.ml}{}"
+
+%becomes:
+%\begin{verbatim}
+%\caml_decl{map}{prelude.ml}{}
+%\begin{verbatim}
+%|
+%  Val map : (('a -> 'b) -> 'a list -> 'b list)
+%|%
+%let map f = fun [] -> [] | [a] -> [f a] | [a1;a2] -> [f a1;f a2]
+%              | l -> maprec l
+% where rec maprec = fun [] -> [] | (a::l)  ->  (f a::maprec l);;
+%\end{verbatim}
+%\verb"\end{verbatim}"
+
+\section{CAML verify}
+\index{CAML verify}
+
+If you want to verify the syntax and the typechecking of your examples
+(but without execution), you 
+use \verb"\begin{caml_verify}" ... \verb"\end{caml_verify}"
+
+Example:
+\begin{verbatim}
+\begin{caml_verify} 
+let x = 1;;
+\end{caml_verify} 
+\end{verbatim}
+becomes in the output file\\
+\verb"\begin{verbatim}"
+\begin{caml_verify}
+let x = 1;;
+\end{caml_verify}
+\verb"\end{verbatim}"
+
+Notice that if an error occurred it will be printed in the file produced 
+(except for ``skippings'' of parser which are displayed on terminal).
+
+\section{CAML}
+\index{CAML}
+
+An alternative for verbatim could be
+\verb"\begin{caml}" ... \verb"\end{caml}": for
+ the time being \verb"latex_file" will
+substitute \verb"caml" by \verb"verbatim", but in the near future, your
+programs will be automatically pretty-printed, comments will be
+emphasized, CAML keywords will be printed with boldface, with
+user's keywords in blue, and so on \ldots
+
+\section{CAML include}
+\index{CAML include}
+
+If you need to include a CAML source file in your latex file,
+use \verb"caml_include"
+\par\noindent
+Example:
+\begin{verbatim}
+\begin{caml_include} 
+toto.ml
+toto.mly
+\end{caml_include} 
+\end{verbatim}
+becomes
+\par\noindent
+\verb"\begin{verbatim}"
+\par\noindent
+There you find the text of the files \verb"toto.ml" and \verb"toto.mly"
+\par\noindent
+\verb"\end{verbatim}"
+
+\section{CAML syntax examples}
+\index{CAML syntax examples}
+In the environment \verb"caml_user_syntax_example":
+\begin{itemize}
+\item each phrase is echoed with a ``\verb"user_syntax_prompt"''
+\item both a prefix string and a postfix string are catenated to the phrase
+      and sent to the CAML toplevel.
+\end{itemize}
+
+   It can be used to treat user's examples running on a specialised toplevel 
+with a user's defined syntax, setting:
+\begin{verbatim}
+user_syntax_terminator := "TERMINATOR";;
+user_syntax_prefix := "user_toplevel(<:user_value_syntax<";;
+user_syntax_postfix := ">>);;";;
+user_syntax_prompt := "PROMPT: ";;
+\end{verbatim}
+in a ``\verb"caml_eval"'' latex environment.
+\par\noindent
+For instance with the above evaluation, a phrase like
+\begin{caml}
+\x.xTERMINATOR
+\end{caml}
+is sent to CAML as the phrase:
+\begin{caml}
+user_toplevel(<:user_value_syntax<\x.xTERMINATOR>>);;
+\end{caml}
+The prompt used to print the input phrase in the latex file will be
+\verb"PROMPT: ". That is to say the input phrase is displayed in the
+latex file as:
+\begin{verbatim}
+PROMPT: \x.xTERMINATOR
+\end{verbatim}
+
+Here is an example from the CAML demo which begins this manual:
+\begin{verbatim}
+\begin{caml_eval} 
+user_syntax_prefix := "dc_top (<:Dc:Top_exp<";;
+user_syntax_postfix := ">>);;";;
+user_syntax_prompt := "-> ";;
+user_syntax_terminator := "?";;
+\end{caml_eval} 
+
+\begin{caml_user_syntax_example} 
+3 ?
+x ?
+let x=3 ?
+let x=10 in x*x ?
+x-x ?
+let x=x+1 ?
+let y = 111111111111111111111111111111111111111111+1 ?
+y*1.5 ?
+(* Exiting (notice that comments are still available) *)
+.?
+\end{caml_user_syntax_example} 
+\end{verbatim}
+
+\section{Using the CAML latex filter}
+\index{Using the CAML latex filter}
+There are two primitives provided:
+\begin{caml_primitive}
+latex_file
+use_latex_file
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb|latex_file "toto"| produces modified
+file \verb"toto.ml.tex" reading from file \verb"toto.tex".
+\item \verb|use_latex_file "toto"| will produced a
+new output file iff source file is more recent than object file 
+(this is design to spare computation). Notice that if several files may share
+toplevel environment, \verb"use_latex_file" is useless, since all files
+have to be processed in turn.
+\end{itemize}
+
+\index{Bugs of \verb"latex_file"}
+\par\noindent
+\begin{bf}
+Bugs:
+\end{bf}
+\par\noindent
+Everywhere a CAML phrase has to be read, the exact sequence of characters
+\verb|(";;"^ascii 10)| is the supposed to end the phrase.
+So if this sequence is present in a string or in a comment the scanner may be
+confused \ldots
+
+In order to turn these bugs into features,
+ if you want to include this very sequence of characters in a string,
+ write in your programs \verb";;\L" 
+and \begin{em}not\end{em} \begin{verbatim} ";;
+"\end{verbatim}
+
+The similar problem inside comments may be solved ending
+ your comments just after the end of phrase mark ``\verb";;"''.
+
+For example use:
+\begin{verbatim}
+\begin{caml_example} 
+(* now useless !
+let x = 1;;*)
+ etc ...
+\end{caml_example} 
+\end{verbatim}
+and {\em not}:
+\begin{verbatim}
+\begin{caml_example} 
+(* now useless !
+let x = 1;;
+*)
+ etc ...
+\end{caml_example} 
+\end{verbatim}
+
+Keep in mind too, that \verb"latex_file" needs the
+ \begin{em}exact\end{em} sequences
+of characters documented here:
+do not hope that \verb|\begin{caml_example }| will be understood
+nor \verb*|\begin{caml_example} | ... This is partly designed to allow use
+of the filter on this very part of the documentation !
+
+\section{Mixing Latex and CAML in a file}
+\index{Mixing Latex and CAML}
+\index{\verb"caml_ignore"}
+\index{\verb"(*\"}
+\index{\verb"\*)"}
+
+It is possible to interweave CAML phrases and their documentation, in the
+spirit of WEB (D. Knuth).
+The same file may then be compiled as usual by the CAML system and processed
+by the following primitive to extract documenting parts from it.
+This allows you to maintain the documentation as closed as possible to the
+source code.
+
+\begin{caml_primitive}
+latex_caml_file
+\end{caml_primitive}
+
+A file may be processed by the function \verb"latex_caml_file"
+provided that it is written according to the following format:
+\begin{itemize}
+\item The documenting parts have to be enclosed between the special {\em lines}:
+\begin{verbatim}
+(*\
+\end{verbatim}
+and
+\begin{verbatim}
+\*)
+\end{verbatim}
+
+(where the character ``\verb"\"'' is supposed to stand for the l of ``latex''!)
+
+\item In addition, you get the full capabilities of the \verb"latex_file" filter
+inside the documenting parts.
+
+\item Caml phrases {\em outside of the documenting parts}
+ are included into the output file, except if enclosed between special lines:
+\begin{verbatim}
+(*\begin{caml_ignore}*)
+\end{verbatim}
+ and
+\begin{verbatim}
+(*\end{caml_ignore}*)
+\end{verbatim}
+
+\item Comments inside the CAML programs are ignored,
+ unless written as documenting parts.
+\end{itemize}
+
+\begin{verbatim}
+(*\
+This will be included in the output file as a latex text.
+\*)
+
+(* This CAML comment will be ignored.
+   The following CAML phrase is also included in the ouput *)
+let x = 1;;
+\end{verbatim}
+
+Here we give an example, which is the very file \verb"user_prelude.ml" 
+of the CAML library, and whose processed version is included in this manual.
+
+\begin{small}
+\begin{caml_include}
+../../lib/user_prelude.ml
+\end{caml_include}
+\end{small}

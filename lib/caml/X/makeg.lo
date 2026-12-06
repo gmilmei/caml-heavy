@@ -1,0 +1,1253 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "/home/margaux/formel2/caml/V3.1/lib/X/makeg.lo")
+(ml_iappl load_import_signature
+ '(#[() () (("parse_caml_val_binding" (Value 1 Ordinary_value . Unknown_value) "->" ("unit") ("MLdecl")))]
+))
+(ml_loader '(
+102
+(mov 'MLnolabel a2)
+(jcall xcons)
+(mov 'MLmatch a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"fun_match" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("fun_match"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("*" ("MLpat") ("MLmatch_action")))
+("ML")
+))
+(ml_iappl (ml_iappl protected_do_switching_dir_env ml_loader_dir)
+ '((eval (mlentry))
+(mov '"make_gram" a1)
+(mov (eval (mlsys "open_env")) a2)
+(jcall ml_appl)
+(mov (eval (mlsys "store_dir_it")) a2)
+(jmp ml_appl)
+(end)
+))
+(ml_run_dir ())
+(ml_loader '(
+(eval (mlentry))
+(mov '"make_gram" a1)
+101
+(mov '"syntax_name" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("syntax_name"
+(Value 1 Ordinary_value . Unknown_value)
+"string"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_IDENT" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_IDENT"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_STRING" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_STRING"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_INFIX" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_INFIX"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_BOOL" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_BOOL"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_NUM" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_NUM"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_INT" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_INT"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_FLOAT" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_FLOAT"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_CHAR" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_CHAR"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_EOF" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_EOF"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_BIGINT" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_BIGINT"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_RATIO" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_RATIO"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '-1 a1)
+101
+(mov '"make_gram_DYN" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_DYN"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"make_gram" a1)
+101
+(mov '"current_syntax" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("current_syntax"
+(Value 1 Ordinary_value . Unknown_value)
+"string"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+101
+(mov '"make_gram_syntax_flag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_syntax_flag"
+(Value 1 Ordinary_value . Unknown_value)
+"bool"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+101
+(mov '"make_gram_syntax_type" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_syntax_type"
+(Value 1 Ordinary_value . Unknown_value)
+"bool"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(("make" 275 "ML")) a1)
+101
+(mov '"make_gram_sub_syntaxes" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_sub_syntaxes"
+(Value 1 Ordinary_value . Unknown_value)
+"list"
+("*" ("string") ("*" ("int") ("MLtype")))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(("in" . 269) ("let" . 270) ("->" . 271) ("make" . 272) (":" . 273) ("|" . 274)) a1)
+101
+(mov '"make_gram_strings" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_strings"
+(Value 1 Ordinary_value . Unknown_value)
+"list"
+("*" ("string") ("int"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"""" a1)
+101
+(mov '"make_gram_strdelim" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_strdelim"
+(Value 1 Ordinary_value . Unknown_value)
+"string"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"%" a1)
+101
+(mov '"make_gram_cmndelim" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_cmndelim"
+(Value 1 Ordinary_value . Unknown_value)
+"string"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '((45 (62 . "->"))) a1)
+101
+(mov '"make_gram_double" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_double"
+(Value 1 Ordinary_value . Unknown_value)
+"list"
+("*" ("int") ("list" ("*" ("int") ("string"))))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlsys "default_ol_grammar")) a2)
+(mov '("make_gram" . "") a1)
+(mov a1 (cdr a2))
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '(-1 1 0 -1 -2 0) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yyexca" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yyexca"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '16 a1)
+101
+(mov '"YYNPROD" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("YYNPROD"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '32 a1)
+101
+(mov '"YYLAST" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("YYLAST"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(14 18 7 6 6 21 8 15 10 4 20 23 19 11 9 12 5 3 13 2 16 1 0 17 0 0 0 0 22 0 0 24) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yyact" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yyact"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(-268 -1000 -1000 -1000 -1000 -263 -1000 -1000 -269 -274 -1000 -1000 -1000 -1000 -1000 -272 -1000 -1000 -1000 -266 -1000 -1000 -1000 -1000 -1000) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yypact" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yypact"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(0 21 19 17 9 16 15 7 14 8 13 12 11 10) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yypgo" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yypgo"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(0 1 2 3 3 6 5 4 8 8 10 12 9 13 11 7) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yyr1" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yyr1"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(0 1 1 1 3 0 3 2 1 3 0 0 7 0 2 0) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yyr2" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yyr2"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(-1000 -1 -2 -3 -4 -5 272 270 269 -8 -9 -10 -6 -4 274 -7 -7 -9 273 -11 -13 271 -7 -12 -7) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yychk" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yychk"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(0 -2 1 2 3 0 10 5 0 7 8 15 15 4 10 0 6 9 13 0 15 11 14 15 12) a1)
+(jcall ml_vect_of_list)
+101
+(mov '"yydef" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("yydef"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("int")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlval "yydef")) a1)
+(mov (eval (mlval "yychk")) a2)
+(jcall xcons)
+(mov (eval (mlval "yyr2")) a2)
+(jcall xcons)
+(mov (eval (mlval "yyr1")) a2)
+(jcall xcons)
+(mov (eval (mlval "yypgo")) a2)
+(jcall xcons)
+(mov (eval (mlval "yypact")) a2)
+(jcall xcons)
+(mov (eval (mlval "yyact")) a2)
+(jcall xcons)
+(mov (eval (mlval "yyexca")) a2)
+(jcall xcons)
+101
+(mov '"make_gram_yytabs" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_yytabs"
+(Value 1 Ordinary_value . Unknown_value)
+"*"
+("vect" ("int"))
+("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("vect" ("int"))))))))
+))
+(ml_loader '(
+102
+(mov (eval (mlsys "yy_val")) a1)
+(mov (cdr a1) a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "YYNPROD")) a1)
+(plus '1 a1)
+(mov (eval (mlquote 101 '(()))) a2)
+(jcall ml_ld_vector)
+103
+(mov '"make_gram_yyact_vect" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_yyact_vect"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("->" ("unit") ("obj"))
+))
+(ml_loader '(
+102
+(mov '0 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov (eval (mlsys "yy_exit_from_external")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '1 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(push (eval (mlquote 104 '(()))))
+(mov '0 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov 'MLquote a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(call 103)
+(mov (eval (mlquote 104 '(()))) a2)
+(mov (car a1) (car a2))
+(mov (cdr a1) (cdr a2))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '2 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+103
+(mov '() a1)
+(mov (eval (systyp "ML")) a2)
+(jmp xcons)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '0 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '3 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '2 a2)
+(mov (@ 103) a3)
+(jmp newblock)
+103
+(push a1)
+(mov '0 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+104
+(mov '2 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -2))
+105
+(pop a1)
+(mov (& bp -2) a2)
+(mov (& bp -1) a1)
+(jcall xcons)
+(mov 'MLin a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '4 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '() a1)
+(mov (eval (mlval "parse_caml_val_binding")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '5 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '1 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '6 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '2 a2)
+(mov (@ 103) a3)
+(jmp newblock)
+103
+(mov '0 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+104
+(mov (& bp -1) a1)
+(push a1)
+(mov '((MLwildpat MLaction MLapply "raise" "dont_know")) a1)
+(mov (eval (mlsys "rev")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlsys "@")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -2))
+105
+(mov (& bp -2) a1)
+(mov (eval (mlval "fun_match")) a2)
+(jcall ml_appl)
+(mov '"makef" a2)
+(jcall xcons)
+(mov '() a2)
+(jcall cons)
+(mov (eval (mlsys "mkdecl")) a2)
+(jcall ml_appl)
+(mov 'MLrec a2)
+(jcall xcons)
+(mov '"makef" a2)
+(jcall cons)
+(mov 'MLin a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '7 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '0 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '8 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '2 a2)
+(mov (@ 103) a3)
+(jmp newblock)
+103
+(push a1)
+(mov '0 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+104
+(mov '2 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -2))
+105
+(pop a1)
+(mov (& bp -2) a2)
+(mov (& bp -1) a1)
+(jcall xcons)
+(mov (eval (mlsys "@")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '9 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '() a1)
+(mov (eval (mlsys "parse_caml_pat")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '10 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '2 a2)
+(mov (@ 103) a3)
+(jmp newblock)
+103
+(push a1)
+(mov '1 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+104
+(mov '4 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -2))
+105
+(adjstk '1)
+(mov '() a1)
+(mov (eval (mlsys "parse_caml_expr")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '11 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '3 a2)
+(mov (@ 103) a3)
+(jmp newblock)
+103
+(push a1)
+(mov '1 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+104
+(mov '3 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -2))
+105
+(mov '6 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -3))
+106
+(pop a1)
+(mov (& bp -3) a1)
+(mov '"target" a2)
+(jcall cons)
+(mov 'MLsynpat a2)
+(jcall xcons)
+(push a1)
+(mov (& bp -2) a3)
+(mov '() a1)
+(mov '"makef" a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov '"target" a2)
+(jcall xcons)
+(mov '"make_children" a2)
+(jcall xcons)
+(mov 'MLapply a2)
+(jcall xcons)
+(mov '"m" a2)
+(jcall xcons)
+(mov '() a2)
+(jcall cons)
+(mov (eval (mlsys "mkdecl")) a2)
+(jcall ml_appl)
+(push a1)
+(mov (& bp -1) a1)
+(mov '(MLconst . mlnull) a2)
+(jcall cons)
+(mov '"m" a2)
+(jcall xcons)
+(mov 'MLcond a2)
+(jcall xcons)
+(push a1)
+(mov '("m") a1)
+(mov (eval (mlsys "rev")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov 'MLseq a2)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov 'MLin a2)
+(jcall xcons)
+(mov 'MLaction a2)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov '() a2)
+(jcall cons)
+(mov (eval (mlsys "rev")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '12 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '() a1)
+(mov (eval (mlsys "parse_caml_expr")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '13 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(mov '1 a1)
+(mov (eval (mlsys "peek_val")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlval "make_gram_yyact_vect")) a3)
+(mov '14 a2)
+(mov (eval (mlquote 101 '(()))) a1)
+(hpmovx a1 a3 a2)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+102
+(push a1)
+(mov (eval (mlquote 103 '(()))) a3)
+(mov (eval (mlval "make_gram_yyact_vect")) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jmp ml_appl)
+104
+(mov a1 a2)
+(mov (car a2) a3)
+(mov (cdr a1) a2)
+(mov a3 a1)
+(hpxmov a1 a2 a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 103 '(()))) a1)
+(mov (@ 104) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+105
+(mov '"make_gram_yyactions" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_yyactions"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("int")
+("obj")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlval "make_gram_DYN")) a1)
+(mov (eval (mlval "make_gram_RATIO")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_BIGINT")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_EOF")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_CHAR")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_INFIX")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_STRING")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_BOOL")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_IDENT")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_FLOAT")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_INT")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_NUM")) a2)
+(jcall xcons)
+(mov a1 a3)
+(mov (eval (mlval "make_gram_cmndelim")) a1)
+(mov (eval (mlval "make_gram_strdelim")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_sub_syntaxes")) a2)
+(jcall cons)
+(mov a3 a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_double")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_strings")) a2)
+(jcall xcons)
+101
+(mov '"make_gram_lsyntax" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_lsyntax"
+(Value 1 Ordinary_value . Unknown_value)
+"*"
+("list" ("*" ("string") ("int")))
+("*" ("list" ("*" ("int") ("list" ("*" ("int") ("string"))))) ("*" ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("*" ("int") ("int")))))))))))) ("*" ("*" ("string") ("string")) ("list" ("*" ("string") ("*" ("int") ("MLtype")))))))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlval "YYLAST")) a1)
+(mov (eval (mlval "make_gram_yytabs")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_yyactions")) a2)
+(jcall xcons)
+101
+(mov '"make_gram_psyntax" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_psyntax"
+(Value 1 Ordinary_value . Unknown_value)
+"*"
+("->" ("int") ("obj"))
+("*" ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("*" ("vect" ("int")) ("vect" ("int"))))))))) ("int"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlval "make_gram_psyntax")) a1)
+(mov (eval (mlval "make_gram_lsyntax")) a2)
+(jcall xcons)
+(mov (eval (mlval "make_gram_syntax_flag")) a2)
+(jcall xcons)
+(mov '"make_gram" a2)
+(jcall xcons)
+(mov (eval (mlsys "CAML_system_make_Syntax")) a2)
+(jcall ml_appl)
+101
+(mov '"make_gram_syntax" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram_syntax"
+(Value 1 Ordinary_value . Unknown_value)
+"syntax"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlsys "make_parser")) a1)
+(mov (eval (mlval "make_gram_syntax_type")) a2)
+(jcall ml_iappl)
+(mov (eval (mlval "make_gram_syntax")) a2)
+(jcall ml_iappl)
+(mov (eval (mlsys "add_syntax")) a2)
+(jcall ml_appl)
+(mov '() a1)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlsys "mk_grammar")) a1)
+(mov '"make_gram" a2)
+(jcall ml_iappl)
+(mov (eval (mlval "make_gram_sub_syntaxes")) a2)
+(jcall ml_iappl)
+101
+(mov '"make_gram" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_gram"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("string")
+("Parsers")
+))
+(ml_iappl (ml_iappl protected_do_switching_dir_env ml_loader_dir)
+ '((eval (mlentry))
+(mov (eval (mlsys "declare_grammar")) a1)
+(mov '"make_gram" a2)
+(jcall ml_iappl)
+(mov '("make") a2)
+(jcall ml_iappl)
+(mov (eval (mlsys "store_dir_it")) a2)
+(jmp ml_appl)
+(end)
+))
+(ml_run_dir ())
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlsys "default_ol_grammar")) a2)
+(mov '("make_gram" . "") a1)
+(mov a1 (cdr a2))
+(return)
+(end)
+) ())
+(run)
+(ml_iappl end_module
+ '((MLvalue_spec ("make_gram" . "a"))
+))
+(file_loaded "/home/margaux/formel2/caml/V3.1/lib/X/makeg.lo")

@@ -1,0 +1,612 @@
+\chapter{Formatting Functions}
+\index{Formatting Functions}
+\paragraph\ 
+The CAML system provides general facilities to write pretty-printing programs.
+In this chapter we describe them and all other questions related to printing
+and formatting of output.
+
+Be aware that there are 3 kinds of printing routines, which are listed below
+ordered by computational expenses they require:
+
+\begin{itemize}
+\item ``display'' functions are basic primitives to print CAML objects. They
+do not format their arguments.
+\item ``echo'' functions are a bit more sophisticated, since they break
+automatically lines when the input spreads over a limit which can be set by
+the user.
+\item ``print'' functions are the formatting functions of the system: they
+are very powerful but, since they involve a complex formatting algorithm,
+they are rather slow.
+\end{itemize}
+
+Thus, if you need to print very large output in a trivial way, use ``display''
+versions of the printing primitives.
+
+
+\section{Common printing functions}
+\index{Common printing functions}
+\subsection{Displaying text}
+\index{Display}
+\begin{caml_primitive}
+display_bool
+display_num
+display_string
+\end{caml_primitive}
+These are all functions which return \verb"()", with the side effect of printing their
+argument exactly as they would be printed at toplevel, except that 
+\verb"display_string" does not print the surrounding
+ string quotes \verb|"|.
+
+\begin{caml_primitive}
+display_newline
+display_flush
+display_message
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"display_newline" outputs a newline and \verb"display_flush" is used
+to flush the output (for instance when asking for some interactive answer,
+to ensure that the question is effectively displayed on the terminal).
+\item \verb"display_message" is used
+to print a message i.e.$\,$a string followed by a newline. As one might think
+it is equivalent to:
+\begin{caml}
+let display_message s =
+    display_string s;display_newline();;
+\end{caml}
+\end{itemize}
+
+\subsection{Elementary formatting primitives}
+\index{Echoing}
+\paragraph\ 
+When the preceding functions are not powerful enough (namely when too
+long lines are not advisable), you may use the following primitives which
+ allow very simple formatting, limited to line-breaking
+as soon as \verb"echo_margin" characters have been printed with one of
+the above printing functions. Very often such a formatting behaviour is
+sufficient and you need not to use the more complex (and much more
+computational time consuming) primitives of the CAML pretty-printer.
+
+The ``echo'' versions of the above printing functions have a similar
+behaviour to their ``display'' correspondant when ``echoing'' is not
+set up by the primitive \verb"open_echo": for instance
+\begin{caml}
+close_echo();echo_num 1;;
+\end{caml}
+is equivalent to
+\begin{caml}
+display_num 1;;
+\end{caml}
+\begin{caml_primitive}
+open_echo
+close_echo
+echo_break
+set_echo_margin
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"open_echo" and \verb"close_echo" enable and prevent the ``echo''
+line breaking mechanism. They should be nested and balanced like
+parentheses.
+\item \verb"echo_break (n,m)" has the following effect: if the current line
+is not broken \verb"n" spaces are printed, otherwise \verb"m" spaces are
+printed at the beginning of the line (\verb"m" may be \verb"0").
+\item \verb"set_echo_margin" allows you to fix the maximum number of
+characters printed on a line (default 77, maximum value 255).
+\end{itemize}
+
+\begin{caml_primitive}
+echo_bool
+echo_num
+echo_string
+\end{caml_primitive}
+These are ``echo'' versions of the former ``display'' primitives to print
+booleans numbers and strings.
+
+\begin{caml_primitive}
+echo_newline
+echo_flush
+echo_message
+pn_echo_message
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"echo_newline", \verb"echo_message"  and \verb"echo_flush" are
+analoguous to the ``display'' versions.
+\item \verb"pn_echo_message" echoes a message preceded by a newline.
+\end{itemize}
+
+
+\begin{caml_example}
+open_echo();;
+set_echo_margin 55;;
+let echo_word w = echo_string w;echo_break(1,0);;
+let echo_phrase = do_list echo_word;;
+echo_phrase
+   ["A fundamental article";"on the";
+    "Categorical";"Abstract";"Machine";"is";":"];
+echo_newline();
+echo_phrase
+   ["Guy Cousineau,";"Pierre-Louis Curien,";"Michel Mauny,"];
+echo_newline();
+echo_phrase
+   ["The Categorical";"Abstract";"Machine";
+    "Functionnal Programming";"Languages";"and Computer";
+    "Architecture,";"Ed. J.P. Jouannaud,";
+    "LNCS 201";"Springer-Verlag";"1985."];
+echo_newline();
+close_echo();;
+\end{caml_example}
+
+\begin{caml_eval}
+set_echo_margin 62;;
+\end{caml_eval}
+
+\section{Formatting primitives}
+\index{Formatting primitives}
+
+\subsection{Enqueuing text}
+\index{Enqueuing text}
+\paragraph\ 
+All the text printed by the CAML system goes through a pretty-printer, controllable by the
+user. The pretty-printer queues the text until it
+determines where line breaks will be needed; at any point, the queue may hold
+up to three lines of text. The text consists of nested blocks; a block that
+cannot fit on one line is broken in designated places.
+All the following functions are used to queue text in the pretty-printer
+queue. They must be used with the formatting primitives, in order to obtain 
+their real power: in all other cases they are equivalent to their
+ \verb"echo" version. 
+\begin{caml_primitive}
+print_bool
+print_num
+print_string
+print_int
+print_float
+print
+print_dyn
+print_string_for_read
+print_quoted_string
+print_caml_syntax
+\end{caml_primitive}
+\label{print}
+These are primitives to print values of basic data types.
+The function \verb"print_string_for_read" prints strings with reexpansion of
+ escape characters.
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" The \verb"print" and \verb"echo" versions must not be confused:
+both print their argument but, for example,
+\verb"echo_num" is the ordinary printing function for numbers while
+\verb"print_num" does much more work, since its number argument is
+\begin{em}not\end{em} displayed \begin{em}at once\end{em}, because it is
+enqueued. Thus, in case of channel operations, the user may be confused
+because the pretty-printer queue may be cleared later than he thought
+it would be.
+\begin{verbatim}
+#print_num 1;output std_out "2";;
+21() : void
+\end{verbatim}
+In this example, pretty-printer queue was cleared by the CAML toplevel
+since it is systematically cleared when the evaluation of a CAML phrase
+ends, but it was cleared \begin{em}after\end{em} having written \verb"2" into
+\verb"std_out" !
+\par\noindent
+You may try as well:
+\begin{verbatim}
+quit (print_string "The CAML pretty-printer is very lazy !");;
+\end{verbatim}
+and compare with:
+\begin{verbatim}
+quit (echo_string "The CAML pretty-printer is very lazy !");;
+\end{verbatim}
+
+\subsection{Formatting boxes}
+\index{Formatting boxes}
+\begin{caml_primitive}
+open_hbox
+open_vbox
+open_hvbox
+open_hovbox
+close_box
+print_break
+print_cut
+print_space
+\end{caml_primitive}
+
+The pretty-printing uses the concept of ``boxes'', inside which text is
+printed. Pretty-printer breaks lines automatically, where the user
+indicates that lines may be broken.
+A box is one of the following:
+\begin{itemize}
+\item vertical box (\verb"vbox"): every break signalled by the user systematically
+leads to a new line.
+\item horizontal box (\verb"hbox"): pretty-printer prints this box on a single line.
+\item horizontal-vertical box (\verb"hvbox"): the box is displayed on a single
+line if it is possible, else it is broken at every break-point signalled 
+by the user.
+\item horizontal or vertical box (\verb"hovbox"): the box is displayed
+on a single line if it is possible, else it is still broken on break-points
+indicated by the user,
+but pretty-printer tries to display as much material as it is possible on
+the same line (i.e. number of new-lines is minimized).
+\end{itemize}
+
+The primitives used with formatting boxes are:
+\begin{itemize}
+\item \verb"print_break(width,offset)" tells the pretty-printer that
+ the line may be broken here, \begin{bf}if necessary\end{bf}.
+ If the line is broken, then \verb"offset" is added to the
+current indentation; otherwise, \verb"width" determines the amount of
+ blank space inserted horizontally.
+\item \verb"close_box ()" signals the end of a box.
+\item \verb"open_hbox offset" signals
+the beginning of a box that should be printed on a single line.
+If this is not possible the end of the box is rejected at left
+ margin with \verb"offset" as indentation.
+\item \verb"open_vbox offset" signals
+the beginning of a box that should be broken at every break-point
+ (with \verb"offset" added to the current indentation).
+\item \verb"open_hvbox offset" signals
+the beginning of a box that should be broken consistently.
+That is to say that if the box cannot fit on a single line, it will
+be broken anywhere a break has been set. The argument of \verb"open_hvbox" is
+the number of spaces (\verb"offset") added to the indentation of any
+ lines broken inside the box.
+\item \verb"open_hovbox offset" signals
+the beginning of a box that should be broken inconsistently.
+That is to say that if the box cannot fit on a single line, it will
+be broken into as few lines as possible. The argument of \verb"open_hovbox" is
+the number of spaces (\verb"offset") added to the indentation of any
+ lines broken inside the box.
+\item \verb"print_cut" is quivalent to \verb"print_break(0,0)" and
+\verb"print_space" to \verb"print_break(1,0)".
+\end{itemize}
+\begin{caml_example}
+(* Box with null offset *)
+open_hovbox 0;print_string "CAM";
+print_space();print_string "is an acronym of";
+print_space();print_string "Categorical";
+print_space();print_string "Abstract";
+print_space();print_string "Machine,";
+print_space();print_string "a model for the evaluation";
+print_space();print_string "of functional languages,";
+print_space();print_string "based upon the";
+print_space();print_string "Categorical Combinatory Logic";
+print_space();print_string "(from P.L. Curien).";
+close_box();;
+(* Non null offset *)
+open_hovbox 2;print_string "CAML";
+print_space();print_string "is a functional language,";
+print_space();print_string "whose compilation is based";
+print_space();print_string "upon the";
+print_space();print_string "Categorical";
+print_space();print_string "Abstract";
+print_space();print_string "Machine,";
+print_space();print_string "implemented first by";
+print_space();print_string "G. Cousineau.";
+close_box();;
+\end{caml_example}
+
+
+Notice that calls to \verb"open_*box" (where \verb"*" stands for any kind
+of boxes) and
+\verb"close_box" should nest like brackets. When writing a recursive printing 
+routine, you may include \verb"open_hovbox 0" as its first command
+and \verb"close_box ()" as its last.
+
+\subsection{Flushing the pretty-printer queue}
+\index{Flushing pretty-printer}
+\begin{caml_primitive}
+print_flush
+print_newline
+force_newline
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"print_flush ()" prints all the queued text.
+\item \verb"print_newline ()" prints all the queued text but followed
+by a carriage return.
+\item \verb"force_newline ()" tells the pretty-printer to add a carriage
+return inside a formatting box, where it normally has no reason to introduce
+one: in this case the box remains open and the pretty-printer records
+that some more room is available into the new line added.
+\end{itemize}
+
+
+Notice that \verb"print_flush" and \verb"print_newline" close
+\begin{em}all\end{em} boxes currently active. So it may be the last
+command of a printing routine, to be sure that you close all the boxes
+you have open. Nevertheless the CAML toplevel ends with a
+\verb"print_newline" command, in order to print all queued text
+remaining in the queue: this generally ensures that your text will be
+completely displayed if you are printing on the terminal (in case of 
+pretty-printer output redirection this is no more ensured).
+
+Be aware that \verb"print_newline" is not ``recursively secure'', since it
+closes all boxes:
+\begin{caml_example}
+let game_over () = print_string"Game over!";print_newline();;
+let bye () =
+ open_vbox 0;
+  print_string"Now boy";print_cut();
+  open_hovbox 0;
+   print_string"It's the end:";print_space();
+   game_over();
+   print_space();
+   print_string"See you soon";
+  close_box();
+ close_box()  
+;;
+bye();;
+\end{caml_example}
+The problem is that all the routines which use a function which performs a
+\verb"print_newline" has to be careful about it! This is almost untractable
+in practice if every printing routine may execute a \verb"print_newline".
+In particular this is forbidden in user's defined printers used by the CAML
+system.
+
+
+\subsection{Fooling printing primitives}
+
+\begin{caml_primitive}
+print_as_null
+print_as
+echo_as
+echo_as_null
+\end{caml_primitive}
+These are used to ``fool'' the pretty-printer: one may precise the length
+which have to be taken into account by the pretty-printer when printing
+a given string.
+\begin{caml_example}
+let print_with_decor s =
+    print_as_null "{\em ";print_string s;
+    print_as_null"}";;
+\end{caml_example}
+This an easy way to send control characters to a terminal to get a fancy
+output while keeping proper indentation.
+
+\subsection{Controlling output extension}
+\index{Controlling output extension}
+
+\subsubsection{Number of active boxes}
+\index{Number of active boxes}
+\begin{caml_primitive}
+max_depth
+max_print_depth
+limit_depth
+limit_print_depth
+full_print
+print_with_max_depth
+\end{caml_primitive}
+
+There are two limits to box nesting extension: \verb"max_print_depth"
+is the first limit the (``normal'' one), beside which boxes may be open but all
+the text contained
+in them is omitted.
+The second limit (\verb"limit_print_depth") is crucial:
+the pretty-printer presumes that your printing routine is looping and thus it
+aborts.
+
+The maximum depth of box nesting, set to a default value
+of 35, is reported by \verb"max_depth" and may be reset by
+ the command \verb"max_print_depth". When
+ the current depth
+exceeds the maximum depth, the content of the box is ignored
+and is replaced by a single character: the ellipsis character
+(default \verb|"."|).
+
+When \verb"max_print_depth" limit is exceeded, the default number of
+boxes you can still open  is 20. Beside this limit the pretty-printer
+prints \verb|" ..."|, clears the queue and fails with
+ exception \verb"format" and
+value \verb|"Limit print depth exceeded"|.
+This limit is reported by \verb"limit_depth", and may be reset too,
+by the command \verb"limit_print_depth".
+Notice that it is
+impossible to set \verb"limit_print_depth" to be less than
+\verb"max_print_depth".
+
+\begin{caml_example}
+max_print_depth 5;limit_print_depth 10;;
+let rec looping () =
+open_hovbox 2;
+print_string"Is \"Camel\"";print_space();
+open_hovbox 2;print_string"the name of an animal";
+print_space();
+open_hovbox 2;print_string"or a programming language ?";
+looping();;
+looping();;
+\end{caml_example}
+
+\verb"print_with_max_depth" and
+\verb"full_print" are used to call a printing routine with a
+temporarily fixed (resp. unlimited) number of boxes allowed.
+
+
+\subsubsection{Ellipsis}
+\index{Ellipsis}
+\begin{caml_primitive}
+ellipsis
+set_ellipsis
+print_ellipsis
+set_print_ellipsis
+\end{caml_primitive}
+The current ellipsis is returned by \verb"ellipsis ()", it is set by
+\verb"set_ellipsis" and may be completely omitted (except once, for
+ the level equal to \verb"max_depth") if
+\verb"print_ellipsis false" is evaluated. This is useful when you
+want to provide different views of an object displayed by some formatting
+routine: setting the ellipsis to, say
+\verb|"?"|, and evaluating \verb"print_ellipsis false", you may fit
+the amount of material displayed using \verb"max_print_depth".
+\begin{caml_example}
+let pretty_message () =
+ let print_word s = print_string s; print_space() in
+ open_hovbox 0;print_word"The CAML system";
+  print_word"is due to";
+  open_hovbox 0;
+   open_hovbox 0;
+   print_word"the programming efforts of";
+    open_hovbox 0;print_word"the Formel project";
+     open_hovbox 0;print_word"at INRIA,";close_box();
+    print_word"and mainly";
+    open_hovbox 0;print_word"to";close_box();
+    close_box();
+   close_box();
+  open_hovbox 0;print_word"A.";close_box();
+ close_box();
+ close_box();
+ open_hovbox 0;print_string"Suarez";print_break(0,0);
+ print_string ".";
+ close_box();
+print_newline();;
+set_ellipsis"";set_print_ellipsis false;;
+max_print_depth 3;pretty_message();;
+max_print_depth 4;pretty_message();;
+max_print_depth 5;pretty_message();;
+max_print_depth 6;pretty_message();;
+(* resetting limits to default values *)
+set_ellipsis".";set_print_ellipsis true;;
+limit_print_depth 55;max_print_depth 35;;
+\end{caml_example}
+The preceeding example is evidently (only) a case study, since boxes are
+mainly used in recursive routines which automatically open more or less
+boxes depending on the complexity of their argument. For instance the
+pretty-printer of a programming language may be able with these
+features to hide more or less the complexity of a program.
+
+\subsection{Margin and indentation}
+\begin{caml_primitive}
+set_margin
+set_max_indent
+\end{caml_primitive}
+The margin and the maximum indentation limit have default value
+72 and 62. These functions set them to whatever (between 21 and 255).
+
+\section{Printing auxiliaries}
+\index{Printing auxiliaries}
+\subsection{Messages}
+\index{Messages}
+\begin{caml_primitive}
+message
+pn_message
+pn_print_string
+\end{caml_primitive}
+Used to print a message these functions are equivalent to:
+\begin{caml}
+let message s = print_string s; print_newline();;
+let pn_message s = print_newline();message s;;
+let pn_print_string s = print_newline();print_string s;;
+\end{caml}
+
+\section{Formatters}
+\index{Formatting}
+\paragraph\ 
+   The set of primitives described above define the behaviour of
+   the ``generic formatter'' or ``generic pretty-printer''.
+
+   An instance of the generic pretty-printer devoted to a particular
+   channel is called a formatter. There may be several active formatter
+   at the same time.
+
+   Each formatter consists into a channel associated with a state of
+   the generic pretty-printer, and a ``kind'' of the formatter.
+   A kind is just the registrement of ``who'' is printing with the formatter:
+   it may be either the ``system'' or the ``user'' or the ``error'' routines,
+   or a combination of these. For instance, the default situation
+   when entering the core image is to have only one formatter
+   writing to \verb"std_out", and this formatter possesses the three
+   attributes as its ``kind'', since everything printed by the system
+   goes into \verb"std_out".
+
+   When a formatter associated with a given mode is (ordered by the
+   user) to be closed, then the mode automatically reverts to another
+   formatter devoted to the same mode if it exists, else it reverts
+   to \verb"std_out" and a warning is emitted.
+
+   When closing an \verb"out_channel", a check up is performed to flush and
+   suppress the associated formatter if any, and to revert the mode
+   to another formatter (if there is none the mode is set up to a
+   formatter onto \verb"std_out" as well).
+
+All the primitives described so far where intended to print on any formatter.
+
+\subsection{Printing on error formatter}
+\begin{caml_primitive}
+error_print_string
+error_message
+error_pn_message
+\end{caml_primitive}
+These are analogues to the above primitives on current user's formatter, but
+they directly use the error formatter.
+
+\subsection{Opening and closing formatters}
+
+One opens or closes a formatter with:
+\begin{caml_primitive}
+open_user_print
+close_user_print
+open_error_print
+close_error_print
+open_system_print
+close_system_print
+all_open_print
+all_close_print
+\end{caml_primitive}
+The \verb"all_*" versions opens or closes formatters for the three modes.
+
+One redirects the output of printing routines
+(respectively for user, system and error) using:
+\begin{caml_primitive}
+user_print_on
+error_print_on
+system_print_on
+all_print_on
+\end{caml_primitive}
+thus you may simultaneously use severall formatters on severall streams
+and switch easily from one to another,
+dispatching the output of {\em the same printing routines} you wrote 
+(may be interactively in debugging mode).
+
+
+\section{Redirecting the output of the pretty-printer}
+\index{Redirecting output}
+\paragraph\ 
+When you write a printing routine, it is very convenient to test it
+using output on the terminal, but as soon as it works fine,
+ you may then need to
+redirect its output to a file. In CAML this is simply done by assigning a
+different stream to the pretty-printer output using
+\begin{caml_primitive}
+user_print_to
+error_print_to
+system_print_to
+all_print_to
+\end{caml_primitive}
+The three first functions redirect the output from the user,
+from error and from the system, the last redirects all the output.
+
+For example to print into the file ``toto'':
+\begin{caml}
+let toto = open_out "toto";;
+all_print_to toto;;
+\end{caml}
+To revert to the standard state, evaluate:
+\begin{caml}
+all_print_to std_out;;
+close_out toto;;
+\end{caml}
+
+These ``echo'' versions will redirect the output as well
+but will also echo to the terminal:
+\begin{caml_primitive}
+user_echo_to
+error_echo_to
+system_echo_to
+all_echo_to
+end_all_echo_to
+\end{caml_primitive}
+
+

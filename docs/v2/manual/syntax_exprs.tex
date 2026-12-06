@@ -1,0 +1,202 @@
+\section{Expressions}
+\paragraph\ 
+Expressions belong to the syntactical category named {\em Expr} which is
+described by using categories {\em Expr$_i$} for $i=0,\ldots,12$
+representing expressions with tighter precedence. The category {\em Expr0}
+is important since its parser \verb"parse_caml_expr0" is useful for defining
+escapes from a grammar to CAML. Auxiliary categories {\em Olprog}, {\em
+Excn}, {\em Ifexpr}, {\em Fnexpr}, {\em Match}, {\em Trycase}, {\em Umatch}
+and {\em Trymatch}
+are defined later in the section and we will devote special sections to {\em
+Pat}, {\em Decl}, {\em Type}, {\em Constructor}, {\em ValBdg} \ldots
+
+
+\begin{tabular}{lrl}
+\syncat{Expr} & \affect &
+% \kwd{lazy} \syncat{Expr} \\
+%       & \gramor & \kwd{freeze} \syncat{Expr}\\
+%       & \gramor & \kwd{parallel} \syncat{Expr}\\
+%       & \gramor & \kwd{future} \syncat{Expr}\\
+%       & \gramor & \kwd{strict} \syncat{Expr}\\
+%       & \gramor & \kwd{force} \syncat{Expr}\\
+%       & \gramor &
+                   \kwd{protect} \syncat{Expr}\\
+       & \gramor & \syncat{Expr12} \kwd{?} \syncat{Expr}\\
+       & \gramor & \syncat{Expr12} \kwd{where} \syncat{ValBdg}\\
+       & \gramor & \syncat{Expr12} \kwd{where} \kwd{rec} \syncat{ValBdg}\\
+       & \gramor & \kwd{vector} \syncat{Expr} \kwd{of} \syncat{Expr3}\\
+       & \gramor & \kwd{vector} \kwd{of} \syncat{Expr3}\\
+       & \gramor & \kwd{segment} \syncat{Expr} \kwd{of} \syncat{Expr3}\\
+       & \gramor & \kwd{segment} \kwd{of} \syncat{Expr3}\\
+       & \gramor & \syncat{Fnexpr}
+                             (* \parbox[t]{8cm}{
+                                     Function bodies, case expressions, exception
+                                     handlers and local declarations (\verb"let"
+                                     \ldots \verb"in" \ldots construct)
+                                            }
+                                 *)\\
+       & \gramor & \syncat{Expr12}\\
+\syncat{Expr12} & \affect & \syncat{Expr11} (\kwd{;} \syncat{Fnexpr} \gramor
+\syncat{Expr11})\upstar\\
+\syncat{Expr11} & \affect & \syncat{Ifexpr} (* Conditional expressions *)\\
+       & \gramor & \syncat{Expr10}\\
+\syncat{Expr10} & \affect & \kwd{raise} \syncat{Excn}  \\
+       & \gramor & \kwd{failwith} \syncat{Expr10}\\
+       & \gramor & \syncat{Expr9}\\
+\syncat{Expr9} & \affect & \syncat{Expr8} \kwd{:=} (\syncat{Fnexpr} \gramor \syncat {Expr11})  \\
+       & \gramor & \kwd{at} \syncat{IDENT} \kwd{<-} (\syncat{Fnexpr} \gramor \syncat {Expr11})\\
+       & \gramor & \syncat{Expr8}\\
+\syncat{Expr8} & \affect & \syncat{Expr7} \kwd{,} (\syncat{Fnexpr} \gramor \syncat{Ifexpr} \gramor \syncat{Expr8})  \\
+       & \gramor & \syncat{Expr1} \kwd{.} \syncat{IDENT} \kwd{<-} (\syncat{Fnexpr} \gramor \syncat{Ifexpr} \gramor \syncat{Expr8})\\
+       & \gramor & \syncat{Expr1} \kwd{.} \syncat{NUM}  \kwd{<-} (\syncat{Fnexpr} \gramor \syncat{Ifexpr} \gramor \syncat{Expr8})\\
+       & \gramor & \syncat{Expr1} \kwd{.} \kwd{(} \syncat{Expr} \kwd{)} \kwd{<-} (\syncat{Fnexpr} \gramor \syncat{Ifexpr} \gramor \syncat{Expr8})\\
+       & \gramor & \syncat{Expr7}\\
+\end{tabular}
+
+\begin{tabular}{lrl}
+\syncat{Expr7} & \affect & \syncat{Expr7} \kwd{or} \syncat{Expr7}  \\
+       & \gramor & \syncat{Expr7} \kwd{\&} \syncat{Expr7}\\
+       & \gramor & \syncat{Expr6}\\
+\syncat{Expr6} & \affect & \kwd{not} \syncat{Expr5}  \\
+       & \gramor & \syncat{Expr5}\\
+\syncat{Expr5} & \affect & \syncat{Expr4} \kwd{=} \syncat{Expr4}  \\
+       & \gramor & \syncat{Expr4} \kwd{<} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{>} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{<=} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{>=} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{<>} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{==} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4}\\
+\end{tabular}
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Expr4} & \affect & \syncat{Expr4} \syncat{INFIX} \syncat{Expr4}  \\
+       & \gramor & \syncat{Expr4} \kwd{@} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{\tt{\^{}}} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{::} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{+} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{-} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{*} \syncat{Expr4}\\
+       & \gramor & \syncat{Expr4} \kwd{/} \syncat{Expr4}\\
+       & \gramor & \kwd{-} \syncat{Expr4} \\ % with precedence uminus
+       & \gramor & \syncat{Expr3}\\
+\syncat{Expr3} & \affect & \syncat{Expr2} (\syncat{Expr2})\upstar  \\
+       & \gramor & \syncat{Constructor} (* cf. section \ref{Constructor} *) \\
+       & \gramor & \syncat{Constructor} \syncat{Constructor}\\
+       & \gramor & \syncat{Constructor} \syncat{Expr0}\\
+\syncat{Expr2} & \affect & \kwd{!} \syncat{Expr2}  \\
+       & \gramor & \syncat{Expr1}\\
+\syncat{Expr1} & \affect & \syncat{Expr1} \kwd{.} \syncat{IDENT}  \\
+       & \gramor & \syncat{Expr1} \kwd{.} \syncat{NUM}\\
+       & \gramor & \syncat{Expr1} \kwd{.} \kwd{(} \syncat{Expr} \kwd{)}\\
+       & \gramor & \syncat{Expr0}\\
+\end{tabular}
+
+\begin{tabular}{lrl}
+\syncat{Expr0} & \affect & \syncat{Constant} (* cf. section \ref{Constant} *) \\
+       & \gramor & \syncat{IDENT}\\
+       & \gramor & \kwd{prefix} \syncat{Infixes}\\
+       & \gramor & \syncat{Olprog}\\
+       & \gramor & \kwd{\#} \syncat{Expr0}\\
+       & \gramor & \kwd{fail}\\
+%       & \gramor & \kwd{continue}\\
+       & \gramor & \kwd{[} \kwd{]}\\
+       & \gramor & \kwd{[} (\syncat{Expr11} (\kwd{;} \syncat{Expr11})\upstar) \kwd{]}\\
+       & \gramor & ``\verb~[|~'' ``\verb~|]~''\\
+       & \gramor & ``\verb~[|~'' (\syncat{Expr11} (\kwd{;} \syncat{Expr11})\upstar) ``\verb~|]~''\\
+       & \gramor & \kwd{[<} \kwd{>]}\\
+       & \gramor & \kwd{[<} (\syncat{Expr11} (\kwd{;} \syncat{Expr11})\upstar) \kwd{>]}\\
+       & \gramor & \kwd{(} \syncat{Expr} \kwd{)}\\
+       & \gramor & \kwd{(} \syncat{Expr} \kwd{:} \syncat{Type} \kwd{)}\\
+       & \gramor & \kwd{(} \syncat{Expr} \kwd{\#:} \syncat{Expr} \kwd{)}\\
+       & \gramor & \kwd{while} \syncat{Expr} \kwd{do} \syncat{Expr} \kwd{done}\\
+       & \gramor & \kwd{begin} \kwd{do} \syncat{Expr12} \kwd{end} \kwd{do}\\
+       & \gramor & \kwd{begin} \kwd{while} \syncat{Expr} \kwd{do} \syncat{Expr} \kwd{end} \kwd{while}\\
+       & \gramor & \kwd{begin} \kwd{fun} \syncat{Match} \kwd{end} \kwd{fun}\\
+       & \gramor & \kwd{begin} \kwd{function} \syncat{Umatch} \kwd{end} \kwd{function}\\
+       & \gramor & \kwd{begin} \kwd{match} \syncat{Expr} \kwd{with} \syncat{Umatch} \kwd{end} \kwd{match}\\
+       & \gramor & \kwd{begin} \kwd{case} \syncat{Expr} \kwd{of} \syncat{Umatch} \kwd{end} \kwd{case}\\
+       & \gramor & \kwd{begin} \kwd{try} \syncat{Expr} \kwd{with} \syncat{Trymatch} \kwd{end} \kwd{try}\\
+       & \gramor & \kwd{begin} \kwd{if} \syncat{Expr} \kwd{then} \syncat{Expr} \kwd{else} \syncat{Expr} \kwd{end} \kwd{if}\\
+       & \gramor & \kwd{begin} \kwd{if} \syncat{Expr} \kwd{then} \syncat{Expr} \kwd{end} \kwd{if}\\
+       & \gramor & ``\verb~{~'' \syncat{IDENT} \kwd{=} \syncat{Expr11} (\kwd{;} \syncat{IDENT} \kwd{=} \syncat{Expr11})\upstar ``\verb~}~''
+\end{tabular}
+
+\par\noindent
+Object languages expressions:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Olprog} & \affect & \kwd{<<} \syncat{\small \em Expression from default grammar} \kwd{>>} \\
+      & \gramor & \kwd{<:} \syncat{IDENT} \kwd{<};\\
+      &         &          \syncat{\small \em Expression from specified grammar at default entry point} \kwd{>>}\\
+      & \gramor & \kwd{<:} \syncat{IDENT} \kwd{:} \syncat{IDENT} \kwd{<};\\
+      &         &          \syncat{\small \em Expression from specified grammar at specified entry point} \kwd{>>}
+\end{tabular}
+
+\par\noindent
+Exceptions:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Excn} & \affect & \kwd{(} \syncat{Excn} \kwd{)} \\
+       & \gramor & \syncat{IDENT} (\syncat{Fnexpr} \gramor \syncat{Expr10})\\
+       & \gramor & \syncat{IDENT}
+\end{tabular}
+
+\par\noindent
+Conditional expressions:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Ifexpr} & \affect & (\kwd{if} \syncat{Expr}
+    \kwd{then} (\syncat{Fnexpr} \gramor \syncat{Ifexpr} \gramor \syncat{Expr10}))\upplus\\
+                &          & [\kwd{else} (\syncat{Fnexpr} \gramor \syncat{Ifexpr} \gramor \syncat {Expr10})]
+\\
+\end{tabular}
+
+\par\noindent 
+Function bodies, case expressions, exception handlers and local declarations:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Fnexpr} & \affect & \kwd{fun} \syncat{Match} \\
+       & \gramor & \kwd{function} \syncat{Umatch}\\
+       & \gramor & \kwd{match} \syncat{Expr} \kwd{with} \syncat{Umatch}\\
+       & \gramor & \kwd{case} \syncat{Expr} \kwd{of} \syncat{Umatch}\\
+       & \gramor & \kwd{try} \syncat{Expr} \kwd{with} \syncat{Trymatch}\\
+       & \gramor & \syncat{Decl} (* cf. section \ref{Decl} *) \kwd{in} \syncat{Expr} 
+       *)
+\end{tabular}
+
+\par\noindent
+Matches (with only one pattern):
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Umatch} & \affect & \syncat{Pat} \kwd{->} \syncat{Expr}  \\
+       & \gramor & \syncat{Umatch} ``\verb~|~'' \syncat{Pat} \kwd{->} \syncat{Expr} \\
+       & \gramor & \syncat{Umatch} ``\verb~#|~'' \syncat{Expr}
+\end{tabular}
+
+\par\noindent
+Matches with possibly several patterns:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Match} & \affect & (\syncat{Pat0} (* cf. section \ref{Pat} *))\upplus \kwd{->} \syncat{Expr} \\
+       & \gramor & \syncat{Match} ``\verb~|~'' (\syncat{Pat0})\upplus \kwd{->} \syncat{Expr}\\
+       & \gramor & \syncat{Match} ``\verb~#|~'' \syncat{Expr}
+\end{tabular}
+
+\par\noindent 
+Matches for exceptions:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Trymatch} & \affect & \syncat{Trycase} \\
+       & \gramor & \syncat{Trymatch} ``\verb~|~'' \syncat{Trycase}\\
+       & \gramor & \syncat{Trymatch} ``\verb~#|~'' \syncat{Expr}
+\end{tabular}
+
+\par\noindent
+Match case for exceptions:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Trycase} & \affect & \syncat{Pat} \kwd{->} \kwd{reraise} \\
+       & \gramor & \syncat{Pat} \kwd{->} \syncat{Expr} \kwd{reraise}\\
+       & \gramor & \syncat{Pat} \kwd{->} \syncat{Expr} 
+\end{tabular}

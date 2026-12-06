@@ -1,0 +1,101 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "/usr/export/home/margaux/formel2/caml/V3.1/lib/GRAPHICS/docEC/escher_basic_pictures.lo")
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "echo_values")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_import_signature
+ '(#[(("sketch" . #["sketch" 0 () (0 1 2 3 4 5) Unknown_sch]) ("geom_element" . #["geom_element" 0 () (0) #[() ("Seg" "Arc" "Curve") () (("Seg" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("point")) ("geom_element")) ("Arc" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("point") ("*" ("float") ("*" ("float") ("float")))) ("geom_element")) ("Curve" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("point") ("*" ("point") ("*" ("point") ("point")))) ("geom_element")))]]) ("point" . #["point" 0 () (0) (Record_sch 2 ("xc" (() . 0) "->" ("float") ("point")) ("yc" (() . 0) "->" ("float") ("point")))])) () (("make_sketch" (Value 1 Ordinary_value . Unknown_value) "->" ("list" ("geom_element")) ("sketch")))]
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '((Seg (0. . .8125) (0. . .5)) (Seg (0. . .8125) (.1875 . .75)) (Seg (.75 . 0.) (.8125 . .0625)) (Seg (.1875 . .75) (0. . .5)) (Seg (.375 . 1.) (.25 . .75)) (Seg (.25 . .6875) (.4375 . .625)) (Seg (.25 . .6875) (.25 . .375)) (Seg (.4375 . .625) (.25 . .375)) (Seg (.6875 . 1.) (.625 . .75)) (Seg (.6875 . 1.) (.875 . .875)) (Seg (.875 . .875) (1. . .875)) (Seg (.625 . .75) (.8125 . .6875)) (Seg (.8125 . .6875) (1. . .75)) (Seg (.625 . .75) (.5 . .5)) (Seg (.5625 . .625) (.75 . .5625)) (Seg (.75 . .5625) (1. . .625)) (Seg (.5 . .5) (.75 . .4375)) (Seg (.75 . .4375) (1. . .5)) (Seg (.5 . .5) (.25 . .1875)) (Seg (.25 . .1875) (0. . 0.)) (Seg (.5 . .25) (1. . .375)) (Seg (1. . .25) (.75 . .25)) (Seg (.75 . .25) (.5 . 0.)) (Seg (.5 . 0.) (.375 . .0625)) (Seg (.375 . .0625) (0. . 0.)) (Seg (.625 . 0.) (.75 . .125)) (Seg (.75 . .125) (1. . .1875)) (Seg (1. . .125) (.8125 . .0625)) (Seg (1. . .0625) (.875 . 0.))) a1)
+(mov (eval (mlval "make_sketch")) a2)
+(jcall ml_appl)
+101
+(mov '"skp" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("skp"
+(Value 1 Ordinary_value . Unknown_value)
+"sketch"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '((Seg (0. . 0.) (0. . .25)) (Seg (0. . .5) (0. . 1.)) (Seg (0. . 1.) (.5 . 1.)) (Seg (.75 . 1.) (1. . 1.)) (Seg (.125 . 1.) (.25 . .6875)) (Seg (.25 . 1.) (.375 . .6875)) (Seg (.375 . 1.) (.5 . .6875)) (Seg (.5 . 1.) (.625 . .625)) (Seg (.25 . .6875) (.25 . .5625)) (Seg (.375 . .6875) (.375 . .5625)) (Seg (.5 . .6875) (.5 . .5)) (Seg (.625 . .625) (.625 . .4375)) (Seg (.625 . 1.) (.875 . .3125)) (Seg (.75 . 1.) (.8125 . .75)) (Seg (.8125 . 1.) (1. . .625)) (Seg (.875 . 1.) (1. . .75)) (Seg (.9375 . 1.) (1. . .875)) (Seg (0. . .25) (.1875 . .1875)) (Seg (0. . .375) (.4375 . .3125)) (Seg (0. . .5) (.25 . .5625)) (Seg (.125 . 0.) (.1875 . .1875)) (Seg (.1875 . .1875) (.3125 . .125)) (Seg (.3125 . .125) (.25 . 0.)) (Seg (.3125 . .125) (.4375 . .0625)) (Seg (.4375 . .0625) (.5 . 0.)) (Seg (.5 . .0625) (.6875 . .0625)) (Seg (.6875 . .0625) (.5625 . .1875)) (Seg (.5625 . .1875) (.5 . .0625)) (Seg (.5625 . .25) (.75 . .25)) (Seg (.75 . .25) (.625 . .375)) (Seg (.625 . .375) (.5625 . .25)) (Seg (1. . 0.) (.75 . .375)) (Seg (.375 . 0.) (.4375 . .0625)) (Seg (.75 . .375) (.375 . .5625)) (Seg (.375 . .5625) (.25 . .5625)) (Seg (1. . 0.) (.9375 . .375)) (Seg (.9375 . .375) (1. . .5)) (Seg (1. . .5) (.8125 . .75))) a1)
+(mov (eval (mlval "make_sketch")) a2)
+(jcall ml_appl)
+101
+(mov '"skq" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("skq"
+(Value 1 Ordinary_value . Unknown_value)
+"sketch"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '((Seg (.5 . .5) (.125 . .25)) (Seg (.125 . .25) (0. . 0.)) (Seg (0. . .5) (.125 . .25)) (Seg (0. . .25) (.0625 . .125)) (Seg (0. . 1.) (.5 . .5)) (Seg (0. . .75) (.3125 . .375)) (Seg (.0625 . .9375) (.25 . 1.)) (Seg (.125 . .875) (.5 . 1.)) (Seg (.1875 . .8125) (.5 . .875)) (Seg (.3125 . .6875) (.75 . .8125)) (Seg (.5 . .875) (.75 . 1.)) (Seg (.75 . .8125) (1. . 1.)) (Seg (.5 . .5) (.875 . .625)) (Seg (1. . .625) (.6875 . .375)) (Seg (.6875 . .375) (.375 . 0.)) (Seg (1. . .5) (.75 . .25)) (Seg (1. . .75) (.875 . .625)) (Seg (.75 . .25) (.6875 . 0.)) (Seg (.75 . .25) (1. . 0.)) (Seg (1. . .375) (.8125 . .1875)) (Seg (1. . .25) (.875 . .125)) (Seg (1. . .125) (.9375 . .0625))) a1)
+(mov (eval (mlval "make_sketch")) a2)
+(jcall ml_appl)
+101
+(mov '"skr" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("skr"
+(Value 1 Ordinary_value . Unknown_value)
+"sketch"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '((Seg (0. . 1.) (.25 . .875)) (Seg (.125 . .9375) (0. . .75)) (Seg (.25 . .875) (.5 . .875)) (Seg (.5 . .875) (1. . 1.)) (Seg (1. . 1.) (.625 . .75)) (Seg (.625 . .75) (.5 . .625)) (Seg (0. . .625) (.4375 . .75)) (Seg (0. . .5) (.5 . .625)) (Seg (0. . .375) (.4375 . .5)) (Seg (0. . .25) (.4375 . .375)) (Seg (0. . .125) (.4375 . .1875)) (Seg (.5 . .625) (.4375 . .5)) (Seg (.4375 . .5) (.4375 . .1875)) (Seg (.4375 . .1875) (.5 . 0.)) (Seg (.625 . 0.) (.6875 . .375)) (Seg (.75 . 0.) (.8125 . .1875)) (Seg (.8125 . .1875) (.9375 . .4375)) (Seg (.9375 . .4375) (1. . .5)) (Seg (1. . .125) (.8125 . .1875)) (Seg (1. . .25) (.875 . .3125)) (Seg (1. . .375) (.9375 . .4375)) (Seg (.75 . .5625) (.75 . .75)) (Seg (.75 . .75) (.625 . .625)) (Seg (.625 . .625) (.75 . .5625)) (Seg (.8125 . .5625) (.9375 . .5)) (Seg (.9375 . .5) (.9375 . .6875)) (Seg (.9375 . .6875) (.8125 . .5625))) a1)
+(mov (eval (mlval "make_sketch")) a2)
+(jcall ml_appl)
+101
+(mov '"sks" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("sks"
+(Value 1 Ordinary_value . Unknown_value)
+"sketch"
+))
+(ml_iappl end_module
+ '((MLvalue_spec ("skp" . "a") ("skq" . "a") ("skr" . "a") ("sks" . "a"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov 't a1)
+(mov (eval (mlsys "echo_values")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(file_loaded "/usr/export/home/margaux/formel2/caml/V3.1/lib/GRAPHICS/docEC/escher_basic_pictures.lo")

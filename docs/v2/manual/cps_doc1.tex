@@ -1,0 +1,401 @@
+\chapter{Graphism}
+\begin{caml_eval}
+#directive use (lib_directory^"cps");;
+\end{caml_eval}
+\paragraph\ 
+This graphic package is an interface with the PostScript language, due to
+Emmanuel Chailloux from Formel Project at ENS.
+
+This package allows a postScript interpretor
+to manage the graphic environment. The communication between CAML
+and PostScript uses two CAML channels.
+
+If there is no PostScript interpretor  on your favorite workstation and if 
+you don't need informations about PostScript's graphic state in your program,
+ then you 
+can use this interface to directly generate a PostScript file printable 
+by a PostScript laser printer.
+
+\section{Working modes}
+\paragraph\ 
+The most convenient working mode is interactive mode. It visualizes
+ in real time the 
+building picture by a direct execution of the graphic operators by 
+a PostScript interpretor. Another advantage you get by
+ directly using a PostScript
+interpretor is a facility to trap errors. 
+There are two interactive sub-modes: a fast mode that traps errors when CAML 
+interrogates PostScript, 
+and a slow mode (debug) that checks
+each graphic order.
+The last mode does not need a PostScript interpretor since 
+it just generates a PostScript file.
+ Afterwards this file must be executed by a 
+PostScript interpretor (laser printer or screen bitmap).
+\pictureps {cps_picture1.ps} {8cm} (b,c)
+
+\section{PostScript Interface}
+\paragraph\ 
+We describe here the lower level of the interface. Every graphic session begins
+by \verb|load (lib_directory^"cps");;| (loading of the library package).
+
+\par\noindent
+{\bf Naming convention:}
+\par\noindent
+All the PostScript functions implemented in CAML are suffixed by
+\verb"_PS".
+
+\subsection{Basic types}
+\paragraph\ 
+This is a description of the basic types used by the interface to convert
+CAML values into PostScript values:
+
+\begin{caml_primitive}
+PS_ARRAY
+PS_MATRIX
+\end{caml_primitive}
+
+The constructor \verb"PS_MATRIX" takes a list of six numbers as argument.
+The four first elements are the coefficients of a linear transformation of the axes. The two last
+are the coefficients of a translation. 
+
+\verb"PS_ARRAY" takes a list of  numbers.
+
+\begin{caml_primitive}
+PS_IMAGE
+\end{caml_primitive}
+
+\verb"PS_IMAGE" has argument the filename of a bitmap in hexastring.
+
+\begin{caml_primitive}
+PS_FONT
+PS_VM
+\end{caml_primitive}
+
+\verb"PS_FONT", \verb"PS_VM" are used to record names of  internal variables 
+of the PostScript interpretor.
+
+\begin{caml_primitive}
+PS_CHANNEL
+PS_FILE
+\end{caml_primitive}
+
+\verb"PS_CHANNEL" is the ``\verb"ps_channel"'' devoted to PostScript.
+
+\subsection{Initialization}
+\paragraph\ 
+\begin{caml_primitive}
+open_PS
+close_PS
+\end{caml_primitive}
+If the (unix) system environment has two defined variables \verb"OPTY" and
+\verb"IPTY", CAML supposes that there is a PostScript interpretor running
+(its standard input and output redirected in IPTY and OPTY).
+Then \verb"open_PS" 
+initializes the communication and loads a prelude file. The actual prelude
+is for three PostScript interpretors: \verb"smscript", 
+\verb"psh" (NeWS)
+and \verb"sunPS". The parameter of \verb"open_PS" is the filename of
+the PostScript output. \verb"close_PS" closes the  output file but 
+does not closed the communication channel.
+\begin{caml_primitive}
+begin_debug_mode_PS
+end_debug_mode_PS
+\end{caml_primitive}
+\verb"begin_debug_mode_PS" starts and \verb"end_debug_mode_PS" stops
+the debug mode. In this mode
+ PostScript errors are detected on the fly. For each PostScript instruction,
+the interpretor checks if there is an error (it's a kind of handshake mode).
+This is the reason why the speed is slow down in debug mode.
+  In normal mode, errors are only detected at the first CAML
+ reading in the PostScript output channel.
+
+
+The definitions of the following functions are given in the PostScript
+Reference Manual. Among these functions, functions which return a value 
+of type \verb"unit"
+can be used in batch (non interactive) mode. The other functions
+ give the following error when used in batch mode:
+\begin{caml_eval}
+close_PS();;
+\end{caml_eval}
+\begin{caml_example}
+add_PS 2 3;;
+\end{caml_example}
+
+\subsection{Arithmetic and mathematic functions}
+\paragraph\ 
+For all these operations, see the PostScript Reference Manual.
+\begin{caml_primitive}
+add_PS
+div_PS
+idiv_PS
+mod_PS
+mul_PS
+sub_PS
+abs_PS
+neg_PS
+ceiling_PS
+floor_PS
+round_PS
+truncate_PS
+sqrt_PS
+atan_PS
+cos_PS
+sin_PS
+exp_PS
+ln_PS
+log_PS
+rand_PS
+srand_PS
+rrand_PS
+\end{caml_primitive}
+Thus computation is possible at the PostScript level.
+
+\subsection{Virtual memory functions}
+\paragraph\ 
+
+\begin{caml_primitive}
+save_PS
+restore_PS
+vmstatus_PS
+\end{caml_primitive}
+These functions deal with
+the virtual memory state of the PostScript interpretor:
+\begin{itemize}
+\item \verb"save_PS" saves the memory state in a variable.
+\item \verb"restore_PS" restores a saved state.
+\item \verb"vmstatus_PS" asks for the current state.
+\end{itemize}
+
+\subsection{Graphic state functions}
+\paragraph\ 
+
+\begin{caml_primitive}
+gsave_PS
+grestore_PS
+grestoreall_PS
+initgraphics_PS
+setlinewidth_PS
+currentlinewidth_PS
+setlinecap_PS
+currentlinecap_PS
+setlinejoin_PS
+currentlinejoin_PS
+setmiterlimit_PS
+currentmiterlimit_PS
+setdash_PS
+currentdash_PS
+setgray_PS
+currentgray_PS
+sethsbcolor_PS
+currenthsbcolor_PS
+setrgbcolor_PS
+currentrgbcolor_PS
+\end{caml_primitive}
+These functions modify (when prefixed by ``set'') 
+or ask (when prefixed by ``current'') the graphic state
+of the PostScript interpretor. \verb"gsave_PS" pushes a graphic state
+in the stack, \verb"grestore_PS" pops it,  \verb"grestoreall_PS"
+destroys the graphic state stack and gives the  first saved graphic state.
+
+\subsection{Coordinate system and matrix functions}
+\paragraph\ 
+\begin{caml_primitive}
+matrix_PS
+initmatrix_PS
+defaultmatrix_PS
+currentmatrix_PS
+setmatrix_PS
+translate_PS
+translatem_PS
+scale_PS
+scalem_PS
+rotate_PS
+rotatem_PS
+concat_PS
+concatmatrix_PS
+transform_PS
+transformm_PS
+dtransform_PS
+dtransformm_PS
+itransform_PS
+itransformm_PS
+idtransform_PS
+idtransformm_PS
+invertmatrix_PS
+\end{caml_primitive}
+There are two kinds of functions. Those who modify the current 
+transformation matrix (CTM) as \verb"scale_PS" and give a result 
+of type \verb"unit". Those who  don't modify the CTM but give 
+a computed matrix as result.
+
+\subsection{Path construction functions}
+\paragraph\ 
+\begin{caml_primitive}
+newpath_PS
+currentpoint_PS
+moveto_PS
+rmoveto_PS
+lineto_PS
+rlineto_PS
+arc_PS
+arcn_PS
+arcto_PS
+curveto_PS
+rcurveto_PS
+closepath_PS
+flattenpath_PS
+reversepath_PS
+strokepath_PS
+charpath_PS
+clippath_PS
+pathbbox_PS
+initclip_PS
+clip_PS
+eoclip_PS
+\end{caml_primitive}
+This functions are used to build a path. 
+Be careful, many of these functions suppose that there exists a current point 
+(\verb"lineto_PS", \verb"rlineto_PS", \ldots).
+
+\subsection{Painting functions}
+\paragraph\ 
+\begin{caml_primitive}
+erasepage_PS
+fill_PS
+eofill_PS
+stroke_PS
+image_PS
+imagemask_PS
+\end{caml_primitive}
+The functions \verb"image_PS" and \verb"imagemask_PS" use a bitmap.
+This bitmap is a file where each line is a line of bitmap
+encoded by an hexadecimal string (two signs by byte).
+
+\subsection{Display functions}
+\paragraph\ 
+\begin{caml_primitive}
+showpage_PS
+copypage_PS
+\end{caml_primitive}
+
+\subsection{Character and font functions}
+\paragraph\ 
+\begin{caml_primitive}
+findfont_PS
+scalefont_PS
+setfont_PS
+show_PS
+stringwidth_PS
+F_PS
+\end{caml_primitive}
+\verb"F_PS" chooses a font without communication with PostScript.
+
+\subsection{Others functions}
+\paragraph\ 
+\begin{caml_primitive}
+name_PS
+version_PS
+\end{caml_primitive}
+\verb"name_PS" and \verb"version_PS" give respectivly the name 
+and the version of the PostScript interpretor.
+\begin{caml_eval}
+open_PS "cps_tmp";;
+\end{caml_eval}
+\begin{caml_example}
+print_string ("interpretor "^(name_PS())^
+              " version "^(version_PS()));;
+\end{caml_example}
+
+\begin{caml_eval}
+close_PS();;
+\end{caml_eval}
+
+\subsection{Examples}
+\paragraph\ 
+We give three examples showing the most important aspects of PostScript
+(bitmap, path building and font).
+\begin{itemize}
+\item[1)]Bitmap:
+\begin{caml_example}
+let cps_ex1 () =
+  open_PS "cps_ex1";
+  translate_PS (54,720);
+  scale_PS (3.5,8);
+  image_PS 139 82 1 (PS_MATRIX [1; 0; 0; -1; 0; 1])  
+          (PS_IMAGE "cps_xterm.bitmap") 18;
+  close_PS()
+;;
+\end{caml_example}
+\begin{caml_eval}
+cps_ex1();;
+\end{caml_eval}
+\pictureps {cps_ex1.ps} {8cm} (n,c)
+\item[2)]Path and painting:
+\begin{caml_example}
+let cps_ex4 () =
+ let rec bc p k =
+  match p with
+    0 -> ()
+  | x -> arc_PS (0,-10*x*k) (10*x) 0 360;
+         gsave_PS();
+         setgray_PS (k*(2/p-1)+1-1/p);
+         fill_PS();
+         grestore_PS();
+         stroke_PS();
+         bc (p-1) k in
+
+open_PS "cps_ex4";
+gsave_PS();
+translate_PS (290,380);
+scale_PS (1.7,1.7);
+bc 10 1;
+grestore_PS();
+gsave_PS();
+translate_PS (290,600);
+scale_PS(1.8,1.8);
+bc 10 0;
+grestore_PS();
+close_PS();;
+\end{caml_example}
+
+\begin{caml_eval}
+cps_ex4();;
+\end{caml_eval}
+\begin{caml_eval}
+message"ex4 done!";;
+\end{caml_eval}
+
+\pictureps {cps_ex4.ps} {8cm} (b,c)
+\item[3)]Strings:
+\begin{caml_example}
+let cps_ex7() =
+ let f n p s i =
+  let rec f' n =
+   if n<0
+    then (setgray_PS 1;moveto_PS(0,0);show_PS s)
+    else (setgray_PS n;moveto_PS (0,0);show_PS s;
+          translate_PS(i,0.5); f' (n-p)) in
+  gsave_PS();f' n;grestore_PS() in
+
+open_PS "cps_ex7";
+gsave_PS();
+F_PS "Times-Italic" 25;
+translate_PS (96,400);
+f 0.95 0.02 "CAML" (-1) ;
+translate_PS (86,0);
+moveto_PS(0,0);
+show_PS "communicates with";
+translate_PS(224,0);
+f 0.95 0.02 "PostScript" 1;
+close_PS();;
+\end{caml_example}
+\begin{caml_eval}
+cps_ex7();;
+\end{caml_eval}
+\end{itemize}
+\pictureps {cps_ex7.ps} {8cm}
+\begin{caml_eval}
+message"ex7 done!";;
+\end{caml_eval}

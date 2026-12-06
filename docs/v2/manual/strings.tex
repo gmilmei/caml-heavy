@@ -1,0 +1,617 @@
+\chapter{String Manipulation Functions}
+\index{String Manipulation Functions}
+
+
+\begin {bf}
+Important Note:
+
+The positions of the characters in a string are always counted beginning at 0.
+\end{bf}
+
+Thus the first character of a string has position 0, and the last
+character of a string of length 3 has position 2.
+
+\section{Definition of strings}
+\index{Definition of strings}
+\paragraph\ 
+Strings are sequences of ISO 8859/1 8 bits
+ characters\footnote{In this documentation
+these characters are improperly called ASCII characters.},
+ enclosed between double
+quote symbols ``\verb|"|''\index{\verb|"|}, for example  \verb|"This is a string"|.
+
+
+\subsection{Escape character}
+\paragraph\ 
+Inside strings, there are some special conventions:
+ the character ``\verb|\|''\index{\verb|\|} named the
+\begin{em}escape\end{em} character, has a particular meaning:
+\index{\verb"\\"}\index{\verb"\n"}\index{\verb"\r"}\index{\verb"\t"}
+\index{\verb"\b"}\index{\verb"\f"}
+\begin{itemize}
+\item ``\verb~\\~''  is interpreted as the back-slash character.
+\item ``\verb~\"~''  is interpreted as the doublequote character.
+\item ``\verb~\n~''  is interpreted as the line-feed character\index{line-feed}.
+\item ``\verb~\t~''  is interpreted as the tab character\index{tab}.
+\item ``\verb~\f~''  is interpreted as the form-feed character\index{form-feed}.
+\item ``\verb~\r~''  is interpreted as a carriage return\index{carriage return}.
+\item ``\verb~\b~''  is interpreted as a back space\index{backspace}.
+\item ``\verb~\c~''   where c is a line-feed character is ignored: this is
+used to continue a string which may then spread onto several lines. In
+addition all spaces after the line-feed are ignored.
+\item ``\verb|\n|'' ($0 < n  \leq 9$) is interpreted as $n$ spaces\index{spaces}.
+\item ``\verb|\0|'' is interpreted as  10 spaces.
+\item ``\verb|\S|'' is interpreted as  1 space.
+\item ``\verb|\c|'' where \verb"c" is any other character, 
+is finally interpreted as the character \verb|c|.
+\end{itemize}
+
+\begin{verbatim}
+#message"Un doublequote \" !";
+#message"Une barre oblique \\ !";
+#message"Une tabulation\t!";
+#message"Premie`re ligne\nDeuxie`me ligne !";
+#message"Une fausse tabulation\8!";
+#message"\a";;
+\end{verbatim}
+\begin{caml_example*}
+message"Un doublequote \" !";
+message"Une barre oblique \\ !";
+message"Une tabulation  !";
+message"Premie`re ligne\nDeuxie`me ligne !";
+message"Une fausse tabulation\8!";
+message"\a";;
+\end{caml_example*}
+
+The character \verb"\" at the end of a line indicates that the string
+is continued on the next line:
+\begin{caml_example}
+message"This chain has : - no line-feed in it \
+                         - nor extra spaces!";;
+\end{caml_example}
+
+Notice that following the common toplevel printing habit,
+\begin{em}escapes\end{em} characters (\verb"\"'s) are  reintroduced
+into the strings before the characters \verb|\| and \verb|"| when
+printing these strings at toplevel in order to be able to input to CAML
+exactly what it displays to the user: 
+\begin{caml_example}
+"\"";;
+"\\";;
+\end{caml_example}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"--" The other escaped characters are not reintroduced in the strings.
+
+\verb"--" Non printable characters have no defined printing conventions,
+ thus the CAML system is unable to read them.
+
+There are primitives to print or turn a string into a readable string:
+\begin{caml_primitive}
+string_for_read
+print_string_for_read
+\end{caml_primitive}
+
+\begin{caml_example}
+print_string_for_read "\\\"";;
+\end{caml_example}
+
+\subsection{Predefined common characters}
+\paragraph\ 
+The following characters are bound to CAML variables:
+\begin{caml_primitive}
+return_char
+line_feed_char
+form_feed_char
+tab_char
+space_char
+back_space_char
+space_chars
+\end{caml_primitive}
+The definition of these identifiers is:
+\begin{caml}
+let return_char = "\r" (* ascii 13 *)
+and line_feed_char = "\n" (* ascii 10 *)
+and form_feed_char = "\f" (* ascii 12 *)
+and tab_char = "\t" (* ascii 9 *)
+and space_char = " " (* ascii 32 *)
+and back_space_char = "\b" (* ascii 8 *);;
+
+(* Common words separators *)
+let space_chars =
+    space_char^tab_char^line_feed_char^
+    return_char^form_feed_char;;
+\end{caml}
+
+\section{Comparisons of strings}
+\index{Comparisons of strings}
+\begin{caml_primitive}
+eq_string
+le_string
+ge_string
+lt_string
+gt_string
+\end{caml_primitive}
+These functions use the lexicographic ordering induced by the ASCII code in
+order to compare  their arguments. \verb"eq_string" is a specialised version
+of \verb"=" (a little more efficient).
+The others decide respectively
+if the first argument is less than or equal,
+ greater than or equal, less than and
+greater than the second one.
+
+
+\section{Length of strings}
+\index{Length of strings}
+\begin{caml_primitive}
+length_string
+\end{caml_primitive}
+\verb"length_string s" returns the number of characters in \verb"s".
+
+\begin{caml_example}
+length_string("This chain is 32 characters long");;
+\end{caml_example}
+
+
+\section{String Constructors}
+\index{String Constructors}
+\begin{caml_primitive}
+concat
+prefix ^
+implode
+\end{caml_primitive}
+The first one returns the concatenation of its arguments, it is also provided
+as the infix operator \verb"^". The second one returns the
+concatenation of all the elements of its string list argument.
+\begin{caml_example}
+concat "Comment passer" "\na` la ligne suivante";;
+"Voici la " ^ "version infixe " ^ "de concat.";;
+\end{caml_example}
+\begin{caml_example*}
+message"#implode";
+message"# [\"Comment indenter\";\"\\n\\tun texte";
+message"#  \"\\navec une tabulation\"];;";
+implode
+ ["Comment indenter";"\n        un texte";
+  "\navec une tabulation"];;
+\end{caml_example*}
+\par\noindent
+Notice that \verb"implode" is definable in CAML, as an alias of the
+obsolete
+\verb"concat_list" function:
+\index{\verb"concat_list"}
+\begin{caml_example}
+let concat_list l = list_it concat l "";;
+let implode = concat_list;;
+\end{caml_example}
+
+\begin{caml_primitive}
+sub_string
+\end{caml_primitive}
+\verb"sub_string s pos len"
+returns the string of length \verb"len" beginning at \verb"pos"
+ in \verb"s".
+It only fails when \verb"pos" is less than 0. Asking for too many characters
+results in getting the end of the string. Asking for 0 or less than 0
+character results in the empty string. Asking for a substring beginning
+after the end of the string results in the empty string.
+\begin{caml_example}
+sub_string "Mes 5 premiers caracteres" 0 5;;
+sub_string "mais si on en demande trop" 4 300;;
+sub_string "ou trop peu" 1 (-4);;
+sub_string "ou ailleurs" (-5) 4;;
+\end{caml_example}
+\begin{caml_primitive}
+explode
+\end{caml_primitive}
+\verb"explode s" returns the list of all the characters in \verb"s",
+ each of  them is a string of length 1.
+\begin{caml_example}
+explode "abcdef";;
+\end{caml_example}
+ Thus, \verb"implode o explode" is the (roughly speaking) identity function.
+
+\bigskip
+Now you can easily define a function which reverses a string as in:
+\begin{caml_example}
+let rev_string = implode o rev o explode;;
+rev_string "TulastropecraseCesarceportsalut";;
+\end{caml_example}
+
+
+\begin{caml_primitive}
+ascii_code
+\end{caml_primitive}
+Returns the internal ASCII code of the first character of its argument,
+which must be a non-empty string.
+\begin{caml_example}
+ascii_code "L";;
+ascii_code "Lmnop";;
+ascii_code "";;
+\end{caml_example}
+
+\begin{caml_primitive}
+ascii
+\end{caml_primitive}
+\verb"ascii n"
+returns a string of length 1, whose  unique character has \verb"c" as
+internal ASCII code, where \verb"c" is defined as  \verb"(integer n) mod 256".
+\begin{caml_example}
+ascii 68;;
+ascii (-184.76);;
+\end{caml_example}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"-- ascii" returns chars in the whole range \verb"[0-255]": this may be
+confusing for those programs which do not test these cases and assume
+that a character has code less than 128 (for example when indexing an
+array with the numeric value of the character this may lead to fatal
+errors): in the following example, the obtained character is not printable.
+Thus the CAML toplevel forces it in the range \verb"[0-127]" in order to
+print it. However it retains its real code in the internal
+representation.
+\begin{verbatim}
+#ascii 196;;
+"D" : string
+#it = "D";;
+false : bool
+\end{verbatim}
+
+\begin{caml_primitive}
+implode_ascii
+\end{caml_primitive}
+\verb"implode_ascii l" returns the string which is the concatenation of all
+ the characters whose
+internal ASCII codes are the elements of \verb"l".
+
+\begin{caml_example}
+implode_ascii [67;65;77;76];;
+implode_ascii [(68+256);68];;
+\end{caml_example}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"-- implode_ascii" creates strings whose characters are in the
+whole range \verb"[0-255]", with the same conversion as for the 
+function \verb"ascii" (and the same printing confusion):
+\begin{verbatim}
+#implode_ascii [127;(-1);0;(1/2)];;
+"^?^?^@^@" : string
+#implode_ascii [(-1)] = implode_ascii [127];;
+false : bool
+
+\end{verbatim}
+
+
+\begin{caml_primitive}
+explode_ascii
+\end{caml_primitive}
+\verb"explode_ascii s"
+returns the list of the ASCII codes of the characters of \verb"s".
+
+\begin{caml_example}
+explode_ascii "Dodo";;
+explode_ascii (implode_ascii [(68+256);68;127;(-1)]);;
+\end{caml_example}
+
+\begin{caml_primitive}
+make_string
+\end{caml_primitive}
+\verb"make_string n s"
+returns a new string of \verb"n" characters which are all identical to 
+\verb"c", where \verb"c" is the first character of \verb"s".
+\verb"make_string" is equivalent to the following CAML definition:
+\begin{caml}
+let make_string n s =
+ implode (replicate n (ascii (ascii_code s)));;
+\end{caml}
+
+\begin{caml_example}
+make_string 5 "a";;
+make_string 5 "abcd";;
+make_string 0 "a";;
+make_string (-1) "a";;
+\end{caml_example}
+
+
+\begin{caml_primitive}
+replace_string
+\end{caml_primitive}
+\verb"replace_string s1 s2 pos" {\em physically}
+replaces in \verb"s1" the string beginning in \verb"pos" by \verb"s2",
+and then returns the (modified) string \verb"s1". It does not replace
+more characters than the length of \verb"s2" and never changes the length
+ of \verb"s1".
+\begin{caml_example}
+replace_string "monsieur" "es" 1;;
+replace_string "monsieur" "eigneur" 4;;
+replace_string "monsieur" " le pre'sident" 8;;
+\end{caml_example}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"--" since \verb"replace_string" physically modifies \verb"s1". In case of sharing this may
+ be very confusing. One has to keep track of copies to find which
+string will be modified:
+\begin{caml_example}
+let s = "papa";;
+(* Second occurrence of s is a copy ! *)
+let t = (s,"Mon " ^ s);;
+replace_string s "i" 3;;
+t;;
+\end{caml_example}
+
+
+
+\section{Access functions in strings}
+\index{Access functions in strings}
+
+\begin{caml_primitive}
+index_string
+\end{caml_primitive}
+\verb"index_string s1 s2 pos"
+returns the position of the beginning of the first occurrence of
+\verb"s2" in \verb"s1"
+after position \verb"pos". Returns \verb"-1" if \verb"s2" does not occur in \verb"s1" after
+position \verb"pos" and returns \verb|pos| if \verb|s2| is \verb|""|.
+
+\begin{caml_example}
+let str = "Ah le beau langage que voila!";;
+index_string str "la" 1;;
+index_string str "la" 8;;
+index_string str "la" 100;;
+index_string str "la" (-12);;
+index_string str "gg" 10;;
+\end{caml_example}
+
+
+\begin{caml_primitive}
+pos_string
+\end{caml_primitive}
+\verb"pos_string s1 s2"
+returns the position of the beginning of the first occurrence of
+\verb"s2" in \verb"s1". It may be defined by
+\begin{verbatim}
+let pos_string s1 s2 = index_string s1 s2 0;;
+\end{verbatim}
+
+\begin{caml_primitive}
+scan_string
+\end{caml_primitive}
+\verb"scan_string s1 s2 pos"
+returns the position of the first occurrence in \verb"s1" after \verb"pos" 
+of {\em any} character belonging to \verb"s2".
+
+\begin{caml_example}
+scan_string
+ "N'e'crivez que quand l'inspiration vous posse`de
+  et vous presse. (G. Sand)" "Non" 0;;
+scan_string
+ "La Terre n'est pas une plane`te quelconque.
+  (A. De Saint-Exupe'ry)" "pas" 500;;
+scan_string
+ "Si je vais de rocher en rocher, le me^me torrent
+  devient autre a` chaque pas. (Alain)" "oui" (1/2);;
+scan_string
+ "Il e'tait, quoique riche, a` la justice enclin (V. Hugo)"
+ "oui" (-1);;
+\end{caml_example}
+
+
+\begin{caml_primitive}
+span_string
+\end{caml_primitive}
+\verb"span_string s1 s2 pos"
+returns the position of the first occurrence in \verb"s1" after \verb"pos" of 
+{\em any} character NOT belonging to \verb"s2".
+\begin{caml_example}
+span_string "Bonne anne'e""Bonne sante'" 0;;
+span_string "Bonne anne'e""annie" 6;;
+span_string "Bonne anne'e""anne" 80;;
+span_string "Bonne anne'e""anne'e 1988" 6;;
+span_string "Bonne anne'e""annette" (-2);;
+\end{caml_example}
+
+\begin{caml_primitive}
+nth_char
+nth_ascii
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"nth_char n s" returns the character in position \verb"n" in
+ \verb"s", as a single character string.
+\item \verb"nth_ascii (n,s)" returns the ascii code of the character in position \verb"n" in
+ \verb"s".
+\end{itemize}
+\begin{caml_example}
+nth_char 0 "oups!";;
+nth_char 0 "";;
+nth_char (-1) "oups!";;
+nth_char (17/16) "oups!";;
+\end{caml_example}
+
+\begin{caml_primitive}
+present
+\end{caml_primitive}
+\verb"present s1 s2"
+returns true if some character of \verb"s2" is present in \verb"s1"
+(this ensures that \verb"s1" and \verb"s2" have at least one common
+character).
+\begin{caml_example}
+present
+ "Des voiles s'enfuyant comme l'espoir qui passe. (V. Hugo)"
+ "()";;
+present "oui" "";;
+\end{caml_example}
+
+\begin{caml_primitive}
+first_n_string
+last_n_string
+\end{caml_primitive}
+\verb"first_n_string n s" (resp \verb"last_n_string n s")
+returns the first (resp last) \verb"n" characters of \verb"s". There
+must be at least \verb"n" characters in \verb"s".
+\begin{caml_example}
+first_n_string 5 
+ "Ils continue`rent leur route, allant toujours sans savoir
+  ou` ils allaient ... trompant l'ennui et la fatigue par le
+  silence et le bavardage. (Diderot)";;
+first_n_string 100 "Passe' le danger, on se moque du saint.";;
+first_n_string 0
+ "Ils croyaient s'affranchir suivant leur passions
+  ils e'taient esclaves d'eux-me^mes. (La Fontaine)";;
+first_n_string (-1)
+ "Le bonheur s'obtient en n'y pensant pas.
+  (H de Montherlant)";;
+first_n_string (1/2)
+ "Sans doute tout n'est pas e'gal dans ce petit livre
+  encore que je n'en voulusse rien retrancher. (A. Gide)";;
+\end{caml_example}
+
+
+\begin{caml_primitive}
+extract_string
+\end{caml_primitive}
+\verb"extract_string s from to"
+returns the part of the string \verb"s" beginning in position \verb"from"
+ and ending in position \verb"to". The value of \verb"from" is not
+ allowed to be less than 0.
+\begin{caml_example}
+extract_string "poipoipoi" 1 2;;
+extract_string "poipoipoi" 2 1;;
+extract_string "poipoipoi" 2 (-1);;
+extract_string "poipoipoi" 20 21;;
+extract_string "poipoipoi" (-1) 2;;
+extract_string "poipoipoi" 1 100;;
+\end{caml_example}
+
+\begin{caml_primitive}
+skip_string
+\end{caml_primitive}
+\verb"skip_string skip s"
+returns the substring of \verb"s" beginning with the first character not belonging
+to \verb"skip" and ending at the end of \verb"s" .
+
+\begin{caml_example}
+% To skip spaces and tabs at the beginning of a string %
+let skip_spaces_and_tabs =
+    skip_string (implode_ascii [9;32]);;
+skip_spaces_and_tabs
+ ("  "^(ascii 9)^"ab cd srt"^(ascii 9)^"A");;
+\end{caml_example}
+In this family, two functions are predefined in the CAML system:
+\begin{caml_primitive}
+skip_space
+skip_space_return
+\end{caml_primitive}
+\par\noindent
+The former one is equivalent to our preceding example \verb"skip_spaces_and_tabs",
+ and the last one to \verb"skip_string space_chars".
+
+\begin{caml_primitive}
+chop_string
+\end{caml_primitive}
+\verb"chop_string n s" splits \verb"s" into two strings at position \verb"n".
+
+\begin{caml_example}
+chop_string 3 "abcdefgh";;
+chop_string (-3) "abcdefgh";;
+chop_string 100 "abcdefgh";;
+chop_string (1/2) "abcdefgh";;
+\end{caml_example}
+
+\section{Word operations}
+\index{Word operations}
+\begin{caml_primitive}
+first_word
+\end{caml_primitive}
+\verb"first_word s" extracts the first word of the string \verb"s"
+(it returns the string beginning with the first character not in
+\verb|space_chars| and ending as soon as one of these characters is
+encountered).
+\begin{caml_example}
+first_word " The CAML language !";;
+first_word "The CAML language !";;
+first_word "\nThe CAML language !";;
+\end{caml_example}
+
+\begin{caml_primitive}
+rev_words
+words2
+words
+break_string
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"rev_words sep s" splits the string \verb"s" into words
+separated by one (or several) of the characters belonging to \verb"sep"
+(the result is given in reverse order which may be sometime useful).
+\begin{caml_example}
+rev_words " " " The CAML language !";;
+rev_words "-., " " The ,caml lan---guage !";;
+\end{caml_example}
+
+\item \verb"words2 sep s" splits the string \verb"s" into words separated by
+one or several of the characters of the string \verb"sep".
+\verb"words2" is equivalent to:
+\begin{caml}
+let words2 sep = let revwords = rev_words sep in
+    function s -> rev (revwords s);;
+\end{caml}
+
+\item \verb"words" is equivalent to:
+\begin{caml}
+let words = words2 space_chars;;
+\end{caml}
+\item \verb"break_string sep s" splits the string \verb"s" into words
+separated by \verb"sep", without skipping multiple occurrences of
+\verb"sep":
+\begin{caml_example}
+break_string "_" "ab_cd__e_";;
+\end{caml_example}
+
+\end{itemize}
+
+\section{Coercion and Conversion Functions}
+\index{Coercion and Conversion Functions for strings}
+
+There exist coercion and conversion functions between the type
+\verb"string" and other CAML types.
+
+\begin{caml_primitive}
+string_of_bool
+string_of_obj
+string_of_num
+bool_of_string
+obj_of_string
+num_of_string
+\end{caml_primitive}
+
+\begin{caml_example}
+(* Conversions bool <--> string *)
+string_of_bool true;;
+bool_of_string "true";;
+bool_of_string "yes";;
+(* Conversion string towards obj *)
+obj_of_string "oui";;
+obj_of_string "1";;
+obj_of_string "";;
+obj_of_string "\"\"";;
+(* Conversion string towards num *)
+num_of_string "1";;
+num_of_string " 1";;
+num_of_string "-1";;
+num_of_string "- 1";;
+num_of_string "1/2";;
+num_of_string "-1/2";;
+num_of_string "zero";;
+\end{caml_example}
+

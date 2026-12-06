@@ -1,0 +1,131 @@
+% load "mk_manual";;
+
+
+%               The CAML Reference Manual
+
+\documentstyle[11pt,vaxfullpage,titlepage]{book}
+\pagestyle{headings}
+\input{syntax_macro}
+\makeindex
+\makeglossary
+
+%Inclusion de postscript dans du latex%
+\input{figure_ps.tex}
+
+%\def\tout{titre,syntax.ml,primitives.ml,strings.ml,streams.ml,format.ml,Macros.ml,compile.ml,sections.ml,modules.ml,yacc.ml,comments.ml,show.ml,system.ml,trace.ml,memo.ml,stat.ml,strings_lib.ml,inter.ml,automat.ml,latex.ml,emacs,lazy.ml,install,bugs.ml,manual.idx,manual.glo}
+%\def\debut{titre,syntax.ml,primitives.ml}
+%\def\impression{strings.ml,streams.ml,format.ml}
+%\def\compile{Macros.ml,compile.ml,sections.ml,modules.ml}
+%\def\systeme{yacc.ml,comments.ml,show.ml,system.ml}
+%\def\librairie{trace.ml,memo.ml,stat.ml,strings_lib.ml,inter.ml,automat.ml,latex.ml}
+%\def\bugs{emacs,lazy.ml,install,bugs}
+%\def\ind{manual.idx,manual.glo}
+%\typeout{LaTeX sur quels fichiers ?}
+%\typeout{ slash tout=tout le manuel}
+%\typeout{ slash debut= titre,syntax,primitives}
+%\typeout{ slash impression = strings,streams,format}
+%\typeout{ slash compile = Macros,compile,sections,modules}
+%\typeout{ slash systeme = yacc,comments,show,system}
+%\typeout{ slash librairie = trace,memo,...,latex}
+%\typeout{ slash bugs = emacs,lazy,install,bugs}
+%\typeout{ slash ind = index et glossaire}
+%\typeout{ nom de fichier = ce fichier seulement}
+%\def\tobeincluded{compile.ml,modules.ml,grammars.ml,Macros.ml,comments.ml,show.ml,system.ml,trace.ml,memo.ml,stat.ml,user_prelude.ml,hash.ml,strings_lib.ml,inter.ml,automat.ml,latex.ml,maple.ml,cps_doc1.ml,cps_doc2.ml,xdr.ml,bugs.ml,keywords,install,appendix.ml}
+\def\tobeincluded{manual.idx,manual.glo}
+
+%\typein[\toinclude]{donnez la liste ...}
+
+%\includeonly{\toinclude}
+%\includeonly{\tobeincluded}
+
+%============================================================================
+
+
+\begin{document}
+
+\include{titre}
+
+\include{dedicace}
+
+\tableofcontents
+
+\newpage
+
+\part{Demonstration}
+
+\include{demo_caml.ml}
+
+%\part{Description of CAML}
+%\include{typing.ml}
+%\include{semde.ml}
+%\include{semop.ml}
+
+\part{System Manual}
+
+% Chapitre 1
+\include{lex.ml}
+
+% Chapitre 2
+\include{syntax}
+
+% Chapitre 2
+\include{prelude.ml}
+
+% Chapitre 3
+
+% Chapitre ...
+
+% Chapitre 4
+\include{strings.ml}
+\include{dynamics.ml}
+\include{persistent.ml}
+
+\include{streams.ml}
+\include{format.ml}
+\include{pretty.ml}
+\include{directives.ml}
+\include{compile.ml} % + use + autoload + load %
+
+\include{modules.ml}
+%\include{sections.ml} 
+
+\include{grammars.ml}
+\include{eval.ml}
+\include{Macros.ml} % directives et macros %
+\include{comments.ml}
+\include{show.ml}
+
+\part{System Utilities}
+
+\include{system.ml}
+\include{trace.ml}
+\include{memo.ml}
+\include{stat.ml} %\include{timing.ml} %
+
+\part{CAML Library}
+\include{user_prelude.ml}
+\include{hash.ml}
+\include{strings_lib.ml}
+\include{inter.ml}
+\include{automat.ml}
+\include{latex.ml}
+
+%\include{emacs}
+
+%\part{Lazy version}
+%\include{lazy.ml}
+
+\part{Miscellaneous}
+
+\include{bugs.ml}
+\include{keywords}
+\include{install}
+\include{appendix.ml}
+
+\include{manual.idx}
+\include{manual.glo}
+
+\end{document}
+
+
+

@@ -1,0 +1,473 @@
+\chapter{XDR Interface}
+\section{Introduction}
+\paragraph\ 
+This interface is due to Gilles Dowek from Formel project.
+
+\index{C (Interface CAML with)}
+\index{XDR (External Data Representation)}
+\index{RPC (Remote Procedure Call)}
+
+The aim of the XDR interface is to allow the
+use of a function written in C (or in an
+other language) from a CAML session or a CAML program. In order to do this, we have to create a CAML function
+which ``does the same thing'' than the C function. When the CAML
+function will be called, it will manage to give its arguments to the C
+function and pick up the value returned by C. So this function has to know
+the source and target types of the C function to know how to talk to it. 
+But there are many C compilers in the world, and we want to have an interface
+working with any compiler. So we have to use a standard of communication
+between C and CAML. The standard which has been choosen is ``XDR''
+ (standing for eXternal Data Representation). 
+
+Thus, the first thing you have to do before importing an external
+function into CAML is to fit it to the XDR standard.
+
+This can be made (almost)
+automatically with an application called RPCGEN (Remote Procedure Call
+GENerator). In order to use RPCGEN you will have to write a description of
+the source and target {\em types} of your function. This description must be
+written in XDR. This data type description language is very close to C.
+And if you can write in C, you will be able to write in XDR very
+quickly.
+
+From this XDR description, RPCGEN will tell you what must be the target and
+source type of your C function. Then you will write it. RPCGEN will create
+for you the translators C $\rightarrow$ XDR and XDR $\rightarrow$ C. 
+
+
+Then the CAML / C
+interface will be able to import your function as a CAML function.
+
+
+\section{Preparing the C functions to be imported}
+\paragraph\ 
+
+\subsection{Remote Procedure Call GENerator}
+\paragraph\ 
+
+Before importing a function we have to fit it in order to let it become a 
+function
+which takes its arguments and returns values in XDR standard. (i.e. takes an
+address on a bytes list, which is the XDR encoding of its arguments, and
+also gives back such an address). Your function can be fitted with an
+application named RPCGEN (Remote Procedure Call GENerator). Unfortunately, 
+RPCGEN is not fully automatic, and you
+will have to help it to fit your function.
+
+ First of all, you will have to
+write the protocol description file. This protocol contains a list of XDR type
+declarations and the description of the function: the input and output types,
+version, etc \ldots
+
+\subsection{The XDR types}
+
+XDR types are roughly C types. The two main differences are:
+
+\begin{itemize}
+\item Unions are taged in XDR, and they are not in C.
+
+\item XDR has no pointer since it is used to describe data independently of
+implementation or localisation in memory.
+\end{itemize}
+
+\begin{tabbing}
+
+\=aaaaaaaaaaaaaaaaaaaaaa\=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\kill
+\> XDR types are:      \> Integer (32 bits in two's complement)            \\
+\>                      \> Unsigned Integer (32 bits unsigned),          \\
+\>                      \> Hyper Integer (64 bits in two's complement),    \\
+\>                      \> Hyper Unsigned Integer (64 bits unsigned),    \\
+\>                      \> Floating Point (32 bits in IEEE standard),     \\
+\>                      \> Double Precision Floating Point (64 bits IEEE),\\
+\>                      \> Bool,                                      \\
+\>                      \> String (the maximum size of the string is     \\
+\>                      \> fixed in the type, the actual size is       \\
+\>                      \> defined in the bytes list),               \\
+\>                      \> Variable Length Array  (elements type and    \\
+\>                      \> maximum size of the array are fixed in the   \\
+\>                      \> type, the actual number of elements is precised \\
+\>                      \> in the bytes list),                       \\
+\>                      \> Fixed Length Array (the type of elements and \\
+\>                      \> the size of array are precised in the type)  \\
+\>                      \> Variable length and fixed length Opaque (array\\
+\>                      \> of bytes),                                     \\
+\>                      \> Enumeration,                                   \\
+\>                      \> Structure,                                      \\
+\>                      \> Discriminated Union,                           \\
+\>                      \> Void (used to describe the type of functions \\ 
+\>                      \> taking or giving back no arguments).  \\
+
+\end{tabbing}
+
+Moreover, it is possible in XDR to define optional variables:
+
+ ``x of type t is optional'' is an abbreviation for:
+
+ ``x is of type union. The tag is in
+\{False, True\}. If the tag is True, the field is of type t, if the tag is
+False, the field is void''.
+
+To specifiy that a type is the type of optional variables, you only have to
+add a star (*) before the name of the type, for instance:
+
+\begin{verbatim}
+typedef int *opint;
+\end{verbatim}
+
+It is also possible to define numerical constants which clarify the types
+definitions. So in XDR types declaration syntax, each time we expect a
+number we actually wait for a constant, which is either a number as expected,
+ or
+an identifier which refers to a constant previously defined. We have to take
+care not to confuse unions taged by an integer, where this integer may be
+given by a constant, and an union taged by an enumerated. 
+
+To define a type, we use the key word typedef, followed by the body of the
+declaration and the name of the defined type. 
+
+Strings and opaques have to be followed by a size: between brackets ([ ]) 
+for fixed sized opaque, and between angle brackets ($< >$) for variable length
+opaques or strings. Angle brackets without any size means maximum size
+(2 ** 32-1). For instance:
+
+\begin{verbatim}
+typedef string toto<>;
+
+typedef string tutu<255>;
+
+typedef opaque tyty<1024>;
+
+typedef opaque tata<>;
+
+typedef opaque toutou [100];
+\end{verbatim}
+
+Arrays are defined by adding a size to the name of the type, for instance:
+
+\begin{verbatim}
+typedef int a[10];
+
+typedef int b<20>;
+
+typedef int c<>;
+\end{verbatim}
+
+Enumerated types, structures and unions also have a sugared syntax:
+
+\begin{verbatim}
+Enum toutou {toto = 1, tutu = 2};
+\end{verbatim}
+
+for:
+
+\begin{verbatim}
+typedef Enum {toto = 1, tutu = 2} toutou;
+\end{verbatim}
+
+\paragraph{Protocol description file}
+
+A protocol description defines the name, the version, the source type and
+target type of a function. The language of protocol specification is an
+extention of the types description language. It has one supplementary key 
+word: program, which allows to precise the name, the version of the function,
+and which of the types higher defined are the source type and the target
+type. 
+
+The pattern of program declaration is: 
+
+\begin{verbatim}
+program <program name> {
+   version <version name> {
+                   <target type> <function name> (<source type>) = 1;
+                          } = <version number>;
+                       } = <program number>;
+\end{verbatim}
+
+For version you can always put 1, for $<$program name$>$ and
+$<$version name$>$, you
+can put the names you want, but do not forget them, you will have to use them
+in writing the fitted function. 
+
+From this file RPCGEN will deduce the source and target types of the C
+function, and build the translators C $\rightarrow$ XDR and XDR $\rightarrow$ C, and CAML
+will deduce the type of the imported function and build the XDR $\rightarrow$ CAML and
+CAML $\rightarrow$ XDR translators. 
+
+
+\paragraph{Syntax for description files}
+
+Here is a description of the syntax of description file in the Backus-Naur
+Form notation.
+
+\begin{tabbing}
+\=aaaaaaa\=a\=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\kill
+\> protocol: \\
+\>       \>  \> specification progdecl\\
+\>\\
+\> specification:\\
+\>       \> \> definition \\
+\>       \> $|$ definition specification \\
+\>\\
+\> definition: \\
+\>       \> \>type\_def\\
+\>       \> $|$ constant\_def\\
+\>\\
+\> type\_def:\\
+\>       \> \>'typedef' declaration ';'\\
+\>       \> $|$ 'enum' variable '{' enum\_list '}' ';'\\
+\>       \> $|$ 'struct' variable '{' struct\_list '}' ';'\\
+\>       \> $|$ 'union' variable 'switch' '(' declaration ')' '{' union\_list '}'
+';'\\
+\>\\
+\> constant\_def:\\
+\>       \> \>'const' IDENT  '=' NUM  \\
+\>\\
+\> declaration:\\
+\>       \> \> type\_specifier variable \\
+\>       \> $|$ 'void'\\
+\>\\
+\> variable:\\
+\>       \> \> identifier\\
+\>       \> $|$ '*' identifier \\
+\>\\
+\> identifier:\\
+\>       \> \> IDENT size \\
+\>       \> $|$ IDENT \\
+\> \\
+\>size:\\
+\>       \> \> size size\_terminal\\
+\>       \> $|$ size\_terminal\\
+\>\\
+\> \\
+\> size\_terminal:\\
+\>       \> \> '[' constant ']'\\
+\>       \>  $|$  '$<$' '$>$' \\
+\>       \>  $|$  '$<$' constant '$>$' \\
+\>\\
+\> constant:\\
+\>       \> \> NUM \\
+\>       \> $|$ IDENT \\
+\>\\
+\> type\_specifier:\\
+\>        \> \> 'unsigned' 'integer'\\
+\>        \> $|$ 'integer'\\
+\>        \> $|$ 'unsigned' 'hyper'\\
+\>        \> $|$ 'hyper'\\
+\>        \> $|$ 'float'\\
+\>        \> $|$ '\mbox{double}'\\
+\>        \> $|$ 'bool'\\
+\>        \> $|$ 'string'\\
+\>        \> $|$ '\mbox{opaque}'\\
+\>        \> $|$ 'enum' '\{' enum\_list '\}'\\
+\>        \> $|$ 'struct' '\{' struct\_list '\}'\\
+\>        \> $|$ 'union' 'switch' '(' declaration ')' '\{' union\_list '\}'\\
+\>        \> $|$ 'enum' IDENT\\
+\>        \> $|$ 'struct' IDENT\\
+\>        \> $|$ 'union' IDENT \\
+\>        \> $|$ 'void'\\
+\>        \> $|$ IDENT\\
+\>\\
+\> enum\_list:\\
+\>        \> \> IDENT '=' constant \\
+\>        \> $|$ IDENT '=' constant ',' enum\_list \\
+\>\\
+\> struct\_list:\\
+\>        \> \> declaration ';'\\
+\>        \> $|$ declaration ';' struct\_list \\
+\>\\
+\> union\_list:\\
+\>        \> \> union\_list1 \\
+\>        \> $|$ union\_list1 'default' ':' declaration ';'\\
+\> \\
+\> union\_list1:\\
+\>        \> \> 'case' constant ':' declaration ';'\\
+\>        \> $|$ 'case' constant ':' declaration ';' union\_list1 \\
+\>\\
+\> progdecl:\\
+\>        \> \> 'program' IDENT '\{' \\
+\>        \> \> 'version'  IDENT '\{' \\
+\         \> \>  IDENT IDENT '(' IDENT ')' '=' NUM ';' '\}' '=' NUM ';' \\
+\>        \>  \> '\}' '=' NUM ';' \\
+\end{tabbing}
+
+Such a file has to have the extension .x. An example is given in dir.x file. 
+Then RPCGEN will be able to start working, type:
+rpcgen $<$file name$>$.x  
+(for instance dir.x)
+RPCGEN will create four files with names: $<$file name$>$.h, 
+$<$file name$>$\_clnt.c, $<$file name$>$\_svc.c $<$file name$>$\_xdr.c.
+These files are called header file, client stub routines, server skeleton,
+and translators file. You will find in the header file $<$file name$>$.h the 
+declaration of C
+types which are supposed to be equivalent to the XDR types you declared in the
+protocol file ($<$file name$>$.x) they are the input and output types that has 
+to have your C
+function. If your C function is already written you may have to modify it a
+little. Be specially careful not to confuse values and pointers to values. 
+Name this file $<$file name$>$\_proc, an example of such a file is given in 
+dir\_proc.c. 
+
+To understand what are all those files you have to know that RPCGEN is
+designed to allow remote procedure call. That means that it can be used to
+call a procedure on an other machine. We will call local machine the
+computer where your CAML is running, and remote machine, the machine where
+you want to run your C function. Generally using CAML, these machines will
+be the same. But you may want to ask from CAML a directory on an other
+machine, or to use a specialised machine for your numerical calculations, or
+to send requests to a data base from CAML. So the C function will run on the
+remote machine, but it cannot stay alone there. It needs an other program to
+help it to communicate with the local machine. This program is called the
+server. On the other side, on the local machine, you need something to talk
+with the server, this program is called the client. Both programs use
+the translators ($<$file name$>$\_dir.c, for instance dir\_xdr.c). So you have 
+this organisation:
+\begin{itemize}
+\item On the machine front:
+\begin{enumerate}
+\item A CAML fitted function (client) on the local machine.
+\item A C function server (server) on the remote machine.
+\end{enumerate}
+\item On the program front: an oignon like organisation of functions. From
+the internal one to the external one you find:
+\begin{enumerate}
+\item A basic C function.
+\item The server.
+\item The client.
+\item The fitted function.
+\item The CAML function.
+\end{enumerate}
+\end{itemize}
+
+Now you only have to talk to the client. It will talk to the server on the
+remote machine, and the server will ask the C function to do what it has to
+do.
+
+You have to write a very last C function, to create the client process and call
+the remote function. This last function is actually the fitted function we
+will call from CAML. An example of such a function is given in the file
+rpc\_caml\_dir.c. You should better modify this file instead of writing
+it from scratch. Let's name this file $<$file name number 2$>$.c and the
+function $<$external name$>$.
+
+Now we are able to compile all the files:
+
+\begin{verbatim}
+cc -O -c <file name number 2>.c <file name>_clnt.c <file name>_xdr.c
+\end{verbatim}
+
+for instance:
+
+\begin{verbatim}
+cc -O -c rpc_caml_dir.c dir_clnt.c dir_xdr.c
+\end{verbatim}
+
+(for the local machine)
+
+\begin{verbatim}
+cc -O <file name>_svc.c <file name>_proc.c file name>_xdr.c -o
+<file_name>_svc  -lrpclib
+\end{verbatim}
+
+for instance: 
+
+\begin{verbatim}
+cc -O dir_svc.c dir_proc.c dir_xdr.c -o dir_svc -lrpclib
+\end{verbatim}
+
+(for the remote machine)
+
+You have then to run the server on the remote machine (you have to do
+this every time you want to use your function).
+
+So you have now created in the file $<$file name number 2$>$.o (for instance 
+rpc\_caml\_dir.o) a function $<$external name$>$ (for instance caml\_dir)
+which takes an address and returns an address.  This function is seen from
+UNIX and CAML as a function with name \_$<$external name$>$ (for instance
+\_caml\_dir).
+You also have a complete demo of the interface (in \ldots\verb|/lib/DEMO/XDR|):
+
+\begin{verbatim}
+xdr_demo.ml
+dir.x
+dir.h
+dir_proc.c
+rpc_caml_dir.c
+dir_svc.c
+dir_clnt.c
+dir_xdr.c
+dir_svc
+rpc_caml_dir.o
+dir.ml
+\end{verbatim}
+
+You may now go back to CAML and take a little rest.
+
+\section{Importing functions}
+\paragraph\ 
+
+The CAML part of the interface is much easier to use. You only have to know 
+
+\begin{itemize}
+\item the machine on which you run the server (remote machine)
+
+\item the name of the C fitted function \_$<$external name$>$
+
+\item the name of the file where this function is $<$file name number 2$>$.o
+
+\item the name of the protocol description file $<$file name$>$.x
+
+\item the name you want to give to your CAML function $<$internal name$>$ 
+
+type:
+
+\begin{verbatim}
+import_function ``<name of machine>'' ``_<external name>'' 
+``<file name number 2>'' ``<file name>'' ``<internal name>'' ;;
+\end{verbatim}
+
+for instance:
+
+\begin{verbatim}
+import_function <name of machine> ``_caml_dir'' ``rpc_caml_dir.o'' ``dir'' 
+``read_dir'';;
+\end{verbatim}
+\end{itemize}
+
+\begin{caml_primitive}
+import_function
+\end{caml_primitive}
+
+you have created a file $<$file name$>$.ml (for instance dir.ml)
+where the definition of $<$internal name$>$ (for instance read\_dir) is, load
+ it: 
+
+
+\begin{caml_primitive}
+xdr_load
+\end{caml_primitive}
+
+\verb"xdr_load <file_name>;;" (for instance \verb|xdr_load "dir";;|)
+
+your function is defined. You can use it. If you want to know its type just
+type:
+
+
+\begin{caml}
+<internal name>;; 
+\end{caml}
+
+for instance:
+
+\begin{verbatim}
+read_dir;;
+name_type -> readdir_res
+\end{verbatim}
+
+
+The definition of these types are in the file $<$file name$>$ (for instance 
+dir.ml), that you can list if you want to.
+
+If you want to use another time your function, just keep this file and load
+it in an other CAML session, you don't have to recall import\_function, but
+don't forget to run the server each time you want to use the function. 
+

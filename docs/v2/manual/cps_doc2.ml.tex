@@ -1,0 +1,488 @@
+\section{Functional graphism}
+\paragraph\ 
+Functional graphism is a second graphic library. It manipulates complex
+pictures composed of line drawing (figures, tiles) independently of
+the PostScript informations. To keep the different graphic objects 
+independent of the graphic state (current color, current point, \dots),
+we have to tell the program the graphic state we want, and cannot
+make supposition about the current graphic state.
+
+For that purpose, we introduce new structured data types: points, 
+transformation matrix (CTM), paths (segments, curves, arcs), inking style
+(color, jointure of lines), figure (complete graphic element).
+
+A path is an open list of path elements, or a close list, or 
+a transformation applied to a path, or a list of paths. A transformation
+is a composition of a linear transformation and a translation. A figure
+is an inked path, a filed path, a region (clipping path), a bitmap
+or a text. Each kind of figure has its own style.
+
+Calculations are done in PostScript and not in CAML.
+
+To use functional graphism, you must load:
+\verb|load (lib_directory^"cps_str");;|.
+
+\subsection{Data types}
+\paragraph\ 
+We indicate only the definition of the new used data types.
+\begin{itemize}
+\item [1)] couple:
+\index{\verb"couple"}
+\glossary{\verb"couple : (num * num -> point)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+couple : (num * num -> point)
+\end{verbatim}
+\item [2)] elt\_of\_path:
+\index{\verb"moveto"}
+\glossary{\verb"moveto : (point -> elt_of_path)"}
+\index{\verb"rmoveto"}
+\glossary{\verb"rmoveto : (point -> elt_of_path)"}
+\index{\verb"lineto"}
+\glossary{\verb"lineto : (point -> elt_of_path)"}
+\index{\verb"rlineto"}
+\glossary{\verb"rlineto : (point -> elt_of_path)"}
+\index{\verb"arc"}
+\glossary{\verb"arc : (point * num * num * num -> elt_of_path)"}
+\index{\verb"arcn"}
+\glossary{\verb"arcn : (point * num * num * num -> elt_of_path)"}
+\index{\verb"curveto"}
+\glossary{\verb"curveto : (point * point * point -> elt_of_path)"}
+\index{\verb"rcurveto"}
+\glossary{\verb"rcurveto : (point * point * point -> elt_of_path)"}
+\index{\verb"charpath"}
+\glossary{\verb"charpath : (string * bool -> elt_of_path)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+moveto : (point -> elt_of_path)
+rmoveto : (point -> elt_of_path)
+lineto : (point -> elt_of_path)
+rlineto : (point -> elt_of_path)
+arc : (point * num * num * num -> elt_of_path)
+arcn : (point * num * num * num -> elt_of_path)
+curveto : (point * point * point -> elt_of_path)
+rcurveto : (point * point * point -> elt_of_path)
+charpath : (string * bool -> elt_of_path)
+\end{verbatim}
+\item[3)] open\_path (abbreviation of \verb"elt_of_path list")
+\item[4)] CTM:
+The four first numbers are the coefficients of a linear transformation,
+the two last are the coefficients of a translation.
+\index{\verb"matrix"}
+\glossary{\verb"matrix : (num * num * num * num * num * num -> CTM)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+matrix : (num * num * num * num * num * num -> CTM)
+\end{verbatim}
+\item[5)] path:
+\index{\verb"opat"}
+\glossary{\verb"opat : (open_path -> path)"}
+\index{\verb"cpat"}
+\glossary{\verb"cpat : (open_path -> path)"}
+\index{\verb"tpat"}
+\glossary{\verb"tpat : (CTM * path -> path)"}
+\index{\verb"lpat"}
+\glossary{\verb"lpat : (path list -> path)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+opat : (open_path -> path)
+cpat : (open_path -> path)
+tpat : (CTM * path -> path)
+lpat : (path list -> path)
+\end{verbatim}
+\item[6)] color:
+\index{\verb"rgb"}
+\glossary{\verb"rgb : (num * num * num -> color)"}
+\index{\verb"hsb"}
+\glossary{\verb"hsb : (num * num * num -> color)"}
+\index{\verb"gra"}
+\glossary{\verb"gra : (num -> color)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+rgb : (num * num * num -> color)
+hsb : (num * num * num -> color)
+gra : (num -> color)
+\end{verbatim}
+\item[7)] linecap:
+\index{\verb"currentcap"}
+\glossary{\verb"currentcap : linecap"}
+\index{\verb"buttcap"}
+\glossary{\verb"buttcap : linecap"}
+\index{\verb"squarecap"}
+\glossary{\verb"squarecap : linecap"}
+\index{\verb"roundcap"}
+\glossary{\verb"roundcap : linecap"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+currentcap : linecap
+buttcap : linecap
+squarecap : linecap
+roundcap : linecap
+\end{verbatim}
+\item[8)] linejoin:
+\index{\verb"currentjoin"}
+\glossary{\verb"currentjoin : linejoin"}
+\index{\verb"beveljoin"}
+\glossary{\verb"beveljoin : linejoin"}
+\index{\verb"roundjoin"}
+\glossary{\verb"roundjoin : linejoin"}
+\index{\verb"miterjoin"}
+\glossary{\verb"miterjoin : linejoin"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+currentjoin : linejoin
+beveljoin : linejoin
+roundjoin : linejoin
+miterjoin : linejoin
+\end{verbatim}
+\item[9)] linestyle (abbreviation of \verb"num*linecap*linejoin*num list")
+\item[10)] fillstyle:
+\index{\verb"nzfill"}
+\glossary{\verb"nzfill : fillstyle"}
+\index{\verb"eofill"}
+\glossary{\verb"eofill : fillstyle"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+nzfill : fillstyle
+eofill : fillstyle
+\end{verbatim}
+\item[11)] form (abbreviation of \verb"num*num*string"):
+the \verb"string" is the filename of a bitmap, the two numbers are
+the width and the height of the bitmap.
+ 
+\item[12)] font:
+\index{\verb"font"}
+\glossary{\verb"font : (string -> font)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+font : (string -> font)
+\end{verbatim}
+\item[13)] stringstyle (abbreviation of \verb"font*num")
+\item[14)] text (abbreviation of \verb"string*stringstyle")
+\item[15)] figure:
+\index{\verb"stroke"}
+\glossary{\verb"stroke : (path * linestyle * color -> figure)"}
+\index{\verb"fill"}
+\glossary{\verb"fill : (path * fillstyle * color -> figure)"}
+\index{\verb"clip"}
+\glossary{\verb"clip : (path * clipstyle * figure -> figure)"}
+\index{\verb"bitmap"}
+\glossary{\verb"bitmap : ((num * num * string) * color -> figure)"}
+\index{\verb"shows"}
+\glossary{\verb"shows : (text * color -> figure)"}
+\index{\verb"transg"}
+\glossary{\verb"transg : (CTM * figure -> figure)"}
+\index{\verb"appends"}
+\glossary{\verb"appends : (figure list -> figure)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+stroke : (path * linestyle * color -> figure)
+fill : (path * fillstyle * color -> figure)
+clip : (path * clipstyle * figure -> figure)
+bitmap : ((num * num * string) * color -> figure)
+shows : (text * color -> figure)
+transg : (CTM * figure -> figure)
+appends : (figure list -> figure)
+\end{verbatim}
+\item[16)] tile (abbreviation of \verb"point*point*point*point*figure"):
+A tile is represented by two elements: the four reference points 
+and the figure.
+\end{itemize}
+
+\subsection{Current transformation matrix}
+\paragraph\ 
+\index{\verb"mk_CTM"}
+\glossary{\verb"mk_CTM : (num * num * num * num * num * num -> CTM)"}
+\index{\verb"prod_CTM"}
+\glossary{\verb"prod_CTM : (CTM -> CTM -> CTM)"}
+\index{\verb"inv_CTM"}
+\glossary{\verb"inv_CTM : (CTM -> CTM)"}
+\index{\verb"translation"}
+\glossary{\verb"translation : (num * num -> CTM)"}
+\index{\verb"scaling"}
+\glossary{\verb"scaling : (num * num -> CTM)"}
+\index{\verb"rotation"}
+\glossary{\verb"rotation : (num -> CTM)"}
+\index{\verb"transformation"}
+\glossary{\verb"transformation : (num * num -> num -> num * num -> CTM)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+mk_CTM : (num * num * num * num * num * num -> CTM)
+prod_CTM : (CTM -> CTM -> CTM)
+inv_CTM : (CTM -> CTM)
+translation : (num * num -> CTM)
+scaling : (num * num -> CTM)
+rotation : (num -> CTM)
+transformation : (num * num -> num -> num * num -> CTM)
+\end{verbatim}
+All these functions give a CTM as result.
+
+\subsection{Paths}
+\paragraph\ 
+\index{\verb"flat_path"}
+\glossary{\verb"flat_path : (path -> path)"}
+\index{\verb"translate_path"}
+\glossary{\verb"translate_path : (num * num -> path -> path)"}
+\index{\verb"scale_path"}
+\glossary{\verb"scale_path : (num * num -> path -> path)"}
+\index{\verb"rotate_path"}
+\glossary{\verb"rotate_path : (num -> path -> path)"}
+\index{\verb"prod_path"}
+\glossary{\verb"prod_path : (CTM -> path -> path)"}
+\index{\verb"transform_path"}
+\glossary{\verb"transform_path : (CTM -> path -> path)"}
+\index{\verb"append_path"}
+\glossary{\verb"append_path : (path -> path -> path)"}
+\index{\verb"prefix AP"}
+\glossary{\verb"prefix AP : (path * path -> path)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+flat_path : (path -> path)
+translate_path : (num * num -> path -> path)
+scale_path : (num * num -> path -> path)
+rotate_path : (num -> path -> path)
+prod_path : (CTM -> path -> path)
+transform_path : (CTM -> path -> path)
+append_path : (path -> path -> path)
+prefix AP : (path * path -> path)
+\end{verbatim}
+The transformation functions of paths 
+do not make calculus. Only \verb"flat_path" modifies a path and effects
+the calculation
+in CAML. \verb"append_path" creates a new path from two given paths. 
+
+There is an infix form of \verb"append_path": \verb"AP".
+
+\subsection{Figures}
+\paragraph\ 
+\index{\verb"flat_figure"}
+\glossary{\verb"flat_figure : (figure -> figure)"}
+\index{\verb"transform_figure"}
+\glossary{\verb"transform_figure : ((path -> path) -> figure -> figure)"}
+\index{\verb"scale_figure"}
+\glossary{\verb"scale_figure : (num * num -> figure -> figure)"}
+\index{\verb"rotate_figure"}
+\glossary{\verb"rotate_figure : (num -> figure -> figure)"}
+\index{\verb"translate_figure"}
+\glossary{\verb"translate_figure : (num * num -> figure -> figure)"}
+\index{\verb"append_figure"}
+\glossary{\verb"append_figure : (figure -> figure -> figure)"}
+\index{\verb"prefix AFIG"}
+\glossary{\verb"prefix AFIG : (figure * figure -> figure)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+flat_figure : (figure -> figure)
+transform_figure : ((path -> path) -> figure -> figure)
+scale_figure : (num * num -> figure -> figure)
+rotate_figure : (num -> figure -> figure)
+translate_figure : (num * num -> figure -> figure)
+append_figure : (figure -> figure -> figure)
+prefix AFIG : (figure * figure -> figure)
+\end{verbatim}
+The transformation functions of figures are effective only on the path of
+the figure (not on the linestyle). \verb"append_figure" creates a new figure
+from two other figures.
+
+There is an infix form of \verb"append_figure": \verb"AFIG".
+
+\subsection{Concatenation of figures}
+\paragraph\ 
+\index{\verb"transform_tile"}
+\glossary{\verb"transform_tile : (CTM -> tile -> tile)"}
+\index{\verb"append_tile"}
+\glossary{\verb"append_tile : (tile -> tile -> tile)"}
+\index{\verb"prefix ATILE"}
+\glossary{\verb"prefix ATILE : (tile * tile -> tile)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+transform_tile : (CTM -> tile -> tile)
+append_tile : (tile -> tile -> tile)
+prefix ATILE : (tile * tile -> tile)
+\end{verbatim}
+The first two points of a tile 
+define the oriented starting segment and the last two
+points define the oriented ending segment. \verb"transform_tile"
+modifies the figure and the four points for a tile. \verb"append_tile"
+transforms the second tile to concatenate it to the first tile. For that,
+\verb"append_tile" finds a transformation  to superpose the ending 
+segment of the first tile
+at the starting segment of the second tile, with a scale factor. Then 
+\verb"append_tile" makes the transformation
+ on the second tile:
+
+$<p1,p2,p3,p4,F1>~~ATILE~~<q1,q2,q3,q4,F2>$
+\\
+$ \rightarrow <p1,p2,T~q3,T~q4,F1~AFIG~(T F2)>$
+\\
+with $ATILE$ the function \verb"append_tile" on an infix form,
+     $AFIG$ the function \verb"append_figure" and T the transformation.
+
+\subsection{Display}
+\paragraph\ 
+\index{\verb"display_path"}
+\glossary{\verb"display_path : (path -> unit)"}
+\index{\verb"display_figure"}
+\glossary{\verb"display_figure : (figure -> unit)"}
+\index{\verb"display_tile"}
+\glossary{\verb"display_tile : (tile -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+display_path : (path -> unit)
+display_figure : (figure -> unit)
+display_tile : (tile -> unit)
+\end{verbatim}
+These three display functions don't need to know the PostScript 
+graphic state. They can be used in debug mode. You must open a PostScript
+channel (\verb"open_PS") before using a display function.
+\subsection{Examples}
+\paragraph\ 
+\begin{itemize}
+\item[1)]The first example shows a construction of simple figure:
+\begin{verbatim}
+#let cps_str_ex03 () =
+# let mkw f e n =
+#  let rec mkw' f l n =
+#   if n <= 0 then l else mkw' f (f (hd l)::l) (n-1) in
+#  mkw' f [e] n in
+# let p1 =
+#  cpat
+#    [moveto (couple (0,0)); rlineto (couple (1,0-0.09999999));
+#     rlineto (couple (0-0.09999999,0.2))] in
+# let fig1 = stroke (p1,(0.01,currentcap,currentjoin,[]),gra 0)
+# and fig2 = fill (p1,nzfill,gra 0.5) in
+# open_PS "cps_str_ex03";
+# (display_figure
+#   (transg (transformation (280,360) 0 (290,400),fig_int));
+#  close_PS ()
+#  where fig_int =
+#   it_list append_figure fig2 (mkw (rotate_figure 36) fig1 10))
+#;;
+Value cps_str_ex03 = <fun> : (unit -> ps_channel)
+\end{verbatim}
+\pictureps {cps_str_ex03.ps} {8cm} (b,c)
+\item[2)]The second example shows a symetric construction from a simple tile
+(a triangle including a filled circle):
+\begin{verbatim}
+#let cps_str_ex02 () =
+#let f1 =
+# (stroke
+#  (cpat[moveto(couple(0,0));lineto(couple(2,0));
+#        lineto(couple(0,1))],
+#   (0.01,currentcap,currentjoin,[]),gra 0))
+# AFIG
+# (fill (opat [arc (couple(0.3,0.3),0.2,0,360)],nzfill,gra 0.4))
+#in
+#let t1 = (couple(2.0,0.0),
+#          couple (0.0,1.0),
+#          couple (2,0),
+#          couple (0,0),f1)
+#in
+#let quart_final_tile = append_tile t1 t1
+#in
+#let demi_final_tile =
+#    append_tile quart_final_tile quart_final_tile
+#in
+#let final_tile = append_tile demi_final_tile demi_final_tile
+#in
+#
+#open_PS "cps_str_ex02";
+#display_tile
+# (transform_tile (mk_CTM (180,0,0,180,36,360)) final_tile);
+#close_PS();;
+Value cps_str_ex02 = <fun> : (unit -> ps_channel)
+\end{verbatim}
+\end{itemize}
+\pictureps {cps_str_ex02.ps} {8cm} (b,c)
+
+\subsection{Errors}
+\paragraph\ 
+The graphic state must be completly indicated. A very common error is
+``\verb"no currentpoint"'' when building a path.
+\begin{verbatim}
+#begin_debug_mode_PS();;
+true : bool
+
+#display_figure 
+#(stroke
+# (opat
+#  [lineto
+#   (couple (20,30))],
+#  (0.01,currentcap,currentjoin,[]),gra 0));;
+
+Evaluation Failed: Error in 20 30 lineto with [ 20 30 /lineto ( current point is undefined ) ]
+\end{verbatim}

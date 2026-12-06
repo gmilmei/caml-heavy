@@ -1,0 +1,124 @@
+CHANGES:
+--------
+We list here the main differences between this version and the V2-6.1 version.
+
+                         CORE LANGUAGE
+
+*** Numbers: arithmetic packages have been completely rewritten
+
+  Normal arithmetic mode uses integers (ranging -32767 +32767) and floatting
+point numbers.
+  This mode is the default or can be turned on using the pragma
+   #standard arith true;;
+
+  Extended arithmetic mode uses numbers (type num) which are arbitrary large
+rationals.
+  This mode can be turned on using the pragma
+   #standard arith false;;
+
+  This is the **** COMPATIBILITY MODE with V2-6.1 version **** as well
+
+  Overloading on numeric operations is obtained with the pragma
+  #arith overloading;;
+
+*** Pattern matching is extended
+    - Synonymous patterns are more general
+      (pattern as pattern instead of pattern as ident)
+    - "Or" patterns are implemented, for instance
+       function (1|2) -> 1 | _ -> 2
+    - Guards are available with syntax: pattern when expression -> expr
+      the clause is selected only if expression returns true
+    - Continue statments are possible using labelled matches:
+       function continuing one
+         3 -> continue one
+       | (1|2) -> 1
+       | _ -> 1
+     - Partial and unused matches are detected and can be forbidden
+       using the pragma #exhaustive matches true;;
+
+*** Overloading is now available, for instance
+    overload prefix + with add_int, add_float;;
+
+*** Loops are included as syntactic constructs of the language, for instance
+    for i = 10 down to 1 do print i done;;
+    You can escape from loops using the new keyword exit.
+
+*** Exceptions are now treated as ordinary values, for instance failure is
+    a constructor of type string -> exc
+    and reraise deseapeared (write instead with ... | reraise -> raise reraise)
+
+*** Basic type char exists syntax being `c` or `\010`. Numerous functions are
+    provided using chars. For instance
+    set_nth_char;;
+    <fun> : int * string * char -> unit
+
+
+*** New kinds of type declarations exist, such as
+
+    Extensible types (as is the "exc" type):
+      Declaration:
+      type extensible = Foo ...;;
+      Extension:
+      type extensible = ... Bar | Foobar;;
+
+    External types, used to interface CAML with other languages
+    type bar;;
+
+    **Experimental** annotated types can be tried, e.g.
+    type t = Man | Woman | Child (* Discriminant part: a sum type *)
+    within (* Common part: a record type *) {Name:string;Age:int};;
+    let sex = function Man -> "male"
+                     | Woman -> "female"
+                     | Child -> "not yet implemented";;
+    (see V3.1/Examples/lambda_annot.ml)
+
+*** Simple lexical macros have been added. They are declared using pragmas
+    and called using the ## character
+    #pragma let my_constant = "1";;
+    function ##my_constant -> ##my_constant + 1;;
+
+*** Grammars feature new tokens and in particular EOF.
+    Current file source positions of syntactic entities built during parsing
+    can be obtained with functions symbol_start and symbol_end
+    (see V3.1/Examples/lambda_annot.ml for an example)
+
+*** Many minor changes among which the boolean operations & and or which
+    become && and ||, the pointer comparison predicate (eq) exists as infix ==
+    and != (not eq), exponentiation is denoted by the infix **
+    (see the grammar files in the V3.1/src directory)
+
+
+                      INTERFACES AND LIBRARY
+
+*** There exists an X interface for most of the ports currently
+    available (see the test.ml program in lib_directory/X).
+
+*** A make facility for CAML is included in the X interface
+    (see the makefile.ml in lib_directory/X). For instance the test program
+    for the X interface is loaded (when CAML is called in the
+    directory lib_directory/X) using:
+    make ('Core "test");;
+    Then evaluating
+    test"";;
+
+*** A printf grammar in the spirit of C is provided.
+    <:printf<"%s %d oui %s %c non", "pour", 1, "pour",`1`>>;;
+
+
+*** Structured input output is done using "extern_channel"s and dynamic values
+    and the speed of the extern primitive has been improved.
+
+*** A new help function named find_function, try for instance
+    find_function <:gtype<'a -> 'b>>;;
+    A new package had been added in directory user_lib/FIND_IN_LIB to look
+    for functions from their types up to isomorphism (see the Makefile
+    in user_lib/FIND_IN_LIB to install it, then you can use the function
+    search_iso)
+
+*** A man utility for CAML is under development. Try
+    man "add_int";;
+    or camlman add_int using the command provided in the V3.1 directory.
+
+*** An **experimental** automatic generation package for pretty-printers (from
+    the corresponding annotated grammar) has been developped
+    (see V3.1/Examples/lambda.ml for an example)

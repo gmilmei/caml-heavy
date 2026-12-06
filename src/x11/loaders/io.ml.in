@@ -1,0 +1,7 @@
+load_external (@DIRECTORY@ ^ "/xlib.so");;
+load (@DIRECTORY@ ^ "/time");;
+let def_C_fun (name, typ) = define_external_function (name, typ, "_ML_" ^ name);;
+type fd_set;;
+type XPoint;;
+def_C_fun ("alloc_fd_set", <:CAML:Type<C_Void -> fd_set>>);;
+load (@DIRECTORY@ ^ "/ddr_io");;

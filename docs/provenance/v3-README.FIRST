@@ -1,0 +1,129 @@
+This directory contains the CAML V3.1 distribution for various machines.
+
+File BUGS_FIXES list one line explanations about bugs and the time when the 
+fixes have been included into the archive.
+
+File CHANGES gives some ideas of the new features of this version, and 
+differences with the previous ones.
+
+What you have to do:
+--------------------
+
+1. ftp commands:
+
+  binary
+  get README.FIRST
+  get common.tar.Z
+  get install-common
+
+That is download (in binary mode) the common files common.tar.Z and
+install-common.
+
+2. ftp commands to download the <your machine architecture> specific files
+
+  get <your machine architecture>.tar.Z
+  get install-<your machine architecture>
+
+           e.g. for a sun4 architecture:
+            get sun4.tar.Z
+            get install-sun4
+
+Possible machine architectures are:
+    decstation (decstation 3200 or 5000)
+
+    sun4 (sparc processor)
+    sun3OS3 (sun 3/* with sun OS release 3.x)
+    sun3OS4 (sun 3/* with sun OS release 4.x)
+
+    sony (NEWS with 68xxx processor)
+    sonyr3000 (NEWS with mips R3000 processor)
+
+    macaux (macintosh II, SE/30, ... with A/UX 2.0)
+
+    apollo (with 68xxx processor)
+
+    vaxunix (Dec vax running under Unix)
+
+2.5 Documentation
+    If you want on-line documentation
+    get man.tar.Z
+    get install-man
+
+    If you want the documentation on CAML arithmetic (150 pages)
+    as a compressed Post-script file
+    get doc_arith.tar.Z
+
+(* NOT YET AVAILABLE
+    If you want the reference manual (dvi files)
+    get manual.tar.Z
+    get install-manual
+
+    If you like to get the both:
+    get doc.tar.Z
+    get install-doc
+*)
+That's the end of ftp commands.
+
+3. You now have to install CAML on your machine.
+
+a) Execute
+
+ chmod +x install-*
+
+b) run the `install-<your machine architecture>' script that you've just
+ downloaded, providing the name of the directory name where you want to
+ install CAML
+
+ e.g. for sun4 architecture if you want to install CAML in the directory
+ /usr/local/caml:
+
+  install-sun4 /usr/local/caml
+
+  Note that:
+     -- common.tar.Z and install-common are necessary to install the part
+     common to all CAML ports.
+
+     -- (not yet available) doc.tar.Z contains the CAML documentation
+        (downloading and installation are optional).
+
+     -- Other files are specific to particular ports.
+
+     SIZES:
+     ------
+     common stuff: 8 Mbytes
+     documentation (optional installation): 6 Mbytes
+     machine specific stuff (per machine): 10 Mbytes
+
+     In other words, a minimal installation (no documentation) takes less
+     than 20 Mbytes.
+
+
+c) Follow the instructions given at the end of this phase. That is
+
+   1) Change to directory V3.1
+
+   2) Read the README file and execute the proper "make install" command.
+
+   3) Copy the "caml.<machine>.toinstall" command where you want it to be
+      placed (name it `caml') e.g. in /usr/local/bin/caml.
+
+   4) Rehash (if your shell is [t]csh), and try it. Notice that the ``big''
+      version of CAML (if it has been installed) is called using the same
+      command with the ``-big'' option (that is: caml -big).
+
+IN CASE OF PROBLEMS:
+====================
+Mail to weis@margaux.inria.fr
+
+
+MAILING LIST:
+=============
+There exists a mailing list of users of the Caml and Caml Light
+systems developed at INRIA. The purpose of this list is to share
+experience, exchange ideas (and even code), and report on applications
+of the Caml language. This list is moderated and messages can be
+written in English or in French.  If you wish to subscribe to this
+list, please send a message (including your email address) to:
+
+                caml-list-request@margaux.inria.fr
+

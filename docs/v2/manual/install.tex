@@ -1,0 +1,152 @@
+%\documentstyle[11pt,vaxfullpage,titlepage]{book}
+%\pagestyle{headings}
+%\makeindex
+%\makeglossary
+%
+%%============================================================================
+%
+%
+%\begin{document}
+\chapter{Installing CAML}
+\index{Installation}
+
+
+The installation of CAML supposes that your machine possesses the following
+directories:
+
+\begin{tabular}{ll}
+\verb"/usr/local" & to put CAML \\
+\verb"/usr/local/bin" & to put the \verb"caml" command
+\end{tabular}
+
+The distribution tape contains directories \verb"V2-6.1"
+(CAML) and \verb"Exemples" (CAML examples).
+
+V2-6.1 is divided in:
+\begin{itemize}
+\item the files used to create the initial core image of the CAML system (\verb"camlisp" directory)
+\item object files of the CAML system (\verb"lo" directory)
+\item object files of the CAML library (\verb"lib" directory)
+\item file prelude.ml in \verb"src"
+\item Yacc interface (\verb"camlyacc" directory)
+\item CAML documentation (\verb"doc") and its \verb|makefile|'s.
+%\item
+%emacs packages (\verb"emacs/caml_emacs_pro", \verb"emacs*.ML")
+\end{itemize}
+
+\verb"Exemples" is composed of examples files (\verb"Exemples/*.ml").
+\par\noindent
+\begin{bf}
+Beware :
+\end{bf}
+
+\par\noindent
+\verb"--" these files are not necessarily up-to-date (from a
+syntactical point of view)!!
+The reference should be instead prelude.ml (together with examples
+in the CAML Primer and the CAML Reference Manual).
+
+To install CAML:
+\par\noindent
+Read the tape on a disk where you have room enough to contain the whole system
+(10 Megabytes would be enough).
+If it is possible to do it in /usr/local, do it: installation will be a bit
+simpler.
+To do so, execute:
+
+\begin{verbatim}
+% cd /usr/local
+% su (to be able to write in /usr/local)
+Password:
+# mkdir caml (or make a symbolic link to a directory
+  on a partition where there is more room)
+# chown <your usual login name> caml
+# chgrp <your group> caml
+# chmod 755 caml
+# exit (or ^D) to quit su mode
+% cd caml
+% tar xv[OPTION]
+% cd V2-6.1
+\end{verbatim}
+
+The \verb"tar xv" command will work on a VAX. For a SUN tape, execute
+\verb"tar xvf /dev/rst0".
+
+Now, supposing that your machine type is \verb"sun"
+(should be either \verb"vax" or \verb"sun"),
+just execute \verb"./caml_install": it will ask you some questions.
+
+If you have read the tape in \verb"/usr/local/caml" installation looks like:
+\begin{verbatim}
+% cd <where you read the tape (/usr/local/caml in this case)>/V2-6.1
+% ./caml_install
+For what machine (vax or sun; default is sun)? 
+Ok for sun
+Put the caml command in (default is /usr/local/bin): /tmp
+Moving old caml command into caml.old
+System directory already installed.
+Done.
+In case of problem when trying to run caml, try:
+cd /usr/local/caml/V2-6.1; make TYPEMACHINE=sun caml
+% /tmp/caml
+   CAML (sun) (V 2-6.1) by INRIA Fri Nov 24 1989
+
+#quit();;
+A bientot ...
+\end{verbatim}
+If everything seems to work, installation is done. Otherwise, do the
+following (summarized by the last message of the \verb"./caml_install"
+above):
+\begin{itemize}
+\item
+\verb"cd /usr/local/caml/V2-6.1" and then
+\item
+either use the ``make'' command with ``TYPEMACHINE={\em yourmachine}'' as first argument or
+\item
+\begin{itemize}
+\item
+check the \verb"TYPEMACHINE" variable of \verb"Makefile" is your machine
+(should be either \verb"vax" or \verb"sun")
+\item
+then check the \verb"TYPEMACHINE" variable of \\
+\verb"camlisp/$TYPEMACHINE/Makefile"
+(should be the same in both files)
+\end{itemize}
+\item then try:
+\begin{verbatim}
+% make
+\end{verbatim}
+
+\end{itemize}
+
+It takes quite a long time to build core images, so be patient.
+
+Once CAML is installed, you might have to ``rehash'' to let your shell know
+how to access the ``caml'' command (will work only if you have
+the path of the caml command
+in your \verb"PATH" environment variable). Do it by executing (csh and tcsh only):
+\begin{verbatim}
+% rehash
+\end{verbatim}
+
+Emacs packages are not distributed.
+
+%In your \verb"$HOME/.emacs_pro", maybe after defining default value of some
+%flags, load \verb"emacs/caml_emacs_pro" i.e. insert the following line:
+%
+%\begin{verbatim}
+%(error-occurred (load "/usr/local/caml/V2-6.1/emacs/caml_emacs_pro"))
+%\end{verbatim}
+%
+%Then, add commands to modify the created environment by that line.
+%
+
+In case of ``shell problem'' while installing CAML, it might be useful
+(depending on which version of make you are using) to set the global shell
+environment variable \verb"SHELL" to \verb"/bin/sh".
+
+In case of bug concerning CAML installation, fill in a copy of the ``bug report''
+document you had with the distribution tape and send it to the company which
+distributes the CAML system.
+
+%\end{document}

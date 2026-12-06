@@ -1,0 +1,59 @@
+\chapter{Persistent objects}
+\label{persistent}
+\index{Persistent objects}
+\paragraph\ 
+It is possible to save CAML values into external memory.  The values have to
+be of type \verb"dyn" (cf. chapter \ref{dynamics}). They may also be read
+from external memory.
+
+{\bf This is an experimental package}: the functions described below may be
+quite slow in presence of very large data structures.
+
+\section{Saving persistent objects}
+\label{extern}
+\paragraph\ 
+The fonction \verb"extern" takes as argument  a file name and a dynamic value 
+and writes the dynamic value into the specified file with ``\verb".obj"''
+suffix appended.
+\begin{caml_primitive}
+extern
+\end{caml_primitive}
+
+As an example:
+\begin{caml_example}
+extern "/tmp/mylist" (dynamic (interval 0 5));;
+probe_file "/tmp/mylist.obj";;
+\end{caml_example}
+The \verb"extern" function fails when:
+\begin{itemize}
+\item the file cannot be written
+\item one attempts to save either functional values or non complety
+evaluated (lazy) data structures.
+\end{itemize}
+
+The \verb"extern" function saves a value and preserves its sharing: shared
+substructures are still shared after restoring them in a core image. It
+saves also type information about the \verb"extern"-ed value and the
+consistence of that information is checked when the persistent object in
+restored. This type information is similar to the import statement of a
+module and the verification acts as checking the legality of that statement.
+
+\section{Restoring persistent objects}
+\label{intern}
+\paragraph\ 
+The function \verb"intern" takes as argument a file name (without \verb".obj"
+extension) and returns a dynamic value.
+\begin{caml_primitive}
+intern
+\end{caml_primitive}
+As an example:
+\begin{caml_example}
+intern "/tmp/mylist";;
+\end{caml_example}
+The \verb"intern" function fails when:
+\begin{itemize}
+\item the specified file does not exist or is unreadable;
+\item the specified file has not been created by the \verb"extern" function;
+\item the internal types of the objects do not exist in the current session
+or do not have the same definition.
+\end{itemize}

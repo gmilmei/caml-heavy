@@ -1,0 +1,27 @@
+; One shared library, with a separate descriptor and literal table per module.
+; Keep these adapters interpreted until native code relocation has finished.
+(setq #:system:read-case-flag t)
+(defvar #:caml:base-loader-active t)
+(de #:caml:base-loader-link ()
+  (remfn '#:caml:base-dlopen)
+  (defextern #:caml:base-dlopen (string fix) t "dlopen")
+  (unless (#:caml:base-dlopen
+            (catenate (string (getenv "CAML_SESSION_ROOT")) "/build/session-runtime.so") 258)
+    (error 'base-loader "cannot load native module registry" ()))
+  (mapc 'remfn '(#:caml:module-open #:caml:module-check #:caml:module-literals
+                 #:caml:module-bind #:caml:module-binding #:caml:module-error))
+  (defextern #:caml:module-open (string string) fix "caml_session_module_open")
+  (defextern #:caml:module-check (fix string) fix "caml_session_module_check")
+  (defextern #:caml:module-literals (fix t) fix "caml_session_module_literals")
+  (defextern #:caml:module-bind (fix t fix) fix "caml_session_module_bind")
+  (defextern #:caml:module-binding (t) t "caml_session_module_binding")
+  (defextern #:caml:module-error () string "caml_session_loader_error"))
+(#:caml:base-loader-link)
+(mapc 'remfn '(gell-open gell-check gell-literals gell-bind gell-binding gell-error))
+(de gell-open (path descriptor)
+  (let ((id (#:caml:module-open path descriptor))) (when (gt id 0) id)))
+(de gell-check (id stamp) (when (eq (#:caml:module-check id stamp) 1) id))
+(de gell-literals (id literals) (when (eq (#:caml:module-literals id literals) 1) id))
+(de gell-bind (id function index) (when (eq (#:caml:module-bind id function index) 1) id))
+(de gell-binding (function) (#:caml:module-binding function))
+(de gell-error () (#:caml:module-error))

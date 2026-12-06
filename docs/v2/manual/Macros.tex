@@ -1,0 +1,313 @@
+\chapter{Macros}
+\index{Macros}
+\label{macros}
+
+\section{The tools of macro-evaluation}
+\paragraph\ 
+Macros are the natural way of extending the syntax of a language without
+changing its parser's definition. Macros are programs dealing with abstract
+syntax, and the parser is in charge of evaluate macro-programs.
+
+CAML provides the tools necessary to implement naturally macros and
+macro-evaluation. These tools are:
+\begin{itemize}
+\item grammar definitions: the syntax of CAML itself is available to the user,
+\item and evaluation functions: they permit to evaluate pieces of abstract
+syntax into values.
+\end{itemize}
+
+CAML possesses two syntaxes:  \verb"Caml" and \verb"CAML".  \verb"Caml" is a
+syntax for values (it is indeed the one into which you write your programs).
+It possesses escapes through the \verb"#" sign.  These escapes wait for CAML
+concrete expressions (resp.  patterns, etc.)  and attempt to macro-evaluate
+them into CAML values of type \verb"ML" (resp.  \verb"MLpat" etc.)  which
+are types of CAML abstract syntax trees.  These escapes implement
+macro-calls.
+
+The \verb"CAML" syntax is the version ``for programs'' of \verb"Caml". It
+has the same syntax for escapes, but these escapes are not evaluated.
+
+Examples:
+\small
+\begin{caml_example}
+<:Caml:Expr<let x=1 in x+y>>;;
+<:CAML:Expr<let x=1 in x+y>>;;
+let Z = <:Caml:Expr<x'+y'>> in <:Caml:Expr<x+y+#Z>>;;
+let Z = <:Caml:Expr<x'+y'>> in <:CAML:Expr<x+y+#Z>>;;
+\end{caml_example}
+\normalsize
+In the two first phrases, although the grammars \verb"Caml" and \verb"CAML"
+are different grammars, they return the same result in this case.
+In the two last phrases,
+we notice the different escape mechanisms in \verb"CAML" and \verb"Caml":
+\verb"Z" has been evaluated in two different environments.
+
+The grammar \verb"Caml" evaluates its escapes, and does it in a special
+environment called {\em environment of pragmas}. Escapes from \verb"CAML"
+are of the same nature than escapes from any grammar for programs to the
+CAML toplevel parser.
+
+\section{Environment of Pragmas}
+\paragraph\ 
+The environment of pragmas is the environment where macros have to be
+defined in order to be used in the CAML toplevel grammar (i.e. the \verb"Caml"
+grammar). This environment is accessible through the \verb"#pragma" or \verb"#"
+keywords.
+\small
+\begin{caml_example}
+#pragma let SYS_V = false and BERKELEY = true;;
+#pragma let BANNER =
+            if SYS_V then <:Caml:Expr<"(System V)">>
+            else <:Caml:Expr<"(Berkeley)">>;;
+let max_file_name_length =
+    #(if SYS_V then <:Caml:Expr<14>>
+      if BERKELEY then <:Caml:Expr<1/0>>
+      else failwith "Unknown UNIX system");;
+\end{caml_example}
+\normalsize
+Identifiers \verb"SYS_V" and \verb"BERKELEY" are bound in the pragmas
+environment to boolean values and looked up in that environment
+during the evaluation of the conditional while the CAML parser is working.
+The conditional tests their values and returns pieces of CAML abstract
+syntax which is inserted in the output of the CAML parser. The result of the
+parser may be consulted by using the pretty-printer:
+\small
+\begin{caml_phrase}
+pretty();;
+let max_file_name_length =
+    #(if SYS_V then <:Caml:Expr<14>>
+      if BERKELEY then <:Caml:Expr<1/0>>
+      else failwith "Unknown UNIX system");;
+\end{caml_phrase}
+\normalsize
+Macro definitions and macro expressions may be arbitrary complex and the
+whole expressive power of the language may be used. As an example, the
+following \verb"MAP" function macro-expands calls of a function over a list of
+arguments:
+\small
+\begin{caml_example}
+#set default grammar CAML:Expr;;
+#pragma let APP = fun f x -> <<#f #x>>;;
+#pragma
+    let rec MAP f =
+        function (<<[]>> as S) -> S
+               | <<#x::#L>> -> <<(#f #x)::#(MAP f L)>>
+               | MLlist(x,L) -> MLlist(APP f x,map (APP f) L)
+               | S -> <<map #f #S>>;;
+\end{caml_example}
+\normalsize
+We are now ready to see macro calls to \verb"MAP":
+\small
+\begin{caml_phrase}
+pretty();;
+let from_2_to_10 =
+    let l1 = #(MAP <<succ>> <<[1;2;3]>>) in
+    let l2 = #(MAP <<succ>> <<4::5::6::(map (add 5) l1)>>)
+    in l1@l2;;
+\end{caml_phrase}
+\normalsize
+and to evaluate the declaration:
+\small
+\begin{caml_example}
+let from_2_to_10 =
+    let l1 = #(MAP <<succ>> <<[1;2;3]>>) in
+    let l2 = #(MAP <<succ>> <<4::5::6::(map (add 5) l1)>>)
+    in l1@l2;;
+\end{caml_example}
+\normalsize
+
+\section{Macro Calls}
+\paragraph\ 
+Macro calls may be written everywhere an expression is legal. In this case,
+the expression which is macro evaluated must return values of type
+\verb"ML". It is also possible to write macro calls in patterns (the type
+must then be \verb"MLpat") in type definitions, functions
+defined by cases, and grammar definitions.
+
+All macro calls have the following syntax:
+\begin{quote}
+``\verb"#"'' \syncat{Caml Expression0}
+\end{quote}
+such as \verb"#SYS_V" or \verb"#(check_system SYS_V)".
+
+Macro calls may occur at the same place as:
+\begin{itemize}
+\item \syncat{Caml Expression0}
+and must be of type \verb"ML".\\
+For example:
+\small
+\begin{caml_phrase}
+pretty();;
+print_string #BANNER; print_newline();;
+\end{caml_phrase}
+\normalsize
+\small
+\begin{caml_phrase}
+pretty();;
+1+ #(if SYS_V then <<0>> else <<1>>);;
+\end{caml_phrase}
+\normalsize
+
+\item \syncat{Caml Pattern0}
+and must be of type \verb"MLpat".\\
+For example:
+\small
+\begin{caml_phrase}
+pretty();;
+let is_banner =
+    function #(if SYS_V then <:Caml:Pat<"(System V)">>
+               else <:Caml:Pat<"(Berkeley)">>) -> true
+           | _ -> false;;
+\end{caml_phrase}
+\normalsize
+\end{itemize}
+
+\begin{itemize}
+\item an item of a type definition (except the first one) and must return
+values of type \verb"MLconstruct list" (resp. \verb"MLlabel list") in case of a sum type
+(resp. record type).\\
+For example:
+\small
+\begin{caml_phrase}
+pretty();;
+type directory_elem =
+    Regular_file of string * ancesters
+  | Directory of string * (directory_elem list) * ancesters
+ #| (if not SYS_V
+     then <:Caml:Constr<
+            Symbolic_link of string *
+                             directory_elem * ancesters>>
+     else [])
+
+and ancesters =
+  { Father_dirs: (string * (directory_elem list)) list
+ #;(if not SYS_V
+    then <:Caml:Labl<Father_symbolinks:
+                        (string * directory elem) list>>
+    else [])}
+;;
+\end{caml_phrase}
+\normalsize
+
+\item match rule (except the first one) and must return values of type \verb"(MLpat * ML)
+list".\\
+For example:
+\small
+\begin{caml_phrase}
+pretty();;
+let truncate_file_names =
+  function Regular_file (name,ancs) ->
+            Regular_file (sub_string name 0 max_file_name_length,
+                          map truncate_file_names ancs)
+         | Directory (name,elems) ->
+            Directory (sub_string name 0 max_file_name_length,
+                       map truncate_file_names elems)
+        #|(if SYS_V then []
+           else [ <:Caml:Pat<Symbolic_link f>>,
+                  <:Caml:Expr<Symbolic_link
+                              (truncate_file_names f)>>])
+;;
+\end{caml_phrase}
+\normalsize
+\end{itemize}
+
+\begin{itemize}
+\item type constraint and must return values of type \verb"MLtype".\\
+For example:
+\small
+\begin{caml_phrase}
+pretty();;
+let length_of_file_name s =
+    (length_string s #:(if SYS_V then <:Caml:Type<int>>
+                        else <:Caml:Type<num>>))
+;;
+\end{caml_phrase}
+\normalsize
+
+\item non terminal definition (except the first one) and must return values
+of type \verb"Grammar_rule list".\\
+
+\item grammar sort and must return one of the following values:
+\begin{itemize}
+\item \verb~"values"~ in order to specify a grammar for values,
+\item \verb~"programs"~ for a grammar for programs.
+\end{itemize}
+
+\item grammar name in a grammar definition and must return a value of type
+\verb"string" (beware: the value must represent a valid CAML identifier).
+
+\end{itemize}
+
+\section{Macros and Grammars}
+\paragraph\ 
+Macros and grammars fit well together to extend the CAML syntax in order to
+have new constructs. The realization of such extensions may be easy in case
+of very simple extensions and become quickly very hard. Here is an example
+of definition of such an extension.
+
+This extension intends to replace the following CAML syntactic construct:
+\small
+\begin{verbatim}
+if test1 then result1
+if test2 then result2
+        .
+        .
+        .
+else resultN
+\end{verbatim}
+\normalsize
+where the last line is optional. The new construct looks like:
+\small
+\begin{verbatim}
+  test1 -> result1
+| test2 -> result2
+        .
+        .
+        .
+| _ -> resultN
+\end{verbatim}
+\normalsize
+where the last line is also optional.
+
+The extension consists in a grammar \verb"cond" which will be used as a
+macro. The following module contains only the grammar definition and exports
+nothing: its loading has the side-effect of adding a new grammar in the CAML
+toplevel.
+\small
+\begin{caml_example}
+module Cond;;
+grammar for values cond =
+rule entry top =
+    parse Expr c; Literal "->"; Expr t; tope e
+          -> <:CAML:Expr< if #c then #t else #e >>
+and tope = 
+    parse Literal "|"; Expr c; Literal "->"; Expr t; tope e
+          -> <:CAML:Expr< if #c then #t else #e >>
+        | Literal "|"; Literal "_"; Literal "->"; Expr e -> e
+        | -> <:Caml:Expr< () >>
+and Expr =
+    parse {parse_caml_expr()} e -> e
+;;
+end module;;
+\end{caml_example}
+\normalsize
+We are now ready to use this grammar as shown in the following phrases:
+\begin{caml_phrase}
+pretty();;
+let test x =
+   #<:cond< x=n   -> 0
+          | x=n+1 -> 1
+          | x=n+2 -> 2
+          | x=n+3 -> 3
+          | _     -> -1
+          >>;;
+\end{caml_phrase}
+\begin{caml_phrase}
+pretty();;
+let test x =
+   #<:cond< x=n   -> message "0"
+          | x=n+1 -> message "1"
+          | x=n+2 -> message "2"
+          | x=n+3 -> message "3"
+          >>;;
+\end{caml_phrase}

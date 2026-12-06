@@ -1,0 +1,232 @@
+
+\newcommand{\usc}[2]{\condmath{{#1}_{#2}}}
+\newcommand{\OR}{\condmath{\mid}}
+\def\fleche{\condmath{\rightarrow}}
+\def\=>{\condmath{\rightarrow\!\!\!\rightarrow}}
+\def\fullyreducesto{\condmath{\rightarrow\!\!\!\rightarrow|}}
+\newcommand{\Rewrites}[1]{\condmath{\stackrel{#1}{\longrightarrow}}}
+\newcommand{\Rewriteq}[1]{\condmath{{\stackrel{#1}{\longrightarrow}}_=}}
+\newcommand{\Rewriten}[1]{\condmath{\stackrel{#1}{\=>}}}
+\newcommand{\Fullyreducesto}[1]{\condmath{\stackrel{#1}{\fullyreducesto}}}
+\newcommand{\isEqualto}[1]{\condmath{=_{#1}}}
+\def\l{\condmath{\lambda}}
+\def\SUBST{\seqsubst{\usc{x}{1}}{\usc{u}{1}}{\usc{x}{n}}{\usc{u}{n}}}
+\newcommand{\abs}[2]{\condmath{\l {#1}.{#2}}}
+\newcommand{\app}[2]{\condmath{{#1}{#2}}}
+\newcommand{\FV}[1]{FV(#1)}
+\newcommand{\isFV}[2]{#1\condmath{\in}\FV{#2}}
+\newcommand{\isnotFV}[2]{#1\condmath{\not\in}\FV{#2}}
+\newcommand{\varSeqon}[2]{\ntuple{#1}{,}{1}{#2}}
+\newcommand{\varSeqnm}[3]{\ntuple{#1}{,}{#2}{#3}}
+\newcommand{\coresubst}[2]{#2/#1}
+\newcommand{\subst}[2]{\condmath{[}\coresubst{#1}{#2}\condmath{]}}
+\newcommand{\seqsubst}[4]{
+                                \condmath{[}
+                                \coresubst{#1}{#2},
+                                \condmath{\ldots},
+                                \coresubst{#3}{#4}
+                                \condmath{]}
+                         }
+\newcommand{\lambseq}[4]{\condmath{\lambda{\mbox{x}}_{#1}:{\mbox{#3}}_{#1}.\dots\lambda{\mbox{x}}_{#2}:{\mbox{#3}}_{#2}.\mbox{#4}}}
+\newcommand{\varseq}[4]{\condmath{\mbox{#1}_{#3}:{\mbox{#2}}_{#3},\ldots ,{\mbox{#1}}_{#4}:{\mbox{#2}}_{#4}}}
+\newcommand{\ARR}[2]{\condmath{{#1}\rightarrow{#2}}}
+\def\Lbind{\condmath{\Lambda}}
+\def\Xa{X}
+\def\Xb{Y}
+\def\Xc{Z}
+\def\Xd{W}
+\def\Ta{A}
+\def\Tb{B}
+\def\Tc{C}
+\def\Td{D}
+\def\Te{E}
+\def\Tf{F}
+\def\Tg{G}
+\def\Th{H}
+\def\Tt{T}
+\newcommand{\ALL}[2]{\condmath{\forall { #1}.{ #2}}}
+\newcommand{\Abs}[2]{\condmath{\Lbind  { #1}.{ #2}}}
+\newcommand{\App}[2]{\condmath{{ #1}[{ #2}]}}
+\newcommand{\Tsubst}[2]{{\condmath{[}\coresubst{#1}{#2}\condmath{]}}}
+\newcommand{\TypeVarSeq}{\condmath{\Xa, \Xb, \dots }}
+\newcommand{\cntxt}[1]{\mbox{C$[\mbox{#1}]$}}
+\newcommand{\Cntxt}{\cntxt{$\,$}}
+\newcommand{\IsequalF}{\isEqualto{\beta^2\eta^2}}
+\newcommand{\IsequalL}{\isEqualto{\beta\eta}}
+
+\newcommand{\ntuple}[4]{\mbox{$\mbox{#1}_#3$\mbox{#2} \dots $\mbox{#1}_#4$}}
+\newcommand{\ntuplematched}[6]{{\ntuple{#1}{#3}{#5}{#6}} #3 #4 {\mbox{#2} \dots\mbox{#2}}}
+\newcommand{\seqonen}[3]{\ntuple{#1}{#2}{1}{#3}}
+\newcommand{\seqonenmatched}[5]{\ntuplematched{#1}{#2}{#3}{#4}{1}{#5}}
+\def\top{\condmath{\ast}}
+\newcommand{\Lbh}{\condmath{\lambda^1\beta\eta }}           
+\newcommand{\Lsp}{\condmath{\lambda^1\beta\eta\pi }}        
+\newcommand{\Lt}{\condmath{\lambda^1\beta\eta\ast }}        
+\newcommand{\Lspt}{\condmath{\lambda^1\beta\eta\pi\ast }}   
+\newcommand{\Fbh}{\condmath{\lambda^2\beta\eta }}           
+\newcommand{\Fsp}{\condmath{\lambda^2\beta\eta\pi }}        
+\newcommand{\Ft}{\condmath{\lambda^2\beta\eta\ast }}        
+\newcommand{\Fspt}{\condmath{\lambda^2\beta\eta\pi\ast }}   
+\newcommand{\terminal}{{\bf T}}                                     
+\newcommand{\terminalscript}{{\bf T}}                               
+\newcommand{\pair}[2]{\condmath{\langle{#1}, {#2}\rangle}}  
+\newcommand{\p}[2]{\condmath{\mbox{p}_{#1}}{#2}}                
+\newcommand{\PROD}[2]{\condmath{{#1}\times{#2}}}            
+ 
+\newcommand{\TopTerm}[1]{{\it rep\/}({#1})}                      
+\newcommand{\TopType}{\condmath{Iso(\terminal)}}                 
+\newcommand{\isTopType}[1]{{#1} \condmath{\in \TopType}}         
+\newcommand{\isnotTopType}[1]{{#1} \condmath{\not\in \TopType}}  
+\newcommand{\isTopTerm}[2]{{#1}:{#2} and \isTopType{#2}}         
+\newcommand{\BETA}{\condmath{\beta}}
+\newcommand{\ETA}{\condmath{\eta}}
+\newcommand{\PIBETA}{\condmath{\pi}}
+\newcommand{\PIETA}{\condmath{SP}}
+\newcommand{\TOP}{\condmath{top}}
+\newcommand{\GENTOP}{{\it gentop}}
+\newcommand{\PIHTOPONE}{\condmath{SP_{top}}}
+\newcommand{\PIHTOPTWO}{\condmath{SP_{top}}}
+\newcommand{\ETATOP}{\condmath{\eta_{top}}}
+\newcommand{\SNDBETA}{\condmath{\beta^2}}
+\newcommand{\SNDETA}{\condmath{\eta^2}}
+\newcommand{\topnf}[1]{\condmath{\mbox{(#1)}^T}}
+\newcommand{\etalike}{{\it eta-like}}
+\newcommand{\toplike}{{\it \TOP-like}}
+\newcommand{\red}[1]{\mbox{$RED_{#1}$}}
+\newcommand{\reducible}[2]{{#1} \mbox{$\in$} \red{#2}}
+\newcommand{\SN}[1]{{#1} is strongly normalisable}
+\newcommand{\lgth}[1]{\mbox{$\nu$({#1})}}
+\newcommand{\TopRed}{CR4}
+\newcommand{\redpa}[3]{\mbox{$RED_{#1}[#2/#3]$}}
+\newcommand{\redpb}[5]{\mbox{$RED_{#1}[#2/#3, #4/#5]$}}
+\newcommand{\Vec}[1]{\overrightarrow{#1}}
+\def\Fless{$F_{\leq}$}
+\def\lb{\lbrack}
+\def\rb{\rbrack}
+\newcommand{\rewrites}{\Rewrites{\beta\eta\pi\ast}}
+\newcommand{\rewtop}{\Rewrites{\terminal}}
+\newcommand{\rewriteq}{\Rewriteq{\beta\eta\pi\ast}}
+\newcommand{\reweqtop}{\Rewriteq{\terminal}}
+\newcommand{\rewriteN}{\Rewriten{\beta\eta\pi\ast}}
+\newcommand{\rewNtop}{\Rewriten{\terminal}}
+\newcommand{\isequalto}{\isEqualto{\beta\eta\pi\ast}}
+\newcommand{\Isequalto}{\isEqualto{\beta^2\eta^2\pi\ast}}
+\newcommand{\rewritesnosp}{\Rewrites{\beta\eta\ast}}
+\newcommand{\REWRITES}{\Rewrites{\beta^2\eta^2\pi\ast}}
+\newcommand{\REWRITESNOSP}{\Rewrites{\beta^2\eta^2\ast}}
+\newcommand{\REWRITESrestr}{\Rewrites{\beta\eta^2\pi\ast}}
+\newcommand{\REWRITESNOSPrestr}{\Rewrites{\beta\eta^2\ast}}
+\newcommand \pr[2] {\shortstack{{\strut $#1$} \\ 
+                    \mbox{}\hrulefill\mbox{}\\
+                     {\strut $#2$}}}
+\newcommand \prr[3] {\shortstack{{\strut $#1$} \\ 
+                    \mbox{}\hrulefill\makebox[0in][l]{$\;$#3}\\
+                     {\strut $#2$}}}
+\newenvironment{rules}{\begin{list}{}{\itemindent.3in\labelwidth0in\labelsep10pt\parskip0pt\partopsep0pt\itemsep0pt\topsep0pt\leftmargin0pt}}{\end{list}}
+\def\piripi{\par} 
+\newenvironment{bodydouble}[1]{\endgraf\noindent {\bf #1}\em}{\endgraf}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{notation}[theorem]{Notation}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{rem}[theorem]{}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{criterion}[theorem]{Criterion}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{exmpl}[theorem]{Example}
+\newenvironment{example}{\begin{exmpl}\em}{$\qed$\end{exmpl}}
+\newenvironment{tinyexample}{\begin{exmpl}\em\twocolscond{\footnotesize\endgraf\smallskip}{\endgraf}}{$\qed$\end{exmpl}}
+\newtheorem{defn}[theorem]{Definition}
+\newenvironment{definition}{\begin{dfntn}\em}{$\qed$\end{dfntn}}
+\newtheorem{lgrthm}[theorem]{Algorithm}
+\newenvironment{algorithm}{\begin{lgrthm}\em}{\end{lgrthm}}
+\newtheorem{xms}[theorem]{Axioms}
+\newenvironment{abstract2}[1]{\small\centerline{#1}\begin{list}{}{\rightmargin=\leftmargin} \item}{ \end{list} \normalsize }
+\newenvironment{axioms}{\begin{xms}\em}{\end{xms}}
+\newenvironment{proof}{\begin{trivlist}\item[]\hspace{\parindent}{\em
+ Proof.}}{$\qed$\end{trivlist}}
+\def\qed{\Box}
+\def\iff{\mbox{$\leftrightarrow$}}
+\def\Iff{\mbox{$\Longleftrightarrow$}}
+\def\imp{\mbox{$\rightarrow$}}
+\def\revimp{\mbox{$\leftarrow$}}
+\def\Imp{\mbox{$\Rightarrow$}}
+\def\RevImp{\mbox{$\Leftarrow$}}
+\newcommand{\topelim}[1]{\mbox{$\mbox{#1}^\diamond$}}
+\newcommand{\topelimonterms}[1]{\mbox{$\mbox{#1}^\diamond$}}
+\newcommand{\toptimeselim}[1]{\mbox{$\mbox{#1}^\ast$}}
+\newcommand{\toptimeselimonterms}[1]{\mbox{$\mbox{#1}^\ast$}}
+\renewcommand{\Lambda}{\condmath{\lambda}}     
+\renewcommand{\Lbind}{\condmath{\lambda}}
+\renewcommand{\top}{()}
+\newcommand{\MLRew}{\Rewrites{ML}}
+\renewcommand{\terminalscript}{\mbox{\scriptsize\bf \terminal}}
+\newcommand{\Mo}{\condmath{{\bf\it M}}}
+\newcommand{\TypeRewrite}{\condmath{{\bf \leadsto}}}
+\newcommand{\EQUIV}{\condmath{\equiv}}
+\newcommand{\TYPES}{{\bf Tp}}
+\newcommand{\Liso}{\condmath{Th^1}}
+\newcommand{\Tiso}{\condmath{Th^1_{\PROD{}{}\terminalscript}}}
+\newcommand{\Fisos}{\condmath{Th^2}}
+\newcommand{\MLisos}{\condmath{Th^{ML}}}
+\newcommand{\TIso}{\condmath{Th^2_{\PROD{}{}\terminalscript}}}
+\newcommand{\entails}{\condmath{\vdash}}
+\newcommand{\comp}[2]{#1\condmath{\circ}#2}
+\newcommand{\MLtype}[2]{\ALL{#1}{#2}}
+\newcommand{\isType}[1]{#1 \condmath{\in} \TYPES}
+\newcommand{\defiso}[2]{#1 \condmath{\cong_d} #2}
+\newcommand{\Id}[1]{\condmath{\mbox{I}_{\mbox{#1}}}}
+\newcommand{\Inv}[1]{\condmath{{#1}^{-1}}}
+\newcommand{\PInv}[4]{{\bf P}\condmath{(#1, #2, #3, #4)}}
+\newcommand{\PSubInv}[6]{{\bf P}\condmath{{(#1, #2, #3, #4)}^{#5#6}}}
+\newcommand{\Strm}[2]{\condmath{{\mbox{#1}}^{#2}}}
+\newcommand{\Itrm}[2]{\condmath{{\mbox{#1}}_{#2}}}
+\newcommand{\SItrm}[3]{\condmath{{\mbox{#1}}^{#2}_{#3}}}
+\newcommand{\SVec}[2]{\Strm{\Vec{#1}}{#2}}
+\newcommand{\IVec}[2]{\Itrm{\Vec{#1}}{#2}}
+\newcommand{\SIVec}[3]{\SItrm{\Vec{#1}}{#2}{#3}}
+\newcommand{\typeass}[2]{#1\condmath{\entails}#2}
+\def\Da{\condmath{\bullet}}        
+\def\Db{\condmath{\circ}}          
+\def\Dc{\condmath{\triangleleft}}  
+\def\Dd{\condmath{\triangleright}} 
+\def\De{\condmath{\diamond}}       
+\def\Df{\condmath{\diamondsuit}}
+\def\Ps{\condmath{\sigma}}
+\def\Pt{\condmath{\tau}}
+\def\Pp{\condmath{\pi}}
+\newcommand{\ambop}[1]{\condmath{\Box_{#1}}}
+\newcommand{\depth}[1]{\condmath{\mid #1 \mid}}
+\newcommand{\Sseq}{\ALL{\Vec{\Xa}}{\PROD{(\usc{\Ta}{1}}{\PROD{\ldots}{\usc{\Ta}{n})}}}}
+\newcommand{\SseqB}{\ALL{\Vec{\Xb}}{\PROD{(\usc{\Tb}{1}}{\PROD{\ldots}{\usc{\Tb}{n})}}}}
+\newcommand{\Rseq}{\ALL{\Vec{\Xb}}{\PROD{(\usc{\Tb}{1}}{\PROD{\ldots}{\usc{\Tb}{m})}}}}
+\newcommand{\RseqA}{\ALL{\Vec{\Xa}}{\PROD{(\usc{\Ta}{1}}{\PROD{\ldots}{\usc{\Ta}{m})}}}}
+\newcommand{\SseqII}{(\PROD{\ALL{\Vec{\usc{X}{1}}}{\usc{\Ta}{1}}}{\PROD{\ldots}{\ALL{\Vec{\usc{X}{n}}}{\usc{\Ta}{n}}}})}
+\newcommand{\RseqII}{(\PROD{\ALL{\Vec{\usc{Y}{1}}}{\usc{\Tb}{1}}}{\PROD{\ldots}{\ALL{\Vec{\usc{Y}{n}}}{\usc{\Tb}{n}}}})}
+\newcommand{\SseqIItoML}{\ALL{\Vec{\usc{X}{1}}\ldots{}\Vec{\usc{X}{n}}}{(\PROD{\usc{\Ta}{1}\subst{\Vec{X}}{\Vec{\usc{X}{1}}}}
+								  {\PROD{\ldots}{\usc{\Ta}{n}\subst{\Vec{X}}{\Vec{\usc{X}{n}}}}})}}
+\newcommand{\RseqIItoML}{\ALL{\Vec{\usc{Y}{1}}\ldots{}\Vec{\usc{Y}{n}}}{(\PROD{\usc{\Tb}{1}\subst{\Vec{Y}}{\Vec{\usc{Y}{1}}}}
+								  {\PROD{\ldots}{\usc{\Tb}{n}\subst{\Vec{Y}}{\Vec{\usc{Y}{n}}}}})}}
+\newenvironment{Notation}{\begin{notation}\rm}{\end{notation}}
+\newenvironment{Definition}{\begin{defn}\rm}{\end{defn}}
+\newcommand{\cltrm}[1]{#1\condmath{\mbox{}^\circ}}
+\newcommand{\ntupleop}[4]{\mbox{$\mbox{#1}_{#3}$\mbox{#2} \ldots \mbox{#2}$\mbox{#1}_{#4}$}}
+\newcommand{\Seqonen}[3]{\ntupleop{#1}{,}{#2}{#3}}
+\newcommand{\TypeRewSys}{\condmath{{\bf R}}}
+\newcommand{\LsptSseq}{\PROD{(\usc{\Ta}{1}}{\PROD{\ldots}{\usc{\Ta}{n})}}}
+\newcommand{\LsptRseq}{\PROD{(\usc{\Tb}{1}}{\PROD{\ldots}{\usc{\Tb}{m})}}}
+\def\condmath#1{\leavevmode\ifmmode{#1}\else{$#1$}\fi}
+\newcommand{\IsoLbh}{\condmath{Th^1}}           			
+\newcommand{\IsoLsp}{\condmath{Th^1_{\PROD{}{}}}}	        	
+\newcommand{\IsoLt}{\condmath{Th^1_{\terminalscript}}}        		
+\newcommand{\IsoLspt}{\condmath{Th^1_{\PROD{}{}\terminalscript}}}	
+\newcommand{\IsoFbh}{\condmath{Th^2}}           			
+\newcommand{\IsoFsp}{\condmath{Th^2_{\PROD{}{}}}}	        	
+\newcommand{\IsoFt}{\condmath{Th^2_{\terminalscript}}}        		
+\newcommand{\IsoFspt}{\condmath{Th^2_{\PROD{}{}\terminalscript}}} 	
+\newcommand{\Swap}{{\bf swap}}
+\newcommand{\Split}{{\bf split}}
+\newcommand{\Unit}{{\bf unit}}

@@ -1,0 +1,282 @@
+\begin{caml_eval}
+#directive use (lib_directory^"cps_str");;
+\end{caml_eval}
+\section{Functional graphism}
+\paragraph\ 
+Functional graphism is a second graphic library. It manipulates complex
+pictures composed of line drawing (figures, tiles) independently of
+the PostScript informations. To keep the different graphic objects 
+independent of the graphic state (current color, current point, \dots),
+we have to tell the program the graphic state we want, and cannot
+make supposition about the current graphic state.
+
+For that purpose, we introduce new structured data types: points, 
+transformation matrix (CTM), paths (segments, curves, arcs), inking style
+(color, jointure of lines), figure (complete graphic element).
+
+A path is an open list of path elements, or a close list, or 
+a transformation applied to a path, or a list of paths. A transformation
+is a composition of a linear transformation and a translation. A figure
+is an inked path, a filed path, a region (clipping path), a bitmap
+or a text. Each kind of figure has its own style.
+
+Calculations are done in PostScript and not in CAML.
+
+To use functional graphism, you must load:
+\verb|load (lib_directory^"cps_str");;|.
+
+\subsection{Data types}
+\paragraph\ 
+We indicate only the definition of the new used data types.
+\begin{itemize}
+\item [1)] couple:
+\begin{caml_primitive}
+couple
+\end{caml_primitive}
+\item [2)] elt\_of\_path:
+\begin{caml_primitive}
+moveto
+rmoveto
+lineto
+rlineto
+arc
+arcn
+curveto
+rcurveto
+charpath
+\end{caml_primitive}
+\item[3)] open\_path (abbreviation of \verb"elt_of_path list")
+\item[4)] CTM:
+The four first numbers are the coefficients of a linear transformation,
+the two last are the coefficients of a translation.
+\begin{caml_primitive}
+matrix
+\end{caml_primitive}
+\item[5)] path:
+\begin{caml_primitive}
+opat
+cpat
+tpat
+lpat
+\end{caml_primitive}
+\item[6)] color:
+\begin{caml_primitive}
+rgb
+hsb
+gra
+\end{caml_primitive}
+\item[7)] linecap:
+\begin{caml_primitive}
+currentcap
+buttcap
+squarecap
+roundcap
+\end{caml_primitive}
+\item[8)] linejoin:
+\begin{caml_primitive}
+currentjoin
+beveljoin
+roundjoin
+miterjoin
+\end{caml_primitive}
+\item[9)] linestyle (abbreviation of \verb"num*linecap*linejoin*num list")
+\item[10)] fillstyle:
+\begin{caml_primitive}
+nzfill
+eofill
+\end{caml_primitive}
+\item[11)] form (abbreviation of \verb"num*num*string"):
+the \verb"string" is the filename of a bitmap, the two numbers are
+the width and the height of the bitmap.
+ 
+\item[12)] font:
+\begin{caml_primitive}
+font
+\end{caml_primitive}
+\item[13)] stringstyle (abbreviation of \verb"font*num")
+\item[14)] text (abbreviation of \verb"string*stringstyle")
+\item[15)] figure:
+\begin{caml_primitive}
+stroke
+fill
+clip
+bitmap
+shows
+transg
+appends
+\end{caml_primitive}
+\item[16)] tile (abbreviation of \verb"point*point*point*point*figure"):
+A tile is represented by two elements: the four reference points 
+and the figure.
+\end{itemize}
+
+\subsection{Current transformation matrix}
+\paragraph\ 
+\begin{caml_primitive}
+mk_CTM
+prod_CTM
+inv_CTM
+translation
+scaling
+rotation
+transformation
+\end{caml_primitive}
+All these functions give a CTM as result.
+
+\subsection{Paths}
+\paragraph\ 
+\begin{caml_primitive}
+flat_path
+translate_path
+scale_path
+rotate_path
+prod_path
+transform_path
+append_path
+prefix AP
+\end{caml_primitive}
+The transformation functions of paths 
+do not make calculus. Only \verb"flat_path" modifies a path and effects
+the calculation
+in CAML. \verb"append_path" creates a new path from two given paths. 
+
+There is an infix form of \verb"append_path": \verb"AP".
+
+\subsection{Figures}
+\paragraph\ 
+\begin{caml_primitive}
+flat_figure
+transform_figure
+scale_figure
+rotate_figure
+translate_figure
+append_figure
+prefix AFIG
+\end{caml_primitive}
+The transformation functions of figures are effective only on the path of
+the figure (not on the linestyle). \verb"append_figure" creates a new figure
+from two other figures.
+
+There is an infix form of \verb"append_figure": \verb"AFIG".
+
+\subsection{Concatenation of figures}
+\paragraph\ 
+\begin{caml_primitive}
+transform_tile
+append_tile
+prefix ATILE
+\end{caml_primitive}
+The first two points of a tile 
+define the oriented starting segment and the last two
+points define the oriented ending segment. \verb"transform_tile"
+modifies the figure and the four points for a tile. \verb"append_tile"
+transforms the second tile to concatenate it to the first tile. For that,
+\verb"append_tile" finds a transformation  to superpose the ending 
+segment of the first tile
+at the starting segment of the second tile, with a scale factor. Then 
+\verb"append_tile" makes the transformation
+ on the second tile:
+
+$<p1,p2,p3,p4,F1>~~ATILE~~<q1,q2,q3,q4,F2>$
+\\
+$ \rightarrow <p1,p2,T~q3,T~q4,F1~AFIG~(T F2)>$
+\\
+with $ATILE$ the function \verb"append_tile" on an infix form,
+     $AFIG$ the function \verb"append_figure" and T the transformation.
+
+\subsection{Display}
+\paragraph\ 
+\begin{caml_primitive}
+display_path
+display_figure
+display_tile
+\end{caml_primitive}
+These three display functions don't need to know the PostScript 
+graphic state. They can be used in debug mode. You must open a PostScript
+channel (\verb"open_PS") before using a display function.
+\subsection{Examples}
+\paragraph\ 
+\begin{itemize}
+\item[1)]The first example shows a construction of simple figure:
+\begin{caml_example}
+let cps_str_ex03 () =
+ let mkw f e n =
+  let rec mkw' f l n =
+   if n <= 0 then l else mkw' f (f (hd l)::l) (n-1) in
+  mkw' f [e] n in
+ let p1 =
+  cpat
+    [moveto (couple (0,0)); rlineto (couple (1,0-0.09999999));
+     rlineto (couple (0-0.09999999,0.2))] in
+ let fig1 = stroke (p1,(0.01,currentcap,currentjoin,[]),gra 0)
+ and fig2 = fill (p1,nzfill,gra 0.5) in
+ open_PS "cps_str_ex03";
+ (display_figure
+   (transg (transformation (280,360) 0 (290,400),fig_int));
+  close_PS ()
+  where fig_int =
+   it_list append_figure fig2 (mkw (rotate_figure 36) fig1 10))
+;;
+\end{caml_example}
+\begin{caml_eval}
+cps_str_ex03();;
+message"ex03 done!";;
+\end{caml_eval}
+\pictureps {cps_str_ex03.ps} {8cm} (b,c)
+\item[2)]The second example shows a symetric construction from a simple tile
+(a triangle including a filled circle):
+\begin{caml_example}
+let cps_str_ex02 () =
+let f1 =
+ (stroke
+  (cpat[moveto(couple(0,0));lineto(couple(2,0));
+        lineto(couple(0,1))],
+   (0.01,currentcap,currentjoin,[]),gra 0))
+ AFIG
+ (fill (opat [arc (couple(0.3,0.3),0.2,0,360)],nzfill,gra 0.4))
+in
+let t1 = (couple(2.0,0.0),
+          couple (0.0,1.0),
+          couple (2,0),
+          couple (0,0),f1)
+in
+let quart_final_tile = append_tile t1 t1
+in
+let demi_final_tile =
+    append_tile quart_final_tile quart_final_tile
+in
+let final_tile = append_tile demi_final_tile demi_final_tile
+in
+
+open_PS "cps_str_ex02";
+display_tile
+ (transform_tile (mk_CTM (180,0,0,180,36,360)) final_tile);
+close_PS();;
+\end{caml_example}
+\begin{caml_eval}
+cps_str_ex02();;
+message"ex02 done!";;
+\end{caml_eval}
+\end{itemize}
+\pictureps {cps_str_ex02.ps} {8cm} (b,c)
+
+\subsection{Errors}
+\paragraph\ 
+The graphic state must be completly indicated. A very common error is
+``\verb"no currentpoint"'' when building a path.
+\begin{caml_eval}
+open_PS "cps_str_tmp";;
+\end{caml_eval}
+\begin{caml_example}
+begin_debug_mode_PS();;
+display_figure 
+(stroke
+ (opat
+  [lineto
+   (couple (20,30))],
+  (0.01,currentcap,currentjoin,[]),gra 0));;
+\end{caml_example}
+\begin{caml_eval}
+close_PS();;
+message"exemple final!";;
+\end{caml_eval}

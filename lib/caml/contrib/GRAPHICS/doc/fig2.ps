@@ -1,0 +1,328 @@
+%!PS_Adobe-1.0
+%%Creator: cps - CAML V2-6 
+%%Title: cps output
+%%BoundingBox:0 -54 622 140
+%%EndComments
+
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                     Projet      Formel                                *)
+%(*                                                                       *)
+%(*                    CAML: users' library                               *)
+%(*                                                                       *)
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                            Inria                                      *)
+%(*                      Domaine de Voluceau                              *)
+%(*                      78150  Rocquencourt                              *)
+%(*                            France                                     *)
+%(*                                                                       *)
+%(*************************************************************************)
+
+%(* cps_file.ps  The PostScript interface between Caml and PostScript     *)
+%(*              prelude of the output file                               *)
+%(*              Emmanuel Chailloux                                       *)
+
+%(*         -------  begining of the prelude   --------                   *)
+
+%(*  gensym     : automatic genaration of symbols from G1 to Gmaxnumsymb  *)
+
+/maxnumsymb 450 def 
+/numsymb 1 def
+/st (G   ) def
+
+/gensym
+{numsymb maxnumsymb lt  
+ {
+  /sc numsymb (   ) cvs def
+  /sl sc length def
+  st 1 sc putinterval st 0 sl 1 add getinterval   cvx cvn      
+  /numsymb numsymb 1 add def
+ }
+ {[ numsymb /gensymoverflow gensymoverflow]}
+ ifelse
+}
+def
+
+/stack_to_symb { gensym dup 3 2 roll   def } def
+/sts { stack_to_symb} bind def
+
+
+%(* new image operators                                                    *)
+
+/newimage { {currentfile picstr readhexstring pop} image 
+	    currentfile picstr readline pop pop} def
+
+/newimagemask { { currentfile picstr readhexstring pop} imagemask
+                  currentfile picstr readline pop pop} def
+
+
+%(* convertion angle  : unused with standard PostScript                *)
+/ca {} def  
+
+%(* fast find, scale and setfont                                       *)
+/F {findfont exch scalefont setfont} bind def
+
+%(*            -------  end of the prelude   --------                     *)
+
+gsave
+[ 3 0 0 3 0.5 85.5  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+0 setgray
+0.5 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel5
+{
+0 -2 moveto
+0 18 lineto
+20 18 lineto
+20 -2 lineto
+0 -2 lineto
+} def
+skel5
+ stroke
+closepath
+gsave
+[ 1.0 0.0 0.0 1.0 20.5 0.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+0 setgray
+0.5 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel6
+{
+0 -2 moveto
+0 18 lineto
+20 18 lineto
+20 -2 lineto
+0 -2 lineto
+} def
+skel6
+ stroke
+closepath
+grestore
+gsave
+[ 1.012346 0.0 0.0 1.0 10.12654 -30.5  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+0 setgray
+0.5 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel7
+{
+-10.0 -12.0 moveto
+-10.0 28.0 lineto
+30.0 28.0 lineto
+30.0 -12.0 lineto
+-10.0 -12.0 lineto
+} def
+skel7
+ stroke
+closepath
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 33.24801 -54.75  ] concat
+/Helvetica findfont
+12 scalefont setfont
+0 0 moveto
+(trio\(A,B,C\)) show
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 184.2 0.0  ] concat
+gsave
+[ 3 0 0 3 0.5 85.5  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+0 setgray
+0.5 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel8
+{
+0 -2 moveto
+0 18 lineto
+20 18 lineto
+20 -2 lineto
+0 -2 lineto
+} def
+skel8
+ stroke
+closepath
+gsave
+[ 1.0 0.0 0.0 1.0 30.5 0.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+0 setgray
+0.5 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel9
+{
+-10.0 -2 moveto
+-10.0 18 lineto
+30.0 18 lineto
+30.0 -2 lineto
+-10.0 -2 lineto
+} def
+skel9
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 0.0 -30.5  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+0 setgray
+0.5 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel10
+{
+0 -12.0 moveto
+0 28.0 lineto
+20 28.0 lineto
+20 -12.0 lineto
+0 -12.0 lineto
+} def
+skel10
+ stroke
+closepath
+gsave
+[ 1.0 0.0 0.0 1.0 30.5 0.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+0 setgray
+0.5 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel11
+{
+-10.0 -12.0 moveto
+-10.0 28.0 lineto
+30.0 28.0 lineto
+30.0 -12.0 lineto
+-10.0 -12.0 lineto
+} def
+skel11
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 46.90401 -54.75  ] concat
+/Helvetica findfont
+12 scalefont setfont
+0 0 moveto
+(quartet\(A,B,C,D\)) show
+grestore
+gsave
+[ 0.9999999 0.0 0.0 1.003861 255.925 -20.24227  ] concat
+gsave
+[ 4.5 0.0 0.0 4.5 0.4375 78.31247  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+0 setgray
+0.25 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+/skel12
+{
+0 -2 moveto
+0 18 lineto
+20 18 lineto
+20 -2 lineto
+0 -2 lineto
+} def
+skel12
+ stroke
+closepath
+gsave
+[ -9.417494e-07 -0.9999994 1.0 -9.417488e-07 22.25002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+0 setgray
+0.25 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+skel12
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 3.8445e-06 -20.25  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+0 setgray
+0.25 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+skel12
+ stroke
+closepath
+grestore
+gsave
+[ -1.0 6.278327e-07 -6.278329e-07 -0.9999996 40.25001 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+0 setgray
+0.25 setlinewidth
+2 setlinecap
+0 setlinejoin
+newpath
+skel12
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 69.33403 -34.375  ] concat
+/Helvetica findfont
+12 scalefont setfont
+0 0 moveto
+(cycle\(A\)) show
+grestore
+grestore
+grestore
+  
+%%BoundingBox:-0.25 -54.75 622.25 140.25

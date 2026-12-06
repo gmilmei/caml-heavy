@@ -1,0 +1,130 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "../lo/lib_types.lo")
+(ml_iappl load_global_types
+ '(#["trace_predicate" 1 () (0 1) #[() ("Trace_predicate") (("Trace_bool" . 1)) (("Trace_predicate" #[1 (Ordinary_constructor () . 0) Passive ()] "->" "a" ("trace_predicate" "a")) ("Trace_bool" #[1 (Superfluous_constructor 1) Passive ()] "->" ("bool") ("trace_predicate" "a")))]]
+#["trace_printer" 1 () (0 1) #[("Trace_with_system" "Trace_printer_usuel" "Trace_printer_no") ("Trace_printer") () (("Trace_with_system" #[1 Constant_constructor Passive ()] "trace_printer" "a") ("Trace_printer" #[1 (Ordinary_constructor () . 0) Passive ()] "->" "a" ("trace_printer" "a")) ("Trace_printer_usuel" #[1 Constant_constructor Passive ()] "trace_printer" "a") ("Trace_printer_no" #[1 Constant_constructor Passive ()] "trace_printer" "a"))]]
+#["trace_prelude_postlude" 1 () (0 1) #[("Trace_none") ("Trace_prelude_function") () (("Trace_prelude_function" #[1 (Ordinary_constructor () . 0) Passive ()] "->" "a" ("trace_prelude_postlude" "a")) ("Trace_none" #[1 Constant_constructor Passive ()] "trace_prelude_postlude" "a"))]]
+#["trace_order" 1 () (5) (CRecord_variant 6 ("Trace_arg_name" (() . 0) "->" ("string") ("trace_order" "a")) ("Trace_arg_predicate" (() . 0) "->" ("trace_predicate" "a") ("trace_order" "a")) ("Trace_arg_printer" (() . 0) "->" ("trace_printer" "a") ("trace_order" "a")) ("Trace_arg_from_functions" (() . 0) "->" ("list" ("string")) ("trace_order" "a")) ("Trace_arg_prelude" (() . 0) "->" ("trace_prelude_postlude" "a") ("trace_order" "a")) ("Trace_arg_postlude" (() . 0) "->" ("trace_prelude_postlude" "a") ("trace_order" "a")))]
+#["trace_function_order" 1 () (5) (CRecord_variant 4 ("Trace_function_name" (() . 0) "->" ("string") ("trace_function_order" "a")) ("Trace_function_first_args" (() . 0) "->" ("list" ("trace_order" "a")) ("trace_function_order" "a")) ("Trace_function_ellipsis_args" (() . 0) "->" ("list" ("trace_order" "a")) ("trace_function_order" "a")) ("Trace_function_last_args" (() . 0) "->" ("list" ("trace_order" "a")) ("trace_function_order" "a")))]
+))
+(ml_iappl load_global_valtype
+ '("Trace_prelude_function"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+"a"
+("trace_prelude_postlude" "a")
+))
+(ml_iappl load_global_valtype
+ '("Trace_none"
+#[1 Constant_constructor Passive ()]
+"trace_prelude_postlude"
+"a"
+))
+(ml_iappl load_global_valtype
+ '("Trace_with_system"
+#[1 Constant_constructor Passive ()]
+"trace_printer"
+"a"
+))
+(ml_iappl load_global_valtype
+ '("Trace_printer"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+"a"
+("trace_printer" "a")
+))
+(ml_iappl load_global_valtype
+ '("Trace_printer_usuel"
+#[1 Constant_constructor Passive ()]
+"trace_printer"
+"a"
+))
+(ml_iappl load_global_valtype
+ '("Trace_printer_no"
+#[1 Constant_constructor Passive ()]
+"trace_printer"
+"a"
+))
+(ml_iappl load_global_valtype
+ '("Trace_predicate"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+"a"
+("trace_predicate" "a")
+))
+(ml_iappl load_global_valtype
+ '("Trace_bool"
+#[1 (Superfluous_constructor 1) Passive ()]
+"->"
+("bool")
+("trace_predicate" "a")
+))
+(ml_iappl load_global_label
+ '("Trace_function_name"
+((0 () . 0) "->" ("string") ("trace_function_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_function_first_args"
+((1 () . 0) "->" ("list" ("trace_order" "a")) ("trace_function_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_function_ellipsis_args"
+((2 () . 0) "->" ("list" ("trace_order" "a")) ("trace_function_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_function_last_args"
+((3 () . 0) "->" ("list" ("trace_order" "a")) ("trace_function_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_arg_name"
+((0 () . 0) "->" ("string") ("trace_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_arg_predicate"
+((1 () . 0) "->" ("trace_predicate" "a") ("trace_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_arg_printer"
+((2 () . 0) "->" ("trace_printer" "a") ("trace_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_arg_from_functions"
+((3 () . 0) "->" ("list" ("string")) ("trace_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_arg_prelude"
+((4 () . 0) "->" ("trace_prelude_postlude" "a") ("trace_order" "a"))
+))
+(ml_iappl load_global_label
+ '("Trace_arg_postlude"
+((5 () . 0) "->" ("trace_prelude_postlude" "a") ("trace_order" "a"))
+))
+(ml_iappl load_global_types
+ '(#["extern_channel" 0 () (5) (CRecord_variant 3 ("outchan" (() . 0) "->" ("out_channel") ("extern_channel")) ("outchan_num" (() . 0) "->" ("int") ("extern_channel")) ("written" (t . 0) "->" ("list" ("gtype")) ("extern_channel")))]
+#["intern_channel" 0 () (5) (CRecord_variant 3 ("inchan" (() . 0) "->" ("in_channel") ("intern_channel")) ("inchan_num" (() . 0) "->" ("int") ("intern_channel")) ("seen" (t . 0) "->" ("list" ("gtype")) ("intern_channel")))]
+))
+(ml_iappl load_global_label
+ '("inchan"
+((0 () . 0) "->" ("in_channel") ("intern_channel"))
+))
+(ml_iappl load_global_label
+ '("inchan_num"
+((1 () . 0) "->" ("int") ("intern_channel"))
+))
+(ml_iappl load_global_label
+ '("seen"
+((2 t . 0) "->" ("list" ("gtype")) ("intern_channel"))
+))
+(ml_iappl load_global_label
+ '("outchan"
+((0 () . 0) "->" ("out_channel") ("extern_channel"))
+))
+(ml_iappl load_global_label
+ '("outchan_num"
+((1 () . 0) "->" ("int") ("extern_channel"))
+))
+(ml_iappl load_global_label
+ '("written"
+((2 t . 0) "->" ("list" ("gtype")) ("extern_channel"))
+))
+(file_loaded "../lo/lib_types.lo")

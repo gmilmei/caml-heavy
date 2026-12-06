@@ -1,0 +1,2344 @@
+--- a/C/C/Getgloba.c
++++ b/C/C/Getgloba.c
+@@ -7,11 +7,14 @@
+ /* includes */
+ 
+ #include "Machine.h"
++#include <stdint.h>
++#include "lldata.h"
++extern Ptr llrt_loc64(Ptr value);
+ #include "lelisp.h"
+ 
+ /* defined in lelisp.c */
+ extern char lelispbin[];
+-extern int igetgloba(char *strg, char *lib);
++extern intptr_t igetgloba(char *strg, char *lib);
+ 
+ /* getgloba
+    =========
+@@ -51,9 +54,9 @@
+ 
+ */
+ 
+-int
++intptr_t
+ getgloba(char *strg) {
+-        int res;
++        intptr_t res;
+         char buf[ MAX_LENGTH_NAME ];
+ 
+         /* try with user name */
+@@ -75,9 +78,9 @@
+         return res;
+ }
+ 
+-int
++intptr_t
+ llgetinlib(char *strg, char *lib, void *vect, int args) {
+-        int res;
++        intptr_t res;
+ 
+         res = igetgloba(strg, lib);
+ 
+@@ -96,9 +99,9 @@
+ static  void *dlhandle = (void *)NULL;
+ #endif
+ 
+-int
++intptr_t
+ igetgloba(char *strg, char *lib) {
+-        return((int)(size_t)dlsym(dlhandle, strg));
++        return((intptr_t)dlsym(dlhandle, strg));
+ }
+ 
+ /* multiple getglobal */
+@@ -125,7 +128,7 @@
+          courant != nil;
+          courant = (struct lisp_cons *) (size_t)courant->cdr) {
+             name = &((*(courant->car))->chars);
+-            courant->car = (struct lisp_string **)(size_t)getgloba(name);
++            courant->car = (struct lisp_string **)llrt_loc64((Ptr)getgloba(name));
+             i++;
+     }
+ 
+--- /dev/null
++++ b/C/C/gell-runtime.c
+@@ -0,0 +1,441 @@
++#define _GNU_SOURCE
++#include "lelispc.h"
++#include <stdint.h>
++#include <string.h>
++#include <stdlib.h>
++#include <stdio.h>
++#include <dlfcn.h>
++#include <spawn.h>
++#include <sys/wait.h>
++#include <unistd.h>
++#include <errno.h>
++#include <fcntl.h>
++
++#ifndef PORT_INCLUDEDIR
++#define PORT_INCLUDEDIR "/usr/lib64/lelisp/C/include"
++#endif
++extern char **environ;
++extern Ptr GXffuncall(void), GXlerror(void), GXerrfs(void);
++extern Ptr GImstack;
++extern void llm3_simple_call(Ptr (*fn)(void));
++
++/* GELL's direct-call optimizations must not allocate or modify VM registers. */
++Ptr llrt_call_memq(Ptr key, Ptr list, Ptr bcons, Ptr nil) {
++    while (list >= bcons) {
++        if (list->Val == key) return list;
++        list = (list + 1)->Val;
++    }
++    return nil;
++}
++Ptr llrt_call_assq(Ptr key, Ptr list, Ptr bcons, Ptr nil) {
++    while (list >= bcons) {
++        Ptr pair = list->Val;
++        if (pair >= bcons && pair->Val == key) return pair;
++        list = (list + 1)->Val;
++    }
++    return nil;
++}
++Ptr llrt_call_cassq(Ptr key, Ptr list, Ptr bcons, Ptr nil) {
++    Ptr pair = llrt_call_assq(key, list, bcons, nil);
++    return pair == nil ? nil : (pair + 1)->Val;
++}
++Ptr llrt_call_rassq(Ptr key, Ptr list, Ptr bcons, Ptr nil) {
++    while (list >= bcons) {
++        Ptr pair = list->Val;
++        if (pair >= bcons && (pair + 1)->Val == key) return pair;
++        list = (list + 1)->Val;
++    }
++    return nil;
++}
++Ptr llrt_call_length(Ptr list, Ptr bcons) {
++    UFix count = 0;
++    while (list >= bcons) { ++count; list = (list + 1)->Val; }
++    return (Ptr)(uintptr_t)count;
++}
++Ptr llrt_call_nreverse(Ptr list, Ptr bcons) {
++    Ptr result = GInil;
++    while (list >= bcons) {
++        Ptr tail = (list + 1)->Val;
++        (list + 1)->Val = result;
++        result = list;
++        list = tail;
++    }
++    return result;
++}
++Ptr llrt_call_error(void) {
++    llm3_simple_call(GXlerror);
++    return GIa1;
++}
++
++/* Resolve after the generated procedure has flushed its register cache.
++ * The sequencer immediately enters bridge_call, before any other Lisp call. */
++static Ptr bridge_symbol;
++static unsigned int bridge_abi;
++static Ptr bridge_call(void) {
++    Ptr symbol = bridge_symbol;
++    unsigned int abi = bridge_abi;
++    unsigned int argc;
++    if (abi >= 1 && abi <= 4) {
++        argc = abi - 1;
++        if (GIsp - argc <= GImstack) return (Ptr)GXerrfs;
++        if (argc > 0) (--GIsp)->Val = GIa1;
++        if (argc > 1) (--GIsp)->Val = GIa2;
++        if (argc > 2) (--GIsp)->Val = GIa3;
++    } else if (abi == 5) {
++        argc = (UFix)(uintptr_t)GIa4;
++    } else {
++        Ptr args = GIa1;
++        argc = 0;
++        while (args >= GIbcons) {
++            if (GIsp - 1 <= GImstack) return (Ptr)GXerrfs;
++            (--GIsp)->Val = args->Val;
++            args = (args + 1)->Val;
++            ++argc;
++        }
++    }
++    GIa1 = symbol;
++    GIa4 = (Ptr)(uintptr_t)argc;
++    return (Ptr)GXffuncall;
++}
++Ptr llrt_resolve_call(Ptr symbol, unsigned int abi) {
++    unsigned int actual = (UFix)(uintptr_t)(symbol + 6)->Val;
++    if (actual == abi && ((actual >= 1 && actual <= 6) || actual >= 11))
++        return (symbol + 2)->Val;
++    bridge_symbol = symbol;
++    bridge_abi = abi;
++    return (Ptr)bridge_call;
++}
++
++struct loaded_module { void *handle; struct GellModule *module; };
++static struct loaded_module loaded[32768];
++static unsigned int loaded_count;
++static char last_error[512];
++static void fail(const char *message) {
++    snprintf(last_error, sizeof(last_error), "%s", message ? message : "module operation failed");
++}
++static char *lisp_string(Ptr object) {
++    if (object < GIbstrg || object >= GIbsymb) return NULL;
++    return (char *)(object->Val + 2);
++}
++static struct GellModule *module_by_id(Ptr value) {
++    uintptr_t index = (uintptr_t)value;
++    if (!index || index > loaded_count) { fail("invalid native module handle"); return NULL; }
++    return loaded[index].module;
++}
++static Ptr return_value(Ptr value) {
++    GIa1 = value;
++    return (GIsp++)->Val;
++}
++static Ptr return_string(const char *value) {
++    GIa1 = (Ptr)(uintptr_t)strlen(value);
++    GIa2 = (Ptr)value;
++    llm3_simple_call(GXcrastrg);
++    return (GIsp++)->Val;
++}
++static Ptr port_open(void) {
++    char *path = lisp_string(GIa1), *name = lisp_string(GIa2);
++    void *handle;
++    struct GellModule *module;
++    if (!path || !name) { fail("native module paths and names must be strings"); return return_value(GInil); }
++    if (loaded_count == 32767) { fail("too many native modules"); return return_value(GInil); }
++    {
++        const char *base = getenv("TMPDIR");
++        char *copy;
++        char buffer[16384];
++        size_t size;
++        ssize_t amount;
++        int input, output, failed = 0;
++        if (!base || !*base) base = "/tmp";
++        size = strlen(base) + sizeof("/lelisp-load.XXXXXXXXXX");
++        copy = malloc(size);
++        if (!copy) { fail("out of memory"); return return_value(GInil); }
++        snprintf(copy,size,"%s/lelisp-load.XXXXXXXXXX",base);
++        input = open(path,O_RDONLY|O_CLOEXEC);
++        output = mkstemp(copy);
++        if (input < 0 || output < 0) failed = 1;
++        while (!failed) {
++            do { amount = read(input,buffer,sizeof(buffer)); } while (amount < 0 && errno == EINTR);
++            if (amount <= 0) { if (amount < 0) failed = 1; break; }
++            {
++                ssize_t offset = 0;
++                while (offset < amount) {
++                    ssize_t written = write(output,buffer+offset,amount-offset);
++                    if (written < 0 && errno == EINTR) continue;
++                    if (written <= 0) { failed = 1; break; }
++                    offset += written;
++                }
++            }
++        }
++        if (input >= 0) close(input);
++        if (output >= 0) close(output);
++        if (!failed) handle = dlopen(copy,RTLD_NOW|RTLD_LOCAL);
++        else handle = NULL;
++        if (!handle) fail(failed ? strerror(errno) : dlerror());
++        unlink(copy);
++        free(copy);
++        if (!handle) return return_value(GInil);
++    }
++    dlerror();
++    module = (struct GellModule *)dlsym(handle,name);
++    if (!module || module->gellmodulestamp != GELLMODULESTAMP || module->entriesize > 0x4000) {
++        fail("invalid or incompatible native module descriptor");
++        dlclose(handle);
++        return return_value(GInil);
++    }
++    ++loaded_count;
++    loaded[loaded_count].handle = handle;
++    loaded[loaded_count].module = module;
++    return return_value((Ptr)(uintptr_t)loaded_count);
++}
++static Ptr port_check(void) {
++    struct GellModule *module = module_by_id(GIa1);
++    char *stamp = lisp_string(GIa2);
++    if (!module || !stamp || strcmp(module->timestamp,stamp)) {
++        fail("native object and elaboration file have different timestamps");
++        return return_value(GInil);
++    }
++    return return_value(GIa1);
++}
++static Ptr port_literals(void) {
++    struct GellModule *module = module_by_id(GIa1);
++    Ptr vector = GIa2;
++    uintptr_t count;
++    if (!module || vector < GIbvect || vector >= GIbstrg) {
++        fail("invalid literal vector"); return return_value(GInil);
++    }
++    count = (uintptr_t)(vector->Val + 1)->Val;
++    if (count != module->literals_size) {
++        fail("native literal table has a different size"); return return_value(GInil);
++    }
++    memcpy(module->litable,vector->Val + 2,count * sizeof(Ptr));
++    return return_value(GIa1);
++}
++static Ptr port_bind(void) {
++    struct GellModule *module = module_by_id(GIa1);
++    Ptr symbol = GIa2;
++    uintptr_t index = (uintptr_t)GIa3;
++    struct GellEntry *entry;
++    if (!module || symbol < GIbsymb || symbol >= GIbcons || (index & 0x3fff) >= module->entriesize) {
++        fail("invalid native function entry"); return return_value(GInil);
++    }
++    entry = &module->entries[index & 0x3fff];
++    (symbol + 2)->Val = (Ptr)((index & 0x4000) ? entry->tracepoint : entry->entrypoint);
++    (symbol + 6)->Val = (Ptr)(((uintptr_t)(symbol + 6)->Val & ~0xffffUL) | entry->ftype);
++    return return_value(GIa1);
++}
++static Ptr port_binding(void) {
++    Ptr symbol = GIa1, address;
++    unsigned int i;
++    unsigned int type;
++    if (symbol < GIbsymb || symbol >= GIbcons) return return_value(GInil);
++    type = (UFix)(uintptr_t)(symbol + 6)->Val;
++    if (!(type >= 1 && type <= 6) && type != 11 && type != 12) return return_value(GInil);
++    address = (symbol + 2)->Val;
++    for (i = 1; i <= loaded_count; ++i) {
++        unsigned long j;
++        for (j = 0; j < loaded[i].module->entriesize && j < 0x4000; ++j) {
++            struct GellEntry *entry = &loaded[i].module->entries[j];
++            unsigned int index;
++            if ((Ptr)entry->entrypoint == address) index = j;
++            else if ((Ptr)entry->tracepoint == address) index = j | 0x4000;
++            else continue;
++            return return_value(llrt_cons((Ptr)(uintptr_t)i,(Ptr)(uintptr_t)index));
++        }
++    }
++    return return_value(GInil);
++}
++static Ptr port_error(void) { return return_string(last_error); }
++static Ptr port_directory(void) {
++    const char *base = getenv("TMPDIR");
++    char *path;
++    size_t size;
++    Ptr continuation;
++    if (!base || !*base) base="/tmp";
++    size = strlen(base) + sizeof("/lelisp.XXXXXXXXXX");
++    path = malloc(size);
++    if (!path) { fail("out of memory"); return return_value(GInil); }
++    snprintf(path,size,"%s/lelisp.XXXXXXXXXX",base);
++    if (!mkdtemp(path)) { fail(strerror(errno)); free(path); return return_value(GInil); }
++    continuation = return_string(path);
++    free(path);
++    return continuation;
++}
++static Ptr port_compile(void) {
++    char *source = lisp_string(GIa1), *output = lisp_string(GIa2);
++    char *arguments[] = {"/usr/bin/gcc", "-std=gnu89", "-O2", "-fPIC", "-shared", "-DLLC64BITS",
++        "-Wno-int-to-pointer-cast", "-Wno-pointer-to-int-cast", "-I", PORT_INCLUDEDIR,
++        "-Wl,-z,relro,-z,now", "-o", output, source, "-lm", NULL};
++    pid_t child;
++    int result, status;
++    const char *include = getenv("LELISP_INCLUDE");
++    if (include && *include) arguments[9] = (char *)include;
++    char *temporary;
++    int fd;
++    if (!source || !output) { fail("compiler paths must be strings"); return return_value(GInil); }
++    temporary = malloc(strlen(output) + sizeof(".XXXXXXXXXX"));
++    if (!temporary) { fail("out of memory"); return return_value(GInil); }
++    sprintf(temporary,"%s.XXXXXXXXXX",output);
++    fd = mkstemp(temporary);
++    if (fd < 0) { fail(strerror(errno)); free(temporary); return return_value(GInil); }
++    close(fd);
++    arguments[12] = temporary;
++    result = posix_spawn(&child,"/usr/bin/gcc",NULL,NULL,arguments,environ);
++    if (result) { fail(strerror(result)); unlink(temporary); free(temporary); return return_value(GInil); }
++    do { result = waitpid(child,&status,0); } while (result < 0 && errno == EINTR);
++    if (result < 0 || !WIFEXITED(status) || WEXITSTATUS(status)) {
++        fail("native module compilation failed"); unlink(temporary); free(temporary); return return_value(GInil);
++    }
++    if (rename(temporary,output)) {
++        fail(strerror(errno)); unlink(temporary); free(temporary); return return_value(GInil);
++    }
++    free(temporary);
++    return return_value((Ptr)1);
++}
++#define REGISTER(name,fn,abi) do { static Ptr symbol; \
++    llrt_inisymb((Ptr)(uintptr_t)(sizeof(name)-1),(Ptr)name,(Ptr)fn,(Ptr)&symbol,(Ptr)abi); } while(0)
++long llport_init(void) {
++    REGISTER("gell-open",port_open,3);
++    REGISTER("gell-check",port_check,3);
++    REGISTER("gell-literals",port_literals,3);
++    REGISTER("gell-bind",port_bind,4);
++    REGISTER("gell-binding",port_binding,2);
++    REGISTER("gell-error",port_error,1);
++    REGISTER("gell-directory",port_directory,1);
++    REGISTER("gell-cc",port_compile,3);
++    return 0;
++}
++
++/* Public Lisp addresses remain GC-visible objects.  The historical cons of
++ * two 16-bit pieces is retained for 32-bit values; wider addresses use a
++ * vector of four 16-bit pieces, never a fake Lisp pointer. */
++extern Ptr GXmakevect(void), GXerrnda(void), GXerrgen(void);
++int llport_decode_address(Ptr value, uintptr_t *address) {
++    uintptr_t result;
++    if ((uintptr_t)value <= 0xffff) { *address = (uintptr_t)value; return 1; }
++    if (value >= GIbcons) {
++        if ((uintptr_t)value->Val > 0xffff || (uintptr_t)(value + 1)->Val > 0xffff) return 0;
++        *address = ((uintptr_t)value->Val << 16) | (uintptr_t)(value + 1)->Val;
++        return 1;
++    }
++    if (value >= GIbvect && value < GIbstrg && (uintptr_t)(value->Val + 1)->Val == 4) {
++        unsigned int i;
++        result = 0;
++        for (i = 0; i < 4; ++i) {
++            uintptr_t part = (uintptr_t)(value->Val + 2 + i)->Val;
++            if (part > 0xffff) return 0;
++            result |= part << (16 * i);
++        }
++        *address = result;
++        return 1;
++    }
++    return 0;
++}
++Ptr llrt_loc64(Ptr value) {
++    uintptr_t address = (uintptr_t)value;
++    Ptr result;
++    if (address <= 0xffff) return value;
++    if (address <= UINT32_MAX)
++        return llrt_cons((Ptr)(address >> 16),(Ptr)(address & 0xffff));
++    GIa1 = (Ptr)4;
++    GIa2 = (Ptr)0;
++    llm3_simple_call(GXmakevect);
++    result = GIa1;
++    {
++        unsigned int i;
++        for (i = 0; i < 4; ++i)
++            (result->Val + 2 + i)->Val = (Ptr)((address >> (16 * i)) & 0xffff);
++    }
++    return result;
++}
++
++#include <ffi.h>
++extern double Lfloat_to_Cfloat(Ptr);
++extern Ptr Cfloat_to_Lfloat(double);
++Ptr llport_callg(int n, Ptr (*function)()) {
++    union ffi_value { long integer; double real; void *pointer; } arguments[16], result;
++    long *fix_vectors[16] = {0};
++    Ptr fix_objects[16] = {0};
++    Fix reference_fix[16];
++    double reference_float[16];
++    ffi_type *types[16], *return_type;
++    void *values[16];
++    ffi_cif cif;
++    Ptr saved_a4 = GIa4;
++    int count = (n-2)/2, i, return_code;
++    if (count < 0 || count > 16) {
++        fprintf(stderr,"callextern: at most 16 arguments are supported\n");
++        llm3_simple_call(GXerrgen);
++        return GInil;
++    }
++    for (i = 0; i < count; ++i) {
++        int offset = 2 * (count-1-i);
++        int type = (uintptr_t)(GIsp+offset)->Val;
++        Ptr value = (GIsp+offset+1)->Val;
++        values[i] = &arguments[i];
++        types[i] = &ffi_type_pointer;
++        switch (type) {
++        case 0: arguments[i].pointer = value; break; /* a Lisp object */
++        case 1: types[i] = &ffi_type_slong; arguments[i].integer = (Fix)(uintptr_t)value; break;
++        case 2: types[i] = &ffi_type_double; arguments[i].real = Lfloat_to_Cfloat(value); break;
++        case 3: case 4: arguments[i].pointer = value->Val + 2; break;
++        case 5:
++            reference_fix[i] = (Fix)(uintptr_t)value;
++            arguments[i].pointer = &reference_fix[i]; break;
++        case 6:
++            reference_float[i] = Lfloat_to_Cfloat(value);
++            arguments[i].pointer = &reference_float[i]; break;
++        case 7: {
++            uintptr_t length = (uintptr_t)(value->Val + 1)->Val, j;
++            fix_vectors[i] = malloc((length ? length : 1) * sizeof(long));
++            if (!fix_vectors[i]) abort();
++            fix_objects[i] = value;
++            for (j = 0; j < length; ++j)
++                fix_vectors[i][j] = (Fix)(uintptr_t)(value->Val + 2 + j)->Val;
++            arguments[i].pointer = fix_vectors[i];
++            break;
++        }
++        case 10: {
++            uintptr_t address;
++            if (!llport_decode_address(value,&address)) {
++                llm3_simple_call(GXerrnda); return GInil;
++            }
++            arguments[i].pointer = (void*)address;
++            break;
++        }
++        default:
++            fprintf(stderr,"callextern: unsupported argument type %d\n",type);
++            llm3_simple_call(GXerrgen); return GInil;
++        }
++    }
++    return_code = (uintptr_t)(GIsp+n-2)->Val;
++    return_type = return_code == 1 ? &ffi_type_slong :
++                  return_code == 2 ? &ffi_type_double : &ffi_type_pointer;
++    if (ffi_prep_cif(&cif,FFI_DEFAULT_ABI,count,return_type,types) != FFI_OK) {
++        llm3_simple_call(GXerrgen); return GInil;
++    }
++    /* All foreign addresses in the argument stack remain encoded Lisp
++     * objects, so a callback can trigger GC without scanning C pointers. */
++    GIa1 = GInil;
++    ffi_call(&cif,FFI_FN(function),&result,values);
++    GIa4 = saved_a4;
++    for (i = 0; i < count; ++i) {
++        if (fix_vectors[i]) {
++            Ptr vector = fix_objects[i];
++            uintptr_t length = (uintptr_t)(vector->Val + 1)->Val, j;
++            for (j = 0; j < length; ++j)
++                (vector->Val + 2 + j)->Val = (Ptr)(uintptr_t)(UFix)fix_vectors[i][j];
++            free(fix_vectors[i]);
++        }
++    }
++    switch (return_code) {
++    case 1: return (Ptr)(uintptr_t)(UFix)result.integer;
++    case 2: return Cfloat_to_Lfloat(result.real);
++    case 3:
++        if (!result.pointer) return GInil;
++        GIa1 = (Ptr)(uintptr_t)strlen(result.pointer);
++        GIa2 = result.pointer;
++        llm3_simple_call(GXcrastrg);
++        return GIa1;
++    default: return result.pointer;
++    }
++}
+--- a/C/C/lelispc.h
++++ b/C/C/lelispc.h
+@@ -116,7 +116,7 @@
+ extern double  llrt_c_runtime(void);
+ extern int     llrt_c_sleep(double);
+ extern int     llrt_cline(char *buf);
+-extern int     llrt_getgloba(char *buf);
++extern intptr_t llrt_getgloba(char *buf);
+ extern double  llrt_c_setalarm(double);
+ 
+ extern Ptr     GXcrastrg(void);
+@@ -125,4 +125,16 @@
+ extern char *llrt_charttys;
+ extern char *static_string;
+ 
++
++extern Ptr llrt_loc64(Ptr value);
++extern int llport_decode_address(Ptr, uintptr_t *);
++extern Ptr llrt_resolve_call(Ptr symbol, unsigned int abi);
++extern Ptr llrt_call_memq(Ptr,Ptr,Ptr,Ptr);
++extern Ptr llrt_call_assq(Ptr,Ptr,Ptr,Ptr);
++extern Ptr llrt_call_cassq(Ptr,Ptr,Ptr,Ptr);
++extern Ptr llrt_call_rassq(Ptr,Ptr,Ptr,Ptr);
++extern Ptr llrt_call_length(Ptr,Ptr);
++extern Ptr llrt_call_nreverse(Ptr,Ptr);
++extern Ptr llrt_call_error(void);
++
+ #endif /* _LELISPC_H_ */
+--- a/C/C/llC.c
++++ b/C/C/llC.c
+@@ -604,19 +604,12 @@
+         return ((Ptr) 0);
+ }
+ 
++extern int llport_decode_address(Ptr value, uintptr_t *address);
+ extern Ptr
+-llrt_vag(Ptr val) {
+-        register Ptr val1, val2;
+-        val1 = val;
+-        if (val1 >= GIbcons) goto loc_vagc;
+-        if ((val1 < GIbnumb) || (val1 >= GIbvect)) return (val1);
+-        val1 = (val1 + 0)->Val;
+-        return (val1);
+-loc_vagc:       
+-        val2 = (val1 + 0)->Val;
+-        val1 = (val1 + 1)->Val;
+-        val1 = (Ptr) (((Adr) val2 << HIGHTSHIFT) + (Adr) val1);
+-        return (val1);
++llrt_vag(Ptr value) {
++    uintptr_t address = 0;
++    llport_decode_address(value, &address);
++    return (Ptr)address;
+ }
+ 
+ /*
+@@ -994,253 +987,10 @@
+         }
+ }
+ 
+-Ptr
+-llrt_callg(int n, LL_PFUN adrsubr) {
+-        /*
+-          n:        nb d'arguments empile's.
+-          adrsubr: adresse de lancement de la routine C
+-        */
+-        Ptr arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8,
+-            arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, result;
+-        int i, type, ind;
+-
+-        int local_rfix_callg_index;
+-        int local_rfloat_callg_index;
+-        int local_fixvector_callg_index;
+-        int local_floatvector_callg_index;
+-
+-        Ptr prota4;     /* il est obligatoire au retour de CALLG */
+-
+-        local_rfix_callg_index =  rfix_callg_index;
+-        local_rfloat_callg_index =  rfloat_callg_index;
+-        local_fixvector_callg_index =  fixvector_callg_index;
+-        local_floatvector_callg_index =  floatvector_callg_index;
+-
+-        prota4 = GIa4;
+-        ind = (n - 2) / 2;
+-        switch (ind) {
+-        case 0:
+-                result = (*adrsubr)();
+-                break;
+-        case 1:
+-                arg1 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1);     
+-                break;
+-        case 2:
+-                arg1 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg2 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2);
+-                break;
+-        case 3:
+-                arg1 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg2 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg3 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3);
+-                break;
+-        case 4:
+-                arg1 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg2 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg3 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg4 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4);
+-                break;
+-        case 5:
+-                arg1 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg2 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg3 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg4 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg5 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5);
+-                break;
+-        case 6:
+-                arg1 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg2 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg3 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg4 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg5 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg6 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6);
+-                break;
+-        case 7:
+-                arg1 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg2 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg3 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg4 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg5 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg6 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg7 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+-                break;
+-        case 8:
+-                arg1 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg2 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg3 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg4 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg5 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg6 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg7 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg8 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4,
+-                                     arg5, arg6, arg7, arg8);
+-                break;
+-        case 9:
+-                arg1 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg2 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg3 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg4 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg5 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg6 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg7 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg8 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg9 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5,
+-                                     arg6, arg7, arg8, arg9);
+-                break;
+-        case 10:
+-                arg1 = _convtype((GIsp + 18)->Val, (Ptr) (GIsp + 19)->Val);
+-                arg2 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg3 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg4 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg5 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg6 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg7 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg8 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg9 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg10 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5,
+-                                     arg6, arg7, arg8, arg9, arg10);
+-                break;
+-        case 11:
+-                arg1 = _convtype((GIsp + 20)->Val, (Ptr) (GIsp + 21)->Val);
+-                arg2 = _convtype((GIsp + 18)->Val, (Ptr) (GIsp + 19)->Val);
+-                arg3 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg4 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg5 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg6 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg7 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg8 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg9 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg10 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg11 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6,
+-                                     arg7, arg8, arg9, arg10, arg11);
+-                break;
+-        case 12:
+-                arg1 = _convtype((GIsp + 22)->Val, (Ptr) (GIsp + 23)->Val);
+-                arg2 = _convtype((GIsp + 20)->Val, (Ptr) (GIsp + 21)->Val);
+-                arg3 = _convtype((GIsp + 18)->Val, (Ptr) (GIsp + 19)->Val);
+-                arg4 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg5 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg6 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg7 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg8 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg9 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg10 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg11 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg12 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6,
+-                                     arg7, arg8, arg9, arg10, arg11, arg12);
+-                break;
+-        case 13:
+-                arg1 = _convtype((GIsp + 24)->Val, (Ptr) (GIsp + 25)->Val);
+-                arg2 = _convtype((GIsp + 22)->Val, (Ptr) (GIsp + 23)->Val);
+-                arg3 = _convtype((GIsp + 20)->Val, (Ptr) (GIsp + 21)->Val);
+-                arg4 = _convtype((GIsp + 18)->Val, (Ptr) (GIsp + 19)->Val);
+-                arg5 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg6 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg7 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg8 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg9 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg10 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg11 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg12 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg13 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6,
+-                                     arg7, arg8, arg9, arg10, arg11,
+-                                     arg12, arg13);
+-                break;
+-        case 14:
+-                arg1 = _convtype((GIsp + 26)->Val, (Ptr) (GIsp + 27)->Val);
+-                arg2 = _convtype((GIsp + 24)->Val, (Ptr) (GIsp + 25)->Val);
+-                arg3 = _convtype((GIsp + 22)->Val, (Ptr) (GIsp + 23)->Val);
+-                arg4 = _convtype((GIsp + 20)->Val, (Ptr) (GIsp + 21)->Val);
+-                arg5 = _convtype((GIsp + 18)->Val, (Ptr) (GIsp + 19)->Val);
+-                arg6 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg7 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg8 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg9 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg10 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg11 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg12 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg13 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg14 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6,
+-                                     arg7, arg8, arg9, arg10, arg11,
+-                                     arg12, arg13, arg14);
+-                break;
+-        case 15:
+-                arg1 = _convtype((GIsp + 28)->Val, (Ptr) (GIsp + 29)->Val);
+-                arg2 = _convtype((GIsp + 26)->Val, (Ptr) (GIsp + 27)->Val);
+-                arg3 = _convtype((GIsp + 24)->Val, (Ptr) (GIsp + 25)->Val);
+-                arg4 = _convtype((GIsp + 22)->Val, (Ptr) (GIsp + 23)->Val);
+-                arg5 = _convtype((GIsp + 20)->Val, (Ptr) (GIsp + 21)->Val);
+-                arg6 = _convtype((GIsp + 18)->Val, (Ptr) (GIsp + 19)->Val);
+-                arg7 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg8 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg9 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg10 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg11 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg12 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg13 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg14 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg15 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6,
+-                                     arg7, arg8, arg9, arg10, arg11,
+-                                     arg12, arg13, arg14, arg15);
+-                break;
+-        case 16:
+-                arg1 = _convtype((GIsp + 30)->Val, (Ptr) (GIsp + 31)->Val);
+-                arg2 = _convtype((GIsp + 28)->Val, (Ptr) (GIsp + 29)->Val);
+-                arg3 = _convtype((GIsp + 26)->Val, (Ptr) (GIsp + 27)->Val);
+-                arg4 = _convtype((GIsp + 24)->Val, (Ptr) (GIsp + 25)->Val);
+-                arg5 = _convtype((GIsp + 22)->Val, (Ptr) (GIsp + 23)->Val);
+-                arg6 = _convtype((GIsp + 20)->Val, (Ptr) (GIsp + 21)->Val);
+-                arg7 = _convtype((GIsp + 18)->Val, (Ptr) (GIsp + 19)->Val);
+-                arg8 = _convtype((GIsp + 16)->Val, (Ptr) (GIsp + 17)->Val);
+-                arg9 = _convtype((GIsp + 14)->Val, (Ptr) (GIsp + 15)->Val);
+-                arg10 = _convtype((GIsp + 12)->Val, (Ptr) (GIsp + 13)->Val);
+-                arg11 = _convtype((GIsp + 10)->Val, (Ptr) (GIsp + 11)->Val);
+-                arg12 = _convtype((GIsp + 8)->Val, (Ptr) (GIsp + 9)->Val);
+-                arg13 = _convtype((GIsp + 6)->Val, (Ptr) (GIsp + 7)->Val);
+-                arg14 = _convtype((GIsp + 4)->Val, (Ptr) (GIsp + 5)->Val);
+-                arg15 = _convtype((GIsp + 2)->Val, (Ptr) (GIsp + 3)->Val);
+-                arg16 = _convtype((GIsp)->Val, (Ptr) (GIsp + 1)->Val);
+-                result = (*adrsubr) (arg1, arg2, arg3, arg4, arg5, arg6,
+-                                     arg7, arg8, arg9, arg10, arg11,
+-                                     arg12, arg13, arg14, arg15, arg16);
+-                break;
+-        default:
+-                printf("CALLG: too many arguments: %d\r\n", (n - 2) / 2);               
+-                result = (Ptr) 0;
+-                break;
+-        }
+-
+-        GIa4 = prota4;
+-        if (fixvector_callg_index !=  local_fixvector_callg_index)
+-                for (i=local_fixvector_callg_index; i < fixvector_callg_index; i++)
+-                        Cfixvector_to_Lfixvector(fixvector_callg_array[i]);
+-        if (floatvector_callg_index !=  local_floatvector_callg_index)
+-                for (i=local_floatvector_callg_index;
+-                     i < floatvector_callg_index;
+-                     i++)
+-                        Cfloatvector_to_Lfloatvector(floatvector_callg_array[i]);
+-        rfix_callg_index = local_rfix_callg_index;
+-        rfloat_callg_index = local_rfloat_callg_index;
+-        fixvector_callg_index = local_fixvector_callg_index;
+-        floatvector_callg_index = local_floatvector_callg_index;
+-
+-        type = LL_PTR_TO_FIX((GIsp + (int) n - 2)->Val);
+-        return ((Ptr) buildretval (type, result));
++extern Ptr llport_callg(int n, LL_PFUN function);
++Ptr
++llrt_callg(int n, LL_PFUN function) {
++    return llport_callg(n,function);
+ }
+ 
+ 
+@@ -1450,7 +1200,7 @@
+ extern int  fcopy(char*, char*);
+ extern int  frena(char*, char*);
+ extern int  cdate(Ptr);
+-extern int  getgloba(char*);
++extern intptr_t getgloba(char*);
+ extern int  cline(char*);
+ extern int  getenvrn(char*, char*);
+ 
+@@ -1476,7 +1226,7 @@
+ int    llrt_cdate(Ptr pvect) {return (cdate(pvect));}
+ int    llrt_getenvrn(char *buf1, char *buf2) {return (getenvrn(buf1, buf2));}
+ int    llrt_cline(char *buf) {return (cline(buf));}
+-int    llrt_getgloba(char *buf) {return (getgloba(buf));}
++intptr_t llrt_getgloba(char *buf) {return (getgloba(buf));}
+ 
+ extern int
+ llrt_c_sleep(double tim) {
+--- a/C/C/lldata.h
++++ b/C/C/lldata.h
+@@ -82,7 +82,11 @@
+ /* Masque pour les parties hautes. */
+ #define HIGHTMASK 0xFFFF0000
+ 
++#if defined(LLC64BITS)
++#define GELLMODULESTAMP 0x4c4c3634UL
++#else
+ #define GELLMODULESTAMP 0x12345678UL
++#endif
+ 
+ /* type conversions */
+ #if defined(LLC64BITS)
+@@ -110,6 +114,7 @@
+         Ptr  *litable;
+         unsigned long entriesize;
+         GellEntries entries;
++        size_t literals_size;
+ };
+ 
+ #endif /* _LLDATA_H_ */
+--- a/C/C/llfloat64.c
++++ b/C/C/llfloat64.c
+@@ -246,9 +246,9 @@
+         dblaux = ((Float) flt)->Val;
+         straux = (char *)(str->Val + 2);
+         errno = 0;
+-        sprintf (straux, "%.12g", dblaux);
++        sprintf (straux, "%.17g", dblaux);
+         if (errno != 0) {
+-                llrt_C_error ("llrt_cvftoa");
++                llrt_error ("llrt_cvftoa");
+                 straux[0] = '\0';}
+         strcnt = straux;
+         while (*strcnt != '\0') {
+@@ -275,7 +275,7 @@
+         errno = 0;
+         dblaux = atof (straux);
+         if (errno != 0) {
+-                llrt_C_error("llrt_cvatof");
++                llrt_error("llrt_cvatof");
+                 dblaux = 0.0;}
+         fltaux = llrt_float_alloc();
+         fltaux->Val = dblaux;
+--- /dev/null
++++ b/C/gell-compiler.ll
+@@ -0,0 +1,86 @@
++(unless (typefn 'flat) (de flat (items) (flat-auxillaire items ())))
++;;; This file is loaded after the interpreted Complice sources and MODTOC.
++(defvar #:gell:instructions ())
++(defvar #:gell:entries ())
++(defvar #:gell:sequence 0)
++
++(defun #:gell:build (module)
++  (let ((#:modtoc:peephole-optimize-p ())
++        (#:modtoc:optimize-local-labels-p ())
++        (#:modtoc:stats-on-C-size-p ())
++        (#:modtoc:C-verbose-mode ()))
++    (module-to-C module))
++  (#:gell:checked (gell-cc (catenate module ".c") (catenate module ".so")))
++  module)
++
++(defun loader (instructions . verbose)
++  (cond ((equal instructions '((end))) (#:gell:finish))
++        ((or (equal instructions '((abort)))
++             (and (consp (car instructions)) (eq (caar instructions) 'title)))
++         (setq #:gell:instructions () #:gell:entries ()))
++        (t
++         (mapc (lambda (instruction)
++                 (when (and (consp instruction) (eq (car instruction) 'fentry))
++                   (newl #:gell:entries (list (cadr instruction) (caddr instruction) ()))))
++               instructions)
++         ;; Numeric LAP labels are local to each LOADER call.
++         (newl #:gell:instructions (#:gell:normalize instructions)))))
++
++(defun #:gell:normalize (instructions)
++  (let (result instruction)
++    (while instructions
++      (setq instruction (nextl instructions))
++      (newl result instruction)
++      ;; Older distribution files use FENTRY without a following ENTRY.
++      (when (and (consp instruction) (eq (car instruction) 'fentry)
++                 (not (and (consp (car instructions)) (eq (caar instructions) 'entry))))
++        (newl result (list 'entry (cadr instruction) (caddr instruction)))))
++    (nreverse result)))
++
++(defun loaderesolve () (#:gell:finish))
++
++(defun #:gell:finish ()
++  (when #:gell:entries
++    (let* ((directory (#:gell:checked (gell-directory)))
++           (module (catenate "llmodule" (incr #:gell:sequence)))
++           (entries (reverse #:gell:entries))
++           (instructions (reverse #:gell:instructions))
++           (#:system:print-for-read t)
++           (#:system:print-with-abbrev-flag ()))
++      (setq #:gell:instructions () #:gell:entries ())
++      (with ((current-directory directory)
++             (printlevel 1000) (printlength 32767))
++        (with ((outchan (openo (catenate module ".lm"))))
++          (print 'defmodule) (print module)
++          (print 'files) (print ())
++          (print 'export) (print (mapcar 'car entries))
++          (print 'cpexport) (print entries)
++          (close (outchan)))
++        (with ((outchan (openo (catenate module ".lo"))))
++          (mapc (lambda (block) (print (list 'loader (kwote block)))) instructions)
++          (close (outchan)))
++        (let ((#:system:print-for-read ()) (#:system:print-with-abbrev-flag t))
++          (#:gell:build module)
++          (load-gell-module (catenate directory "/" module ".le") ()))))))
++
++(synonym '#:gell:compilemodule-lap 'compilemodule)
++(remfn 'compilemodule)
++(defun compilemodule (module . recursive)
++  (let ((modules (if (car recursive) (makemodule module) (list module))))
++    (apply '#:gell:compilemodule-lap (cons module recursive))
++    (unless #:complice:error-occured
++      (mapc '#:gell:build modules))))
++
++;; Accept both the traditional bare symbol and quoted names used by clients.
++(remfn 'compile)
++(df compile (names . flags)
++  (when (and (consp names) (eq (car names) 'quote)) (setq names (cadr names)))
++  (apply 'compiler (cons names flags)))
++
++(mapoblist
++  (lambda (symbol)
++    (when (or (eq (packagecell symbol) 'gell)
++              (memq symbol '(save-std loader loaderesolve compile compiler compilemodule
++                             compile-all-in-core defCelaborate defCsetfn defCcheck
++                             load-gell-module)))
++      (putprop symbol t 'dont-compile))))
+--- /dev/null
++++ b/C/gell-known-abis.ll
+@@ -0,0 +1,183 @@
++(setq #:gell:saved-read-case-flag #:system:read-case-flag)
++(setq #:system:read-case-flag t)
++(setq #:gell:known-types '(
++  (<=p subr2)
++  (plink nsubr)
++  (get-plink subr1)
++  (defabbrev fsubr)
++  (get-labbrev subr1)
++  (put-abbrev subr2)
++  (#:Ceyx:cxcp-access subr2)
++  (#:Ceyx:cxcp-inline subr2)
++  (addalist subr3)
++  (hfuncall dmsubr)
++  (semcall dmsubr)
++  (tcar dmsubr)
++  (tcdr dmsubr)
++  (trplaca dmsubr)
++  (trplacd dmsubr)
++  (tdisplace dmsubr)
++  (model dmsubr)
++  (repr dmsubr)
++  (put-model subr2)
++  (get-repr subr1)
++  (put-repr subr2)
++  (#:Ceyx:getfn subr2)
++  (send-error subr2)
++  (listvector subr1)
++  (<- subr2)
++  (Model subr2)
++  (#:Model:init nsubr)
++  (#:Model:fieldstruct nsubr)
++  (#:Model:set-access subr2)
++  (#:Model:set-init subr1)
++  (#:Model:find-field subr2)
++  (#:Model:flat-fields subr1)
++  (#:Model:Field subr3)
++  (#:Model:Field:name nsubr)
++  (#:Model:Field:access nsubr)
++  (#:Model:Field:set-access subr2)
++  (#:Model:Field:set-init subr1)
++  (#:Model:Field:find-field subr2)
++  (#:Model:Field:flat-fields subr1)
++  (#:Model:Predicate subr2)
++  (#:Model:List subr1)
++  (#:Model:Cons subr2)
++  (#:Model:Cons:set-access subr2)
++  (#:Model:Cons:set-init subr1)
++  (#:Model:Cons:find-field subr2)
++  (#:Model:Cons:flat-fields subr1)
++  (#:Model:Vector nsubr)
++  (#:Model:Vector:set-access subr2)
++  (#:Model:Vector:set-init subr1)
++  (#:Model:Vector:find-field subr2)
++  (#:Model:Vector:flat-fields subr1)
++  (#:Model:Tcons subr2)
++  (#:Model:Tcons:set-access subr2)
++  (#:Model:Tcons:set-init subr1)
++  (#:Model:Tcons:find-field subr2)
++  (#:Model:Tcons:flat-fields subr1)
++  (#:symbol:set-init subr1)
++  (#:symbol:set-access subr2)
++  (#:symbol:find-field subr2)
++  (#:symbol:flat-fields subr1)
++  (defmodel dmsubr)
++  (deftype dmsubr)
++  (defmodel-expander subr3)
++  (#:Ceyx:system:parse-model subr1)
++  (#:Ceyx:system:parse-model-error dmsubr)
++  (#:Ceyx:system:parse-model-internal subr1)
++  (#:Ceyx:system:put-model-keyword subr2)
++  (#:Ceyx:system:get-model-keyword subr1)
++  (#:Model:Predicate:parse-model subr1)
++  (#:Model:Cons:parse-model subr1)
++  (#:Model:Vector:parse-model subr1)
++  (#:Model:List:parse-model subr1)
++  (#:Model:Field:parse-model subr1)
++  (defmake dmsubr)
++  (add-make-function subr2)
++  (#:symbol:makeq subr2)
++  (#:Model:Field:makeq subr2)
++  (#:Model:Predicate:makeq subr2)
++  (#:Model:List:makeq subr2)
++  (#:Model:Cons:makeq subr2)
++  (#:Model:Tcons:makeq subr2)
++  (#:Model:Vector:makeq subr2)
++  (#:Model:assq-fields subr2)
++  (defaccess dmsubr)
++  (defaccess-expander subr2)
++  (#:Ceyx:system:make-get-function subr2)
++  (#:Ceyx:system:make-put-function subr3)
++  (#:Ceyx:system:null-access subr1)
++  (#:Ceyx:system:insert-access subr1)
++  (#:Ceyx:system:find-access-fun subr1)
++  (is-in subr2)
++  (#:symbol:match subr2)
++  (#:Model:Field:match subr2)
++  (#:Model:Predicate:match subr2)
++  (#:Model:List:match subr2)
++  (#:Model:Cons:match subr2)
++  (#:Model:Vector:match subr2)
++  (#:Model:Tcons:match subr2)
++  (#:Model:Macro subr2)
++  (defmacromodel dmsubr)
++  (#:Model:Macro:Alter:parse-model subr1)
++  (#:Model:Alter nsubr)
++  (#:Model:Macro:Include:parse-model subr1)
++  (#:Model:Include subr1)
++  (#:Model:Macro:Extend:parse-model subr1)
++  (#:Model:Extend nsubr)
++  (#:Model:alter subr2)
++  (#:Model:extend subr2)
++  (#:Model:extend-with subr2)
++  (#:Model:Vector:extend-with subr2)
++  (defcomment fsubr)
++  (always-true subr1)
++  (#:Ceyx:system:tilda subr2)
++  (#:Ceyx:system:tildap subr1)
++  (#:Ceyx:system:tilda-name subr1)
++  (#:Ceyx:system:tilda-model subr2)
++  (#:Ceyx:system:parse-tilda subr1)
++  (#:Ceyx:system:parse-fields subr1)
++  (#:Ceyx:system:parse-field subr1)
++  (#:Model:Macro:Record:parse-model subr1)
++  (#:Model:Record nsubr)
++  (#:Ceyx:system:expand-record subr1)
++  (defrecord dmsubr)
++  (deftrecord dmsubr)
++  (defrecord-expander subr3)
++  (defclass dmsubr)
++  (deftclass dmsubr)
++  (defclass-expander subr3)
++  (#:Model:Macro:Tree:parse-model subr1)
++  (#:Model:Tree nsubr)
++  (#:Tree:sons nsubr)
++  (#:Tree:tree-attributes nsubr)
++  (deftree dmsubr)
++  (deftree-expander subr2)
++  (defcons dmsubr)
++  (defcons-expander subr2)
++  (omakeq dmsubr)
++  (#:Ceyx:system:make-alist subr1)
++  (omake subr1)
++  (ogetq dmsubr)
++  (oget subr3)
++  (oputq dmsubr)
++  (oput nsubr)
++  (omatchq dmsubr)
++  (omatch subr2)
++  (#:Model:Macro:Or:parse-model subr1)
++  (#:Model:Or nsubr)
++  (ochangeq dmsubr)
++  (ofunq dmsubr)
++  (oconsq dmsubr)
++  (olet dmsubr)
++  (dem dmsubr)
++  (bitfield dmsubr)
++  (bitfieldbool dmsubr)
++  (defbits dmsubr)
++  (sendq dmsubr)
++  (sendf dmsubr)
++  (sendfq dmsubr)
++  (msymbol subr2)
++  (cxcp fsubr)
++  (ecxcp fsubr)
++  (#:cxcp:compilable subr1)
++  (cxcp-package fsubr)
++  (cxcp-package-lambda-g128 subr1)
++  (#:cxcp:in-packs subr2)
++  (cxcp-inline fsubr)
++  (foreach dmsubr)
++  (#:cxcp:compiler nsubr)
++  (#:cxcp:make-access-macro subr2)
++  (#:cxcp:make-get-function subr2)
++  (#:cxcp:make-put-function subr3)
++  (#:cxcp:make-inline-macro subr2)
++  (#:cxcp:inline-copy-args subr2)
++  (#:cxcp:inliner-aux-body subr2)
++  (#:cxcp:inliner-aux subr2)
++  (#:cxcp:inliner-delq subr2)
++  (#:cxcp:danger subr1)
++))
++
++(setq #:system:read-case-flag #:gell:saved-read-case-flag)
+--- /dev/null
++++ b/C/gell-loader.ll
+@@ -0,0 +1,95 @@
++;;; Native C modules use opaque registry handles, never truncated C addresses.
++(defextern llport_init () fix)
++(llport_init)
++(defextern #:gell:mkdir (string fix) fix "mkdir")
++(add-feature 'gell-loader)
++(defvar #:gell:modules ())
++(defvar #:gell:known-types ())
++(defvar #:gell:current ())
++(defvar #:gell:loading-path ())
++
++(defun #:gell:checked (value)
++  (or value (error 'native-module (gell-error) ())))
++
++(defun defCelaborate (name stamp functions literals)
++  (let ((handle (#:gell:checked (gell-open #:gell:loading-path name))))
++    (#:gell:checked (gell-check handle stamp))
++    (#:gell:checked (gell-literals handle literals))
++    (setq #:gell:current (list handle #:gell:loading-path name stamp literals ()))
++    (newl #:gell:modules #:gell:current)))
++
++(defun defCsetfn (symbol name index)
++  (unless (equal name (caddr #:gell:current))
++    (error 'native-module "inconsistent elaboration descriptor" name))
++  (#:gell:checked (gell-bind (car #:gell:current) symbol index))
++  (rplaca (cdr (cddddr #:gell:current))
++          (cons (cons symbol index) (cadr (cddddr #:gell:current)))))
++
++(defun defCcheck (functions)
++  ;; Forward references are resolved by llrt_resolve_call when invoked.
++  ;; The translator has already checked the declared calling conventions.
++  functions)
++
++(defun load-gell-module (file . verbose)
++  (setq file (namestring (merge-pathnames (pathname file) (pathname (current-directory)))))
++  (let ((#:gell:current ())
++        (#:gell:loading-path (catenate (substring file 0 (- (slen file) 3)) ".so")))
++    (loadfile file (car verbose))))
++
++(defun #:gell:probepath (module)
++  (let ((file (probepathf (catenate module ".le"))))
++    (when (and file
++               (probefile (catenate (substring file 0 (- (slen file) 3)) ".so")))
++      file)))
++
++(setq #:system:object-file-formats
++      (cons '(#:gell:probepath load-gell-module) #:system:object-file-formats))
++
++(defun #:gell:restore ()
++  ;; This function and its list operations remain interpreted in saved images.
++  ;; Reopen modules before calling any function in a shared object.
++  (plist 'getinlib ())
++  (mapc (lambda (record)
++          (let ((handle (gell-open (cadr record) (caddr record))))
++            (unless (and handle (gell-check handle (cadddr record)))
++              (print "Cannot restore native module: " (cadr record) " " (gell-error))
++              (end 2))
++            (rplaca record handle)
++            (#:gell:checked (gell-literals handle (car (cddddr record))))))
++        (reverse #:gell:modules))
++  (mapc (lambda (record)
++          (mapc (lambda (binding)
++                  (#:gell:checked (gell-bind (car record) (car binding) (cdr binding))))
++                (cadr (cddddr record))))
++        (reverse #:gell:modules)))
++
++(defun #:gell:snapshot (core-file)
++  ;; Keep inline-compiled modules with the image, beyond temporary-file cleanup.
++  (when #:gell:modules
++    (let ((directory (catenate core-file ".modules")))
++      (unless (directoryp directory)
++        (#:gell:mkdir directory 448)
++        (unless (directoryp directory)
++          (error 'save-std "cannot create native module directory" directory)))
++      (mapc (lambda (record)
++              (let ((target (catenate directory "/" (car record) "-"
++                                     (file-namestring (pathname (cadr record))))))
++                (unless (equal target (cadr record))
++                  (unless (copyfile (cadr record) target)
++                    (error 'save-std "cannot preserve native module" target))
++                  (rplaca (cdr record) target))))
++            #:gell:modules)))
++  ;; Capture aliases and ignore functions redefined since the last load.
++  (mapc (lambda (record) (rplaca (cdr (cddddr record)) ())) #:gell:modules)
++  (mapoblist
++    (lambda (symbol)
++      (let ((binding (gell-binding symbol)))
++        (when binding
++          (let ((record ()))
++            (mapc (lambda (candidate)
++                    (when (eq (car candidate) (car binding)) (setq record candidate)))
++                  #:gell:modules)
++            (when record
++              (rplaca (cdr (cddddr record))
++                      (cons (cons symbol (cdr binding))
++                            (cadr (cddddr record)))))))))))
+--- /dev/null
++++ b/C/loader.lm
+@@ -0,0 +1,4 @@
++defmodule loader
++files ()
++export (loader loaderesolve)
++cpexport ((loader nsubr ()) (loaderesolve subr0 ()))
+--- a/C/modtoc.ll
++++ b/C/modtoc.ll
+@@ -221,6 +221,14 @@
+    (if (probepathm module)
+        (let ((defmod (readdefmodule module))
+              exp)
++            (setq :call-types
++                  (append (getdefmodule defmod 'cpexport)
++                          (getdefmodule defmod 'cpfunctions)
++                          (mapcan (lambda (group)
++                                    (mapcar (lambda (entry)
++                                              (list (car entry) (cdr entry)))
++                                            (cdr group)))
++                                  (getdefmodule defmod 'cpimport))))
+             (setq :C-module-name        (:gen-module-name module))
+ 	    (setq :date                 (date))
+             (setq :include-channel      (openo (catenate module :suffix-h)))
+@@ -366,9 +374,8 @@
+ 			  (:wt1 dname ",")
+ 			  (:wt1 :C-lit-table-name ",")
+ 			  (:wt1 size ",")
+-			  (if (eq size 0)
+-			      (:wt1 "0};")
+-			      (:wt1 ename "};"))))
++			  (:wt1 (if (eq size 0) "0" ename) ",")
++                          (:wt1 (length :list-litterals) "};")))
+ 		  (close :include-channel)
+ 		  (:close-elaborate-channel)
+                   (when :stats-on-C-size-p
+@@ -1078,12 +1085,12 @@
+ 
+             (CALL    (:call-internal `(@ ,arg1)))
+             (CALLI   (:call-internal arg1))
+-            (JCALL   (:instruction
++            (JCALL   
+ 		        (if (eq arg1 :current-name)
+                             ; JCALL recursif
+ 			    (:call-internal `(@ ,arg1))
+                             ; JCALL normal (via la FVAL)
+-			    (:call-internal `(FVALQ ,arg1)))))
++			    (:call-internal `(FVALQ ,arg1))))
+             (RETURN  (:wt1 "{aRet = (" (:opm 'sp) "++)->Val; goto lRet;}"))
+ 
+             ; Pile de donne'es
+@@ -2174,7 +2181,14 @@
+ 				    (:opm 'sp) " += (Fix) " (:opr 'a4) ";"))
+                       (t (error ':goto-label 'modtoc label)))
+                     (:wt0 " aRet = (" (:opm 'sp) "++)->Val; goto lRet;}" endstrg))
+-                  (:wt1 "{aRet = " (:opr label) "; goto lRet;}" endstrg))))))
++                  (if (and (consp label) (eq (car label) 'FVALQ)
++                           (not :llm3-module-p))
++                      (progn
++                        (unless (memq (cadr label) :list-of-fvalqued-symbols)
++                          (newl :list-of-fvalqued-symbols (cadr label)))
++                        (:wt1 "{aRet = llrt_resolve_call(" (:lit (cadr label))
++                              ", " (:call-abi (cadr label)) "); goto lRet;}" endstrg))
++                    (:wt1 "{aRet = " (:opr label) "; goto lRet;}" endstrg)))))))
+ 
+ 
+ (defun :call-internal (lab)
+@@ -2594,3 +2608,19 @@
+ 	   ( 12  'dmsubr)
+ 	   (t (error ':ftype-to-typefn caller ftype))))
+ 
++
++;;; Calls into an interpreted dependency go through the VM's FUNCALL path.
++(defvar :call-types ())
++(defun :call-abi (name)
++  (let ((type (or (cadr (assq name :call-types))
++                  (cadr (assq name #:gell:known-types)) (typefn name))))
++    (unless type (error 'native-call "unknown function ABI" name))
++    (cond ((eq type 'expr)
++           (let ((parameters (car (valfn name))))
++             (if (null parameters) 1
++               (if (or (atom parameters) (variablep (cdr (last parameters)))
++                     (ge (length parameters) 4))
++                 5
++                 (add1 (length parameters))))))
++          ((eq type 'fexpr) 6)
++          (t (:typefn-to-ftype 'native-call type)))))
+--- /dev/null
++++ b/C/portable-build.py
+@@ -0,0 +1,96 @@
++#!/usr/bin/python3
++"""Bootstrap the portable 64-bit double-float kernel from distribution sources."""
++from pathlib import Path
++import concurrent.futures
++import os
++import re
++import shlex
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parent.parent
++BUILD = ROOT / 'C' / 'native-build'
++BUILD.mkdir(exist_ok=True)
++TEMP = BUILD / 'tmp'
++TEMP.mkdir(exist_ok=True)
++os.environ['TMPDIR'] = str(TEMP)
++os.environ['LELISP_INCLUDE'] = str(ROOT / 'C' / 'C')
++CC = shlex.split(os.environ.get('CC', 'gcc'))
++FLAGS = shlex.split(os.environ.get('CFLAGS', '-O2 -g')) + [
++    '-std=gnu89', '-fno-pie', '-fcommon', '-DLLC64BITS', '-DNBSYST=33',
++    '-Wno-error=implicit-function-declaration', '-Wno-error=incompatible-pointer-types',
++    '-Wno-error=int-conversion', '-Wno-error=return-mismatch',
++    '-I'+str(ROOT/'C/C'), '-I'+str(ROOT/'common'),
++    '-DFILEINI="'+str(ROOT/'llib/startup.ll')+'"',
++    '-DPORT_INCLUDEDIR="'+os.environ.get('LELISP_INSTALLED_INCLUDE', '/usr/lib64/lelisp/C/include')+'"']
++LINK = shlex.split(os.environ.get('LDFLAGS', '')) + ['-no-pie', '-Wl,--export-dynamic', '-Wl,-z,noexecstack']
++KERNEL = 'llinit toperr gc physio read macroch print eval fspecs cntrl carcdr symbs fntstd number specnb string chars extend bllsht'.split()
++COMMON = ['common/llmain.c', 'common/lelisp.c', 'common/llstdio.c','lltool/plombe.c']
++LOCAL = ['C/C/'+s+'.c' for s in ['llC','Cload','Cfix','Alloc','Getgloba','gell-runtime']]
++
++def run(command, **kw):
++    subprocess.run([str(x) for x in command], check=True, **kw)
++
++def compile_sources(sources, directory, extra=()):
++    directory.mkdir(exist_ok=True)
++    objects = [directory/(str(i)+'-'+p.stem+'.o') for i,p in enumerate(sources)]
++    def compile_one(pair):
++        source, target = pair
++        run(CC+FLAGS+list(extra)+['-c', str(source), '-o', str(target)])
++    with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.environ.get('RPM_BUILD_NCPUS','4'))) as pool:
++        list(pool.map(compile_one, zip(sources,objects)))
++    return objects
++
++def fix_generated(directory):
++    def replace(text, pattern, body):
++        matches = list(re.finditer(pattern,text))
++        if len(matches)!=1: raise RuntimeError((directory,pattern,len(matches)))
++        m=matches[0]; opening=text.index('{',m.start()); depth=1; i=opening+1
++        while depth:
++            depth+=(text[i]=='{')-(text[i]=='}'); i+=1
++        return text[:opening+1]+'\n'+body+'\n}'+text[i:]
++    path=directory/'bllsht.c'; text=path.read_text()
++    text=replace(text,r'extern Ptr GXloc\(void\)', 'GIa1 = llrt_loc64(GIa1);\nreturn (GIsp++)->Val;')
++    text=replace(text,r'extern Ptr GXvaga1\(void\)', 'uintptr_t address;\nif (!llport_decode_address(GIa1,&address)) return (Ptr)GXerrnda;\nGIa1 = (Ptr)address;\nreturn (GIsp++)->Val;')
++    text=replace(text,r'static Ptr \w+\(void\) \{\s*/\* vaga3 \*/', 'uintptr_t address;\nif (!llport_decode_address(GIa3,&address)) { GIa1=GIa3; return (Ptr)GXerrnda; }\nGIa3=(Ptr)address;\nreturn (GIsp++)->Val;')
++    path.write_text(text)
++    path=directory/'toperr.c'
++    path.write_text(path.read_text().replace('(GIsp + (Fix) (GIa4))->Val = GIa1;', '/* Keep the encoded foreign address rooted during callbacks. */'))
++
++def lisp(binary, program, log, cwd=None, sizes=None):
++    with log.open('w') as output:
++        result=subprocess.run([str(binary)]+(sizes or ['-stack','32','-code','0','-heap','4096','-float','100','-vector','128','-string','128','-symbol','32','-cons','128']), input=program, text=True, stdout=output, stderr=subprocess.STDOUT, cwd=cwd or ROOT/'C')
++    text=log.read_text(errors='replace')
++    if result.returncode or any(line.lstrip().startswith('**') and not any(w in line for w in ['MAKFNT:','redefined function','value redefined']) for line in text.splitlines()) or 'PORT-BUILD-OK' not in text:
++        raise RuntimeError('Lisp build failed: '+str(log)+'\n'+text[-5000:])
++
++if __name__=='__main__':
++    # Copy the generated bootstrap sources so every invocation starts cleanly.
++    import shutil
++    bootstrap=BUILD/'bootstrap'
++    shutil.copytree(ROOT/'C/C3',bootstrap,dirs_exist_ok=True)
++    fix_generated(bootstrap)
++    common=compile_sources([ROOT/p for p in COMMON+LOCAL],BUILD/'common')
++    def kernel(directory, name, float_bits):
++        objects=compile_sources([directory/(s+'.c') for s in KERNEL]+[ROOT/'C/C/last.c'],BUILD/('objects'+str(float_bits)),['-w'])
++        floats=compile_sources([ROOT/('C/C/llfloat'+str(float_bits)+'.c')],BUILD/('floats'+str(float_bits)))
++        bignum=compile_sources([ROOT/'bignum/c/KerN.c', ROOT/'bignum/l/common/llkern.c'],BUILD/'bignum',['-w','-DDIGITon32BITS','-I'+str(ROOT/'bignum/h')])
++        binary=ROOT/'C'/name
++        run(CC+LINK+['-o',binary]+common+objects+floats+bignum+['-lm','-ldl','-lffi'])
++        return binary,common+objects+floats+bignum
++    boot,_=kernel(bootstrap,'lelisp31bin',31)
++    generated=BUILD/'generated64'; generated.mkdir(exist_ok=True)
++    program='(load-std () t t t () ())\n'
++    program+=f'(load "{ROOT}/C/llm3tolo.ll")\n(defvalue 31BITFLOATS ())\n'
++    program+=f'(setq #:expand:s-dir "{ROOT}/llm3/" #:expand:lo-dir "{generated}/")\n'
++    names='('+' '.join(KERNEL)+')'
++    program+=f"(llm3tolo '{names})\n"
++    for s in ['modtoc','modopt','modpeep']: program+=f'(load "{ROOT}/C/{s}.ll")\n'
++    program+='(setq #:modtoc:llm3-module-p t #:modtoc:peephole-optimize-p () #:modtoc:optimize-local-labels-p ())\n'
++    program+=f'(setq #:system:path (cons "{generated}/" #:system:path))\n(current-directory "{generated}/")\n'
++    program+=f"(mapc 'module-to-C '{names})\n(print \"PORT-BUILD-OK\")\n(end)\n"
++    lisp(boot,program,BUILD/'generate64.log')
++    fix_generated(generated)
++    binary,objects=kernel(generated,'lelisp64bin',64)
++    x11=compile_sources([ROOT/p for p in ['virbitmap/X11/x11lib.c','virbitmap/X11/x11share.c','virbitmap/X11/x11draw.c','common/evloop.c']],BUILD/'x11',['-D_POSIX_SOURCE','-DBP24BP','-I'+str(ROOT/'virbitmap/X11')])
++    run(CC+LINK+['-o',ROOT/'C/lelisp64X11bin']+objects+x11+['-lm','-ldl','-lffi','-lX11'])
+--- /dev/null
++++ b/C/portable-check.py
+@@ -0,0 +1,93 @@
++#!/usr/bin/python3
++"""Exercise installed-style portable images and the native compiler/FFI."""
++from pathlib import Path
++import os
++import re
++import subprocess
++import tempfile
++
++ROOT=Path(__file__).resolve().parent.parent
++os.environ['LELISP_INCLUDE']=str(ROOT/'C/C')
++work=Path(tempfile.mkdtemp(prefix='checks-',dir=ROOT/'C/native-build'))
++os.environ['TMPDIR']=str(work)
++
++def core(name,program,marker='PORT-TEST-OK',file=None):
++    binary=ROOT/'C'/('lelisp64X11bin' if name=='lelispX11' else 'lelisp64bin')
++    image=file or ROOT/'C/checkcore'/(name+'.core')
++    result=subprocess.run([str(binary),'-r',str(image)],input=program+'\n(print "'+marker+'")\n(end)\n',text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,cwd=work)
++    output=result.stdout.replace('\r','')
++    (work/(name+'.log')).write_text(output)
++    if result.returncode or re.search(r'^\*\*',output,re.M) or '\n'+marker+'\n' not in output:
++        raise RuntimeError(name+' failed\n'+output)
++    return output
++
++for name in ['lelisp','lelisp++','cmplc++','ceyx','lelispX11','cll2lm']:
++    core(name,"(unless (= (+ 20 22) 42) (error 'arithmetic 'failed ()))")
++core('cll2lm',f"""(unless (and (directoryp "{ROOT}/") (= (read-from-string "42") 42)) (error 'analyzer-runtime 'failed ()))
++(load "{ROOT}/modana/lisp.prj")
++(unless (and (find-rt-project 'lisp) (= (length (#:rtproject:all-files (find-rt-project 'lisp))) (length (#:rtproject:modules (find-rt-project 'lisp))))) (error 'analyzer-project 'failed ()))
++""")
++fixture=work/'fixture.c'
++fixture.write_text('''#include <stdint.h>
++static long value=1234;
++void *fixture_pointer(void) { return &value; }
++long fixture_value(void *p) { return *(long *)p; }
++double fixture_mix(long a,double b,long c,double d) { return a+b+c+d; }
++long fixture_sum8(long a,long b,long c,long d,long e,long f,long g,long h) { return a+b+c+d+e+f+g+h; }
++void fixture_vector(long *p) { p[0]+=10; p[1]=-3; }
++''')
++subprocess.run(['/usr/bin/gcc','-shared','-fPIC','-o',str(work/'fixture.so'),str(fixture)],check=True)
++program=f'''(defextern strlen (string) fix)
++(unless (= (strlen "hello") 5) (error 'strlen 'failed ()))
++(defextern portcos (float) float "cos")
++(unless (= (portcos 0.0) 1.0) (error 'cos 'failed ()))
++(unless (vectorp (getglobal "cos")) (error 'pointer-width 'failed ()))
++(defextern fixture_pointer "{work}/fixture.so" () external)
++(defextern fixture_value "{work}/fixture.so" (external) fix)
++(defextern fixture_mix "{work}/fixture.so" (fix float fix float) float)
++(defextern fixture_sum8 "{work}/fixture.so" (fix fix fix fix fix fix fix fix) fix)
++(defextern fixture_vector "{work}/fixture.so" (fixvector) fix)
++(setq pointer (fixture_pointer))
++(gc)
++(unless (= (fixture_value pointer) 1234) (error 'foreign-pointer-gc 'failed ()))
++(unless (= (fixture_mix 1 2.25 3 4.5) 10.75) (error 'mixed-ffi 'failed ()))
++(unless (= (fixture_sum8 1 2 3 4 5 6 7 8) 36) (error 'stack-ffi 'failed ()))
++(setq numbers (vector 1 2))
++(fixture_vector numbers)
++(unless (and (= (vref numbers 0) 11) (= (vref numbers 1) -3)) (error 'fixvector 'failed numbers))
++(unless (= 1.000000000000001 (read-from-string (string 1.000000000000001))) (error 'double-roundtrip 'failed ()))
++(de native-dependency (x) (+ x 4))
++(de native-test (x) (native-dependency x))
++(compile 'native-test)
++(unless (and (eq (typefn 'native-test) 'subr1) (= (native-test 38) 42)) (error 'native-compile 'failed ()))
++(synonym 'native-alias 'native-test)
++(de floatstep (x) (fadd x 0.25))
++(compile 'floatstep)
++(setq float-result 0.0)
++(repeat 20000 (setq float-result (floatstep float-result)))
++(unless (= float-result 5000.0) (error 'native-float-gc 'failed float-result))
++(de native-recursion (n) (if (= n 0) 1 (* n (native-recursion (- n 1)))))
++(compile 'native-recursion)
++(unless (= (native-recursion 6) 720) (error 'native-recursion 'failed ()))
++'''
++(work/'rpmcheck.lm').write_text('defmodule rpmcheck\nfiles (rpmcheck)\nexport (rpmcheck-square)\n')
++(work/'rpmcheck.ll').write_text('(de rpmcheck-square (x) (* x x))\n')
++program+='''(compilemodule "rpmcheck")
++(loadmodule 'rpmcheck)
++(unless (and (eq (typefn 'rpmcheck-square) 'subr1) (= (rpmcheck-square 9) 81)) (error 'native-module 'failed ()))
++'''
++program+=f'(setq #:system:core-directory "{work}/")\n(save-std "saved" "portable regression")\n'
++core('cmplc++',program)
++# Inline compilation directories may be removed after the image is saved.
++import shutil
++for temporary in work.glob('lelisp.*'):
++    if temporary.is_dir(): shutil.rmtree(temporary)
++core('cmplc++',"(unless (and (= (native-alias 38) 42) (= (portcos 0.0) 1.0) (= (rpmcheck-square 7) 49)) (error 'restored-native 'failed ()))",file=work/'saved.core')
++core('ceyx',"""(defrecord port-point x y)
++(defmake port-point make-port-point (x y))
++(setq point (make-port-point 3 4))
++(unless (= (#:port-point:x point) 3) (error 'ceyx-field 'failed ()))
++(compile 'make-port-point)
++(unless (= (#:port-point:y (make-port-point 7 8)) 8) (error 'ceyx-native 'failed ()))
++""")
++print('All portable runtime, compiler, saved-image, Ceyx and FFI checks passed.')
+--- /dev/null
++++ b/C/portable-images.py
+@@ -0,0 +1,63 @@
++#!/usr/bin/python3
++"""Build six saved images, retaining native Ceyx objects beside them."""
++from pathlib import Path
++import os
++import runpy
++import shutil
++import sys
++
++ns=runpy.run_path(str(Path(__file__).with_name('portable-build.py')))
++ROOT,BUILD,lisp=ns['ROOT'],ns['BUILD'],ns['lisp']
++cache=ROOT/('C/native-cache' if os.environ.get('LELISP_INSTALLDIR') else 'C/check-cache')
++cache.mkdir(exist_ok=True)
++previous_cache=set(cache.iterdir())
++os.environ['TMPDIR']=str(cache)
++installed=os.environ.get('LELISP_INSTALLDIR')
++if installed: os.environ['LELISP_INSTALLDIR']=installed.rstrip('/')+'/'
++base=f'(load-std () t t t () ())\n(load "{ROOT}/C/portable-init.ll")\n'
++core=ROOT/('C/llcore' if installed else 'C/checkcore'); core.mkdir(exist_ok=True)
++base+=f'(setq #:system:core-directory "{core}/")\n'
++for name in (sys.argv[1:] or ['lelisp','lelisp++','cmplc++','ceyx','lelispX11','cll2lm']):
++    program=base
++    binary=ROOT/'C/lelisp64bin'
++    restore=''
++    if name in ['cmplc++','cll2lm']:
++        program+='(libload "format")\n(libload "hash")\n(libload "stringio")\n'
++    if name=='cll2lm':
++        program+='(libload "sets")\n(libload "sort")\n(libload "array")\n'
++    if name=='ceyx':
++        program+=f'(load "{ROOT}/ceyx/make.ll")\n(ceyx-load ceyx compat)\n'
++        program+='(ceyx-autoload describe describe mdescribe tracesems help)\n(ceyx-autoload defrule defrule)\n'
++    if name=='lelispX11':
++        binary=ROOT/'C/lelisp64X11bin'
++        program+="(inibitmap '|X11|)\n(setq #:system:inibitmap-after-restore-flag ())\n"
++    if name=='cmplc++':
++        program+='(de init-complice (msg) (when (getenv "CPCMDFILE") (loadfile (getenv "CPCMDFILE") t)) (core-init-std msg))\n'
++        restore=" 'init-complice"
++    if name=='cll2lm':
++        text=(ROOT/'linux/conf/Cll2lmconf.ll').read_text(encoding='latin1')
++        # The analyzer configuration replaces only its historical loader setup.
++        text=text[text.index('(gc t)'):]
++        text=text.replace(':load-runtime','0')
++        text=text.replace('(save-std #:system:name','(save-std "cll2lm"')
++        program+='(setq #:system:inibitmap-after-restore-flag ())\n'+text+'\n(print "PORT-BUILD-OK")\n(end)\n'
++    else:
++        program+=f'(print "PORT-BUILD-OK")\n(save-std "{name}" "Le-Lisp 15.26 portable x86_64"{restore})\n(end)\n'
++    # Bootstrap translation needs more space than the distributed images.
++    # Keep headroom above the live library/compiler data without saving the
++    # oversized bootstrap free lists into every core.
++    sizes=['-code','0','-float','4','-vector','8']
++    if name=='lelisp':
++        sizes+=['-stack','16','-heap','768','-string','12','-symbol','8','-cons','24']
++    elif name=='lelispX11':
++        sizes+=['-stack','18','-heap','1024','-string','16','-symbol','12','-cons','24']
++    else:
++        sizes+=['-stack','24' if name=='ceyx' else '18','-heap','1024','-string','16','-symbol','12','-cons','32']
++    lisp(binary,program,BUILD/(name+('-installed' if installed else '-check')+'.log'),sizes=sizes)
++# Recompile native module objects with the package's compiler and build flags.
++for source in sorted(path for directory in set(cache.iterdir())-previous_cache for path in directory.glob('*.c')):
++    ns['run'](ns['CC']+ns['FLAGS']+['-fPIC','-shared','-Wl,-z,relro,-z,now','-o',source.with_suffix('.so'),source,'-lm'])
++
++    # SAVE-STD stores durable copies of every module next to the image.
++    for saved in core.glob('*.core.modules/*-'+source.stem+'.so'):
++        shutil.copy2(source.with_suffix('.so'),saved)
+--- /dev/null
++++ b/C/portable-init.ll
+@@ -0,0 +1,11 @@
++;;; Bootstrap the source compiler and native C loader in a portable image.
++(setq #:system:redef-flag t)
++(loadfile (catenate #:system:directory "C/gell-loader.ll") t)
++(libload "cpmac")
++(mapc (lambda (name) (loadfile (catenate #:system:directory "complice/l/" name ".ll") t))
++      '("cp0" "cperror" "cp1" "cpmod1" "cp2" "cpenv" "cpfnt" "cppred" "cpmod2" "cp"))
++(libload "peephole")
++(current-language 'english)
++(mapc (lambda (name) (loadfile (catenate #:system:directory "C/" name ".ll") t))
++      '("modtoc" "modopt" "modpeep" "gell-compiler" "gell-known-abis"))
++(add-feature '64bitfloats)
+--- a/ceyx/ceyx.ll
++++ b/ceyx/ceyx.ll
+@@ -1510,6 +1510,7 @@
+ cvalq args) a1) (car a1) (push a1) (mov '3 a4) (jmp list) 1002 (push a1) (push
+ (cvalq body)) (mov '3 a4) (jmp mcons) 1001 (push a1) (mov '4 a4) (jmp list)) (
+ ))
++(loaderesolve)
+ (synonym 'demethod 'dem)
+ (loader '((fentry bitfield dmsubr) (mov (@ bitfield) a2) (mov '(instance 
+ position size . value) a3) (jcall #:llcp:cbinds) (bfcons (cvalq value) 1001) (
+@@ -1572,10 +1573,15 @@
+ jcall #:llcp:cbinds) (push 'sendf) (push (@ 1001)) (push 'quote) (push (cvalq 
+ func)) (mov '2 a4) (jmp list) 1001 (push a1) (push (cvalq args)) (mov '3 a4) (
+ jmp mcons)) ())
++(loaderesolve)
+ (synonym 'deflmodel 'defmodel)
++(loaderesolve)
+ (synonym 'deftmodel 'deftype)
++(loaderesolve)
+ (synonym 'deflrecord 'defrecord)
++(loaderesolve)
+ (synonym 'deflclass 'defclass)
++(loaderesolve)
+ (synonym 'mlink 'plink)
+ (loader '((fentry msymbol subr2) (mov (@ msymbol) a4) (mov '(a b) a3) (jcall 
+ #:llcp:cbind2) (push (@ 1001)) (push a1) (mov '1 a4) (jmp plink) 1001 (mov (
+@@ -1859,3 +1865,5 @@
+ btnil a1 1010) 1012 (mov (cvalq #:system:map:r) a1) (return) (return) (return)
+ 1005 (mov (cvalq t) a1) (return)) ())
+ (loader '((end)))
++
++(loaderesolve)
+--- a/complice/l/cperror.ll
++++ b/complice/l/cperror.ll
+@@ -14,14 +14,14 @@
+ 
+ ;; En attendant que cela soit standard...........................
+ ;; Bonjour la bricole..................
+-(defmacro defmessage (msg . ldef)
++(defmacro #:complice:defmessage (msg . ldef)
+    `(progn
+       ,@(mapcar
+          (lambda (def)
+             `(putprop ',msg ',(cadr def) ',(car def)))
+          ldef )))
+ 
+-(defun get-message (msg)
++(defun #:complice:get-message (msg)
+    ;; returns a message
+        (or (getprop msg #:messages:current-language)
+ 	   (string msg)))
+@@ -29,7 +29,7 @@
+ ; Le tableau des erreurs.
+ ;;.TS
+ ;;l l.
+-(defmessage :error
++(#:complice:defmessage :error
+    (english
+       #[
+          "Internal Error"			; 0
+@@ -57,7 +57,7 @@
+          "Mauvaise clause de selectq"		; 9
+       ] ))
+ 
+-(defmessage :warning
++(#:complice:defmessage :warning
+    (english
+       #[
+          "Undeclared global variable"		; 0
+@@ -110,14 +110,14 @@
+ 
+ (de :errorf (f n arg)
+    (:set-error)
+-   (:1ligne "E" n f (vref (get-message ':error) n) arg) )
++   (:1ligne "E" n f (vref (#:complice:get-message ':error) n) arg) )
+ 
+ ;;.SSSection ":WARNING  -  :WARNINGF"
+ (de :warning (n arg) (:warningf :f n arg))
+ 
+ (de :warningf (f n arg)
+    (when (and :warning-flag (not (memq n :no-warning)))
+-      (:1ligne "W" n f (vref (get-message ':warning) n) arg) ))
++      (:1ligne "W" n f (vref (#:complice:get-message ':warning) n) arg) ))
+ 
+ ;;.SSSection ":MACRO-EXPAND-ERROR"
+ (de #:compiler:macro-expand-error (f)
+--- a/linux/Makefile
++++ b/linux/Makefile
+@@ -82,7 +82,7 @@
+ 
+ # specifics LD flags
+ 
+-LDFLAGS		= $(LOCALVARS) $(CLIB)
++LDFLAGS		= $(RPM_LDFLAGS) $(LOCALVARS) $(CLIB)
+ 
+ # specifics libraries
+ 
+@@ -118,7 +118,7 @@
+ 
+ ##############################################
+ # globals C compiler flags
+-CFLAGSLESS	= $(DEBUG) $(C_CFLAGS) $(CINCLUDE) $(LL_CFLAGS) $(LLINCLUDE)
++CFLAGSLESS	= $(RPM_CFLAGS) $(DEBUG) $(C_CFLAGS) $(CINCLUDE) $(LL_CFLAGS) $(LLINCLUDE)
+ CFLAGS		= $(CFLAGSLESS) $(C_OPT)
+ 
+ ########################################
+@@ -187,7 +187,7 @@
+ 		$(LDFLAGS) \
+ 		$(lelisp31bin.obj) \
+ 		$(LDLIBS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ lelisp64bin.obj	= $(cobj) lelisp64bin.o
+ lelisp64bin: $(lelisp64bin.obj)
+@@ -196,7 +196,7 @@
+ 		$(LDFLAGS) \
+ 		$(lelisp64bin.obj) \
+ 		$(LDLIBS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ lelisp31X11bin.obj = $(cobj) $(x11cobj) lelisp31bin.o
+ lelisp31X11bin: $(lelisp31X11bin.obj)
+@@ -206,7 +206,7 @@
+ 		$(X11_LDFLAGS) \
+ 		$(lelisp31X11bin.obj) \
+ 		$(X11_LDLIBS) $(LDLIBS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ lelisp64X11bin.obj = $(cobj) $(x11cobj) lelisp64bin.o
+ lelisp64X11bin: $(lelisp64X11bin.obj)
+@@ -216,7 +216,7 @@
+ 		$(X11_LDFLAGS) \
+ 		$(lelisp64X11bin.obj) \
+ 		$(X11_LDLIBS) $(LDLIBS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ lelisp31M11bin.obj = $(cobj) $(motifcobj) lelisp31bin.o
+ lelisp31M11bin:
+@@ -342,7 +342,7 @@
+ 	$(MV) nlist.o o/nlist.o
+ 
+ o/evloop.o: ../common/evloop.c $(LLH)
+-	$(CC) -DSOLARIS -I./C -I../common -O -c ../common/evloop.c
++	$(CC) $(CFLAGS) -DSOLARIS -c ../common/evloop.c
+ #	$(CC) $(CFLAGS) -c ../common/evloop.c
+ 	$(MV) evloop.o o
+ 
+@@ -391,7 +391,7 @@
+ 		$(LDFLAGS) \
+ 		$(letestextbin.obj) \
+ 		$(LDLIBS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ o/testext.o: ../lltest/testext.c $(LLH)
+ 	$(CC) $(CFLAGS) -c ../lltest/testext.c
+@@ -413,7 +413,7 @@
+ 		$(leftestbin.obj) \
+ 		$(FORTRAN_LDLIBS) \
+ 		$(LDLIBS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ o/testfortran.o: ../lltest/testfortran.f
+ 	f77 -c ../lltest/testfortran.f
+@@ -429,7 +429,7 @@
+ 		$(LDFLAGS) \
+ 		$(fromcbin.obj) \
+ 		$(LDLIBS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ o/fromc.o: ../lltest/fromc.c
+ 	$(CC) $(CFLAGS) -c ../lltest/fromc.c
+@@ -606,7 +606,7 @@
+ 		${USERBIN.obj} \
+ 		$(LDLIBS) \
+ 		$(USERFLAGS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ USERXBIN	= monlelispX11bin
+ 
+@@ -622,7 +622,7 @@
+ 		$(X11_LDLIBS) \
+ 		$(LDLIBS) \
+ 		$(USERFLAGS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ # warning: this entry don't include motif C obj, just VB files for motif
+ USERMBIN=monM11bin
+@@ -641,7 +641,7 @@
+ 		$(X11_LDLIBS) \
+ 		$(LDLIBS) \
+ 		$(USERFLAGS) \
+-	;echo End of link.
++	&& echo End of link.
+ 
+ # A generic input to compile a C file
+ # with the right flags
+--- a/linux/Makeport
++++ b/linux/Makeport
+@@ -78,7 +78,7 @@
+ # les fichiers C et assembleurs divers
+ 
+ plombe.o: $(PLOMBE)/plombe.c
+-	@gcc -m32 -c -O2 $(PLOMBE)/plombe.c -o plombe.o
++	@$(CC) $(RPM_CFLAGS) -c -O2 $(PLOMBE)/plombe.c -o plombe.o
+ 
+ ###############################################################
+ # to make .o files from .llm3 files
+@@ -92,10 +92,10 @@
+ 
+ kern.o:
+ 	(cd ../bignum/; \
+-	 $(MAKE) CC="gcc -m32 -w -DNOMEM" o/KerN.o; \
++	 $(MAKE) CC="$(CC) $(RPM_CFLAGS) -DNOMEM" o/KerN.o; \
+ 	 cd l; \
+ 	 rm -f o/*.o; \
+-	 $(MAKE) CC="gcc -m32 -DNOMEM" LDFLAGS="-r -melf_i386" SYSTEM=$(SYSTEM); \
++	 $(MAKE) CC="$(CC) $(RPM_CFLAGS) -DNOMEM" LDFLAGS="-r -melf_i386" SYSTEM=$(SYSTEM); \
+ 	 cp o/kern.o ../../$(SYSTEM))
+ 
+ # Use generated .s
+--- a/linux/complice
++++ b/linux/complice
+@@ -1,11 +1,12 @@
+-LLDIR=/home/cjullien/lelisp-opensource-2017-09-23
++#!/bin/sh
++LLDIR=@LELISP_DIR@
+ SYSTEM=linux
+ CMPLC=$LLDIR/$SYSTEM/cmplc++
+ 
+ case $# in
+         0)      exec $CMPLC;;
+ esac
+-CPCMDFILE="/tmp/cp$$"
++CPCMDFILE=$(mktemp "${TMPDIR:-/tmp}/lelisp-complice.XXXXXXXXXX") || exit 1
+ files=""
+ CONS=""
+ trap "rm -f $CPCMDFILE $CPENVFILE; exit" 0 1 2 3 15
+--- a/linux/config
++++ b/linux/config
+@@ -26,7 +26,7 @@
+ 	  exit 1
+ fi
+ 
+-LLDIR=/home/cjullien/lelisp-opensource-2017-09-23
++LLDIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ SYSDIR=$LLDIR/linux
+ 
+ # The system directory of the machine used
+@@ -69,10 +69,12 @@
+ fi
+ 
+ # Creation of the command script shell
+-llcmd=/tmp/ll$$
+-trap "rm -f $llcmd;exit 1" 1 2 3 15
++llcmd=$(mktemp "${TMPDIR:-/tmp}/lelisp-config.XXXXXXXXXX") || exit 1
++trap 'rm -f "$llcmd"' EXIT
++trap 'exit 1' HUP INT QUIT TERM
+ 
+-echo exec $bin $* -r $llcore/$nom.core \$\* > $llcmd
++echo '#!/bin/sh' > $llcmd
++echo exec ${LELISP_RUNNER:-} $bin $* -r $llcore/$nom.core \"\$\@\" >> $llcmd
+ 
+ chmod +x $llcmd
+ 
+@@ -88,6 +90,7 @@
+ (end)
+ EOF
+ 
++test -s "$llcore/$nom.core" || exit 1
+ cp $llcmd $cnom
+ rm $llcmd
+ 
+--- a/linux/ll2lm
++++ b/linux/ll2lm
+@@ -1,10 +1,8 @@
+-
+ #!/bin/sh
+ # check usage
+ usage="ll2lm [options...][-help]"
+ 
+-ll2lm=`which $0 || echo $0`
+-cll2lm=`echo $ll2lm | sed -e 's_\(.*\)/\(.*\)$_\1/c\2_'`
++cll2lm=@LELISP_DIR@/linux/cll2lm
+ 
+ trap "echo $usage;exit 1" 1 2 3 15
+ 
+--- a/llib/callext.ll
++++ b/llib/callext.ll
+@@ -22,6 +22,12 @@
+ 
+ (add-feature 'callext)
+ 
++;; The analyzer replaces GETGLOBAL while reading foreign declarations.
++;; Runtime wrappers still need the actual C symbol resolver after restore.
++(when (eq (system) '|C|)
++  (unless (typefn '#:system:foreign-getglobal)
++    (synonym '#:system:foreign-getglobal 'getglobal)))
++
+ (defmessage :ERRNOTYET
+   (french  "non imple'mente' dans le syste`me")
+   (english "not implemented in this system"))
+@@ -36,7 +42,7 @@
+ 
+ (defun #:system:cached-getglobal (s)
+   (let ((res ))
+-    (cond ((null #:system:defextern-cache)
++    (cond ((or (eq (system) '|C|) (null #:system:defextern-cache))
+ 	   (setq res (getglobal (string s)))
+ 	   (if (and (fixp res) (lt res 0)) ; for small adresses
+ 	       (cons 0 res)                ; 32732 to 65535
+@@ -207,7 +213,9 @@
+                  (newl body `(unless (or (fixp ,var)
+                                          (and (consp ,var)
+                                               (fixp (car ,var))
+-                                              (fixp (cdr ,var))))
++                                              (fixp (cdr ,var)))
++                                         (and (eq (system) '|C|) (vectorp ,var)
++                                              (eq (vlength ,var) 4)))
+                                (error ',name 'errnda ,var))))
+                 ((fix rfix)
+                  (newl body `(ifn (numberp ,var)
+@@ -245,10 +253,16 @@
+ 	    ,(:conv-extern-to-ll type)
+ 	    ;; plist (parametre1 numero-type1 ...)
+ 	    ,@(mapcan (lambda (type var)
+-			(if (or (eq type 'external) (eq type 'adress))
++			(if (and (neq (system) '|C|) (or (eq type 'external) (eq type 'adress)))
+ 			    `((vag ,var) ,(:conv-ll-to-extern type))
+ 			    `(,var ,(:conv-ll-to-extern type))))
+ 		      ltype lvar)))
++    ;; Shared-library addresses must be resolved after each RESTORE-CORE.
++    (when (eq (system) '|C|)
++      (rplaca (cdr call)
++              (if lib
++                  `(getinlib ,(kwote cname) ,(kwote lib) ,(kwote ltype))
++                  `(#:system:foreign-getglobal ,(kwote cname)))))
+     (when (or (eq type 'external) (eq type 'adress))
+ 	  (setq call `(loc ,call)))
+     (if (and (numberp adr) (zerop adr))
+@@ -278,7 +292,7 @@
+ (defun :conv-ll-to-extern (type)
+   ;; All these numbers are used in llxxx.llm3
+   (selectq type
+-	   ((external adress) 0)
++	   ((external adress) (if (eq (system) '|C|) 10 0))
+ 	   (fix 1)
+ 	   (float 2)
+ 	   (string 3)
+--- a/llib/module.ll
++++ b/llib/module.ll
+@@ -247,6 +247,8 @@
+       ;; in case of compiled module, verify that the imported modules
+       ;; are compiled and that the loader is present
+       (when (and file-obj?
++                 (not (and (featurep 'gell-loader)
++                           (eq (car file-obj?) 'load-gell-module)))
+ 		 (or (neq (cdr loaded) interp)
+ 		     (not (featurep 'loader)) ))
+             (setq file-obj? ())
+@@ -265,7 +267,8 @@
+ 		   (setq #:system:read-case-flag save)))
+ 	   (putprop module (cons deb (#:system:ccode)) ':limit) ))
+       ;; load an interpreted module.
+-      (when #:system:error-flag (printerror 'loadmodule ':WARINM module))
++      (when (and #:system:error-flag (not (featurep 'gell-loader)))
++        (printerror 'loadmodule ':WARINM module))
+       (mapc
+        (lambda (f) (libloadfile f t))
+        (getdefmodule def 'files) ))))
+--- /dev/null
++++ b/llib/rpm-paths.ll
+@@ -0,0 +1,33 @@
++;;; Use the installed paths in a core without writing outside the build tree.
++(let ((old-root #:system:directory)
++      (new-root (getenv "LELISP_INSTALLDIR")))
++  (defun #:rpm:rebase (value)
++    (cond ((stringp value)
++           (if (eq 0 (index old-root value))
++               (catenate new-root (substring value (slen old-root)))
++               value))
++          ((and (featurep 'pathname) (pathnamep value))
++           (pathname (#:rpm:rebase (namestring value))))
++          ((consp value)
++           (mapcar '#:rpm:rebase value))
++          (t value)))
++  (mapc (lambda (symbol)
++          (when (boundp symbol)
++            (set symbol (#:rpm:rebase (eval symbol)))))
++        '(#:system:directory #:system:llib-directory #:system:llub-directory
++          #:system:lltest-directory #:system:llmod-directory
++          #:system:llobj-directory #:system:virtty-directory
++          #:system:virbitmap-directory #:system:system-directory
++          #:system:core-directory #:system:path #:Ceyx:directory
++          rt-lelisp-directory rtdir crunch-dir #:llmodule:default-ll-dir))
++  (when (boundp '#:llmodule:default-ll-dir)
++    (setq #:llmodule:default-ll-dir (pathname new-root)))
++  (when (boundp '#:rtproject:complice-command)
++    (setq #:rtproject:complice-command "complice"))
++  (when (featurep 'gell-loader)
++    (mapc (lambda (record) (rplaca (cdr record) (#:rpm:rebase (cadr record))))
++          #:gell:modules))
++  (mapoblist (lambda (symbol)
++              (when (getprop symbol 'autoload)
++                (putprop symbol (#:rpm:rebase (getprop symbol 'autoload))
++                         'autoload)))))
+--- a/llib/startup.ll.in
++++ b/llib/startup.ll.in
+@@ -162,7 +162,7 @@
+      (memq (system)
+         '(msdos nt386 win32 win64 win95
+           vaxvms alphavms
+-          solaris solaris386 unixware386 linux x86macos freebsd netbsd
++          |C| solaris solaris386 unixware386 linux x86macos freebsd netbsd
+ 	  rs6000 alphaosf irix5)))
+ 
+   ;; directory of the standard library
+@@ -581,11 +581,18 @@
+     (prompt |? |)
+     (let* ((save-fn (or (car user-functions) 'core-init-std))
+ 	   (restore-fn (or (cadr user-functions) save-fn 'core-init-std)))
+-      (if (save-core (catenate #:system:core-directory 
+-			       nom
+-			       #:system:core-extension))
+-	  (funcall save-fn msg)
+-	  (funcall restore-fn msg))))
++      (let ((core-file (catenate #:system:core-directory nom
++                                 #:system:core-extension)))
++        (when (featurep 'gell-loader) (#:gell:snapshot core-file))
++        ;; Package builders can save images with the installed library paths.
++        ;; Keep CORE-FILE in the build tree, but rebase the paths in the image.
++        (when (getenv "LELISP_INSTALLDIR")
++          (libload "rpm-paths"))
++        (if (save-core core-file)
++	  (unless (getenv "LELISP_INSTALLDIR") (funcall save-fn msg))
++	  (progn
++            (when (featurep 'gell-loader) (#:gell:restore))
++            (funcall restore-fn msg))))))
+ 
+   (defun load-std (nom . load-std)
+     ;; load a standard environement. "nom" is the name
+--- a/manl/complice.l
++++ b/manl/complice.l
+@@ -1,4 +1,4 @@
+-.TH COMPLICE L "30 September 1990" "Le-Lisp v15.2"
++.TH COMPLICE 1 "30 September 1990" "Le-Lisp v15.2"
+ .SH NAME
+ complice \- Le-Lisp module compiler
+ .SH SYNOPSIS
+--- a/manl/lelisp.l
++++ b/manl/lelisp.l
+@@ -1,4 +1,4 @@
+-.TH LELISP L "December 1, 1993" "Le-Lisp v15.2"
++.TH LELISP 1 "December 1, 1993" "Le-Lisp v15.2"
+ .SH NAME
+ lelisp, lelispX11, cmplc++\  \- starts the Le-Lisp system
+ .SH SYNOPSIS
+--- /dev/null
++++ b/manl/ll2lm.l
+@@ -0,0 +1,25 @@
++.TH LL2LM 1 "November 2026" "Le-Lisp 15.26"
++.SH NAME
++ll2lm \- analyze Le-Lisp applications and their module dependencies
++.SH SYNOPSIS
++.B ll2lm
++.RI [ options ...]
++.SH DESCRIPTION
++The ll2lm analyzer helps organize Le-Lisp source files into modules and
++maintain module descriptions, dependency information and project makefiles.
++Without options it starts an interactive analyzer session.
++.SH OPTIONS
++.TP
++.B \-help
++Display the analyzer's available options.
++.SH FILES
++.TP
++.I ll2lm.ini
++Project-specific analyzer initialization file.
++.SH DOCUMENTATION
++The analyzer reference manual is installed as
++.I /usr/share/doc/lelisp/ll2lm.pdf\c
++\&.
++.SH SEE ALSO
++.BR lelisp (1),
++.BR complice (1)
+--- a/modana/lisp.prj
++++ b/modana/lisp.prj
+@@ -1,6 +1,5 @@
+-;;;
+-;;; lelisp project definitions
+-;;;
++;;; Linux projects for the installed Le-Lisp libraries.
++;;; Explicit module names avoid obsolete lists and dependence on the CWD.
+ 
+ (setq MODANA #.(catenate #:system:directory "modana/"))
+ (setq LLIB   #:system:llib-directory)
+@@ -9,81 +8,139 @@
+ (setq LLMOD  #:system:llmod-directory)
+ (setq LLOBJ  #:system:llobj-directory)
+ (setq X11    #.(catenate #:system:virbitmap-directory "X11/"))
+-(setq WINDOWS #.(if #:system:dosp
+-                    (catenate #:system:virbitmap-directory "windows\")
+-                  (catenate #:system:virbitmap-directory "windows/")) )
+-(setq DECW   #.(if #:system:vmsp
+-                   "lelisp$disk:[virbitmap.decw]"
+-                  (catenate #:system:virbitmap-directory "decw/")) )
+ 
+-(setq x11.prj
+-(define-rt-project x11
++(setq lisp.prj
++(define-rt-project lisp
+   root-directory #.MODANA
+-  directories (
+-               #.X11
+-               #.LLMOD
+-               )
+-  required-projects (lisp)
++  directories (#.SYSTEM #.LLIB #.LLOBJ #.LLMOD)
++  required-projects ()
+   project-file #p"lisp.prj"
+-  modules-lists (#p"virx11.lst")
+-))
+-
+-(setq windows.prj
+-(define-rt-project windows
+-  root-directory #.MODANA
+-  directories (
+-               #.WINDOWS
+-               #.(catenate WINDOWS (if #:system:dosp "wlook\" "wlook/"))
+-               )
+-  required-projects (lisp)
+-  project-file #p"lisp.prj"
+-  modules-lists (win_def wincolor winevent wininit winstruc
+-		 win winbitma windraw wingraph winmenu winwindo
+-                 extrnlib)
+-))
+-
+-(setq decw.prj
+-(define-rt-project decw
+-  root-directory #.MODANA
+-  directories (
+-               #.DECW
+-               )
+-  required-projects (lisp)
+-  project-file #p"lisp.prj"
++  modules (
++    abbrev
++    array
++    bngen
++    bnn
++    bnq
++    bnz
++    callext
++    complex
++    cpmac
++    date
++    debug
++    defs
++    defstruct
++    edlin
++    evloop
++    fasl
++    files
++    format
++    genarith
++    genr
++    hash
++    libcir
++    libdate
++    llcp
++    llpboot
++    messages
++    microceyx
++    minimore
++    module
++    path
++    peephole
++    pepe
++    pretty
++    product
++    ratio
++    schedule
++    setf
++    sets
++    sort
++    stringio
++    toplevel
++    topwin
++    trace
++    ttywindow
++    virbit
++    virbitmap
++    vircolor
++    virdraw
++    virevent
++    virgraph
++    virinit
++    virmacros
++    virmenu
++    virtty
++    virutil
++    virwindow
++    bnkern
++    loader
++  )
+ ))
+ 
+ (setq llub.prj
+ (define-rt-project llub
+   root-directory #.MODANA
+-  directories (
+-               #.LLUB
+-               )
++  directories (#.LLUB #.LLIB #.LLMOD #.LLOBJ)
+   required-projects (lisp)
+-  modules-lists (llub.lst llmod.lst)
+-  ll-module-directory #.LLMOD
+-  ll-object-directory #.LLOBJ
++  project-file #p"lisp.prj"
++  modules (
++    alcyone
++    arith32
++    countcalls
++    croch
++    defun
++    demovideo
++    lledit
++    lleditor
++    fud
++    header
++    loadfile
++    macedit
++    maceditor
++    makefile
++    meme
++    modtest
++    mvalues
++    prgcinfo
++    printgcinfo
++    pverif
++    rehash
++    seebigob
++    seemobj
++    seepkgc
++    gsetf
++    timetrace
++    trunc
++    tty
++  )
+ ))
+ 
+-(setq lisp.prj
+-(define-rt-project lisp
++(setq x11.prj
++(define-rt-project x11
+   root-directory #.MODANA
+-  directories (
+-               #.SYSTEM
+-               #.LLIB
+-               #.LLOBJ
+-               #.LLMOD
+-               )
+-  required-projects ()
+-  modules-lists (llib.lst system.lst llmod.lst)
+-;  ll-module-directory #.LLMOD
+-;  ll-object-directory #.LLOBJ
++  directories (#.X11 #.LLMOD)
++  required-projects (lisp)
++  project-file #p"lisp.prj"
++  modules (
++    x11
++    x11_def
++    x11bitmap
++    x11color
++    x11draw
++    x11event
++    x11graph
++    x11init
++    x11menu
++    x11struct
++    x11window
++  )
+ ))
+ 
+-;;; defined new definers for ANALYZER
+-;; macro-character
++;;; Older preexpanded analyzer files default MODULES-LISTS to ("all").
++;;; These projects have exhaustive MODULES fields, so disable that default.
++(mapc (lambda (project) (#:rtproject:modules-lists project ()))
++      (list lisp.prj llub.prj x11.prj))
++
++;;; Additional definers understood by the analyzer.
+ (defdefiner dmc)
+-
+-;; splice-macro
+ (defdefiner dms)
+-
+-;; DEFABBREV, DEFSHARP are already defined in analyzer
+--- a/virbitmap/X11/x11lib.c
++++ b/virbitmap/X11/x11lib.c
+@@ -56,12 +56,13 @@
+     dpy->database = 0;
+     dpy->display = XOpenDisplay(name);
+     PRINT("Begin x11_bitprologue\n");
++    if ((dpy->display) == NULL) {
++        perror(MESSAGE1);
++        free(dpy);
++        return ((struct LLDisplay *) NULL);
++    }
+     XSynchronize(dpy->display,0);
+     PRINT("Synchro\n");
+-    if ((dpy->display) == NULL) {
+-        perror(MESSAGE1);
+-        return ((struct LLDisplay *) NULL);
+-    }
+     screen = XDefaultScreen(dpy->display);
+     vect_args[0] = XDisplayWidth(dpy->display, screen) - 1;
+     vect_args[1] = XDisplayHeight(dpy->display, screen) - 1;

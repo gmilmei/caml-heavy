@@ -1,0 +1,17 @@
+This directory contains the CAML grammar definitions files and (a part of)
+the prelude of the language.
+
+** prel.ml is the prelude of the CAML system
+
+** Dir_gram.ml is the grammar of CAML directives and pragmas
+
+** Caml_gram.ml is the regular grammar of CAML
+
+** CAML_gram.ml is the corresponding grammar for programs
+
+** Gram.ml is the regular grammar for CAML grammars
+
+** GRAM.ml is the corresponding grammar for programs
+
+** Top_gram.ml is the regular grammar of CAML toplevel phrases
+

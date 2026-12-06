@@ -1,0 +1,715 @@
+\chapter{Graphism}
+\paragraph\ 
+This graphic package is an interface with the PostScript language, due to
+Emmanuel Chailloux from Formel Project at ENS.
+
+This package allows a postScript interpretor
+to manage the graphic environment. The communication between CAML
+and PostScript uses two CAML channels.
+
+If there is no PostScript interpretor  on your favorite workstation and if 
+you don't need informations about PostScript's graphic state in your program,
+ then you 
+can use this interface to directly generate a PostScript file printable 
+by a PostScript laser printer.
+
+\section{Working modes}
+\paragraph\ 
+The most convenient working mode is interactive mode. It visualizes
+ in real time the 
+building picture by a direct execution of the graphic operators by 
+a PostScript interpretor. Another advantage you get by
+ directly using a PostScript
+interpretor is a facility to trap errors. 
+There are two interactive sub-modes: a fast mode that traps errors when CAML 
+interrogates PostScript, 
+and a slow mode (debug) that checks
+each graphic order.
+The last mode does not need a PostScript interpretor since 
+it just generates a PostScript file.
+ Afterwards this file must be executed by a 
+PostScript interpretor (laser printer or screen bitmap).
+\pictureps {cps_picture1.ps} {8cm} (b,c)
+
+\section{PostScript Interface}
+\paragraph\ 
+We describe here the lower level of the interface. Every graphic session begins
+by \verb|load (lib_directory^"cps");;| (loading of the library package).
+
+\par\noindent
+{\bf Naming convention:}
+\par\noindent
+All the PostScript functions implemented in CAML are suffixed by
+\verb"_PS".
+
+\subsection{Basic types}
+\paragraph\ 
+This is a description of the basic types used by the interface to convert
+CAML values into PostScript values:
+
+\index{\verb"PS_ARRAY"}
+\glossary{\verb"PS_ARRAY : (num list -> ps_array)"}
+\index{\verb"PS_MATRIX"}
+\glossary{\verb"PS_MATRIX : (num list -> ps_matrix)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+PS_ARRAY : (num list -> ps_array)
+PS_MATRIX : (num list -> ps_matrix)
+\end{verbatim}
+
+The constructor \verb"PS_MATRIX" takes a list of six numbers as argument.
+The four first elements are the coefficients of a linear transformation of the axes. The two last
+are the coefficients of a translation. 
+
+\verb"PS_ARRAY" takes a list of  numbers.
+
+\index{\verb"PS_IMAGE"}
+\glossary{\verb"PS_IMAGE : (string -> ps_image)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+PS_IMAGE : (string -> ps_image)
+\end{verbatim}
+
+\verb"PS_IMAGE" has argument the filename of a bitmap in hexastring.
+
+\index{\verb"PS_FONT"}
+\glossary{\verb"PS_FONT : (string -> ps_font)"}
+\index{\verb"PS_VM"}
+\glossary{\verb"PS_VM : (string -> ps_vm)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+PS_FONT : (string -> ps_font)
+PS_VM : (string -> ps_vm)
+\end{verbatim}
+
+\verb"PS_FONT", \verb"PS_VM" are used to record names of  internal variables 
+of the PostScript interpretor.
+
+\index{\verb"PS_CHANNEL"}
+\glossary{\verb"PS_CHANNEL :
+(in_channel * out_channel * out_channel * string ->
+ ps_channel)"}
+\index{\verb"PS_FILE"}
+\glossary{\verb"PS_FILE : (out_channel * string -> ps_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+PS_CHANNEL :
+(in_channel * out_channel * out_channel * string ->
+ ps_channel)
+PS_FILE : (out_channel * string -> ps_channel)
+\end{verbatim}
+
+\verb"PS_CHANNEL" is the ``\verb"ps_channel"'' devoted to PostScript.
+
+\subsection{Initialization}
+\paragraph\ 
+\index{\verb"open_PS"}
+\glossary{\verb"open_PS : (string -> ps_channel)"}
+\index{\verb"close_PS"}
+\glossary{\verb"close_PS : (unit -> ps_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+open_PS : (string -> ps_channel)
+close_PS : (unit -> ps_channel)
+\end{verbatim}
+If the (unix) system environment has two defined variables \verb"OPTY" and
+\verb"IPTY", CAML supposes that there is a PostScript interpretor running
+(its standard input and output redirected in IPTY and OPTY).
+Then \verb"open_PS" 
+initializes the communication and loads a prelude file. The actual prelude
+is for three PostScript interpretors: \verb"smscript", 
+\verb"psh" (NeWS)
+and \verb"sunPS". The parameter of \verb"open_PS" is the filename of
+the PostScript output. \verb"close_PS" closes the  output file but 
+does not closed the communication channel.
+\index{\verb"begin_debug_mode_PS"}
+\glossary{\verb"begin_debug_mode_PS : (unit -> bool)"}
+\index{\verb"end_debug_mode_PS"}
+\glossary{\verb"end_debug_mode_PS : (unit -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+begin_debug_mode_PS : (unit -> bool)
+end_debug_mode_PS : (unit -> bool)
+\end{verbatim}
+\verb"begin_debug_mode_PS" starts and \verb"end_debug_mode_PS" stops
+the debug mode. In this mode
+ PostScript errors are detected on the fly. For each PostScript instruction,
+the interpretor checks if there is an error (it's a kind of handshake mode).
+This is the reason why the speed is slow down in debug mode.
+  In normal mode, errors are only detected at the first CAML
+ reading in the PostScript output channel.
+
+
+The definitions of the following functions are given in the PostScript
+Reference Manual. Among these functions, functions which return a value 
+of type \verb"unit"
+can be used in batch (non interactive) mode. The other functions
+ give the following error when used in batch mode:
+\begin{verbatim}
+#add_PS 2 3;;
+
+Evaluation Failed: no PostScript channel
+\end{verbatim}
+
+\subsection{Arithmetic and mathematic functions}
+\paragraph\ 
+For all these operations, see the PostScript Reference Manual.
+\index{\verb"add_PS"}
+\glossary{\verb"add_PS : (num -> num -> num)"}
+\index{\verb"div_PS"}
+\glossary{\verb"div_PS : (num -> num -> num)"}
+\index{\verb"idiv_PS"}
+\glossary{\verb"idiv_PS : (int -> int -> int)"}
+\index{\verb"mod_PS"}
+\glossary{\verb"mod_PS : (int -> int -> int)"}
+\index{\verb"mul_PS"}
+\glossary{\verb"mul_PS : (num -> num -> num)"}
+\index{\verb"sub_PS"}
+\glossary{\verb"sub_PS : (num -> num -> num)"}
+\index{\verb"abs_PS"}
+\glossary{\verb"abs_PS : (num -> num)"}
+\index{\verb"neg_PS"}
+\glossary{\verb"neg_PS : (num -> num)"}
+\index{\verb"ceiling_PS"}
+\glossary{\verb"ceiling_PS : (num -> num)"}
+\index{\verb"floor_PS"}
+\glossary{\verb"floor_PS : (num -> num)"}
+\index{\verb"round_PS"}
+\glossary{\verb"round_PS : (num -> num)"}
+\index{\verb"truncate_PS"}
+\glossary{\verb"truncate_PS : (num -> num)"}
+\index{\verb"sqrt_PS"}
+\glossary{\verb"sqrt_PS : (num -> num)"}
+\index{\verb"atan_PS"}
+\glossary{\verb"atan_PS : (num -> num -> num)"}
+\index{\verb"cos_PS"}
+\glossary{\verb"cos_PS : (num -> num)"}
+\index{\verb"sin_PS"}
+\glossary{\verb"sin_PS : (num -> num)"}
+\index{\verb"exp_PS"}
+\glossary{\verb"exp_PS : (num -> num -> num)"}
+\index{\verb"ln_PS"}
+\glossary{\verb"ln_PS : (num -> num)"}
+\index{\verb"log_PS"}
+\glossary{\verb"log_PS : (num -> num)"}
+\index{\verb"rand_PS"}
+\glossary{\verb"rand_PS : (unit -> num)"}
+\index{\verb"srand_PS"}
+\glossary{\verb"srand_PS : (int -> unit)"}
+\index{\verb"rrand_PS"}
+\glossary{\verb"rrand_PS : (unit -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+add_PS : (num -> num -> num)
+div_PS : (num -> num -> num)
+idiv_PS : (int -> int -> int)
+mod_PS : (int -> int -> int)
+mul_PS : (num -> num -> num)
+sub_PS : (num -> num -> num)
+abs_PS : (num -> num)
+neg_PS : (num -> num)
+ceiling_PS : (num -> num)
+floor_PS : (num -> num)
+round_PS : (num -> num)
+truncate_PS : (num -> num)
+sqrt_PS : (num -> num)
+atan_PS : (num -> num -> num)
+cos_PS : (num -> num)
+sin_PS : (num -> num)
+exp_PS : (num -> num -> num)
+ln_PS : (num -> num)
+log_PS : (num -> num)
+rand_PS : (unit -> num)
+srand_PS : (int -> unit)
+rrand_PS : (unit -> num)
+\end{verbatim}
+Thus computation is possible at the PostScript level.
+
+\subsection{Virtual memory functions}
+\paragraph\ 
+
+\index{\verb"save_PS"}
+\glossary{\verb"save_PS : (unit -> ps_vm)"}
+\index{\verb"restore_PS"}
+\glossary{\verb"restore_PS : (ps_vm -> unit)"}
+\index{\verb"vmstatus_PS"}
+\glossary{\verb"vmstatus_PS : (unit -> num list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+save_PS : (unit -> ps_vm)
+restore_PS : (ps_vm -> unit)
+vmstatus_PS : (unit -> num list)
+\end{verbatim}
+These functions deal with
+the virtual memory state of the PostScript interpretor:
+\begin{itemize}
+\item \verb"save_PS" saves the memory state in a variable.
+\item \verb"restore_PS" restores a saved state.
+\item \verb"vmstatus_PS" asks for the current state.
+\end{itemize}
+
+\subsection{Graphic state functions}
+\paragraph\ 
+
+\index{\verb"gsave_PS"}
+\glossary{\verb"gsave_PS : (unit -> unit)"}
+\index{\verb"grestore_PS"}
+\glossary{\verb"grestore_PS : (unit -> unit)"}
+\index{\verb"grestoreall_PS"}
+\glossary{\verb"grestoreall_PS : (unit -> unit)"}
+\index{\verb"initgraphics_PS"}
+\glossary{\verb"initgraphics_PS : (unit -> unit)"}
+\index{\verb"setlinewidth_PS"}
+\glossary{\verb"setlinewidth_PS : (num -> unit)"}
+\index{\verb"currentlinewidth_PS"}
+\glossary{\verb"currentlinewidth_PS : (unit -> num)"}
+\index{\verb"setlinecap_PS"}
+\glossary{\verb"setlinecap_PS : (num -> unit)"}
+\index{\verb"currentlinecap_PS"}
+\glossary{\verb"currentlinecap_PS : (unit -> num)"}
+\index{\verb"setlinejoin_PS"}
+\glossary{\verb"setlinejoin_PS : (num -> unit)"}
+\index{\verb"currentlinejoin_PS"}
+\glossary{\verb"currentlinejoin_PS : (unit -> num)"}
+\index{\verb"setmiterlimit_PS"}
+\glossary{\verb"setmiterlimit_PS : (num -> unit)"}
+\index{\verb"currentmiterlimit_PS"}
+\glossary{\verb"currentmiterlimit_PS : (unit -> num)"}
+\index{\verb"setdash_PS"}
+\glossary{\verb"setdash_PS : (num list -> num -> unit)"}
+\index{\verb"currentdash_PS"}
+\glossary{\verb"currentdash_PS : (unit -> num list)"}
+\index{\verb"setgray_PS"}
+\glossary{\verb"setgray_PS : (num -> unit)"}
+\index{\verb"currentgray_PS"}
+\glossary{\verb"currentgray_PS : (unit -> num)"}
+\index{\verb"sethsbcolor_PS"}
+\glossary{\verb"sethsbcolor_PS : (num list -> unit)"}
+\index{\verb"currenthsbcolor_PS"}
+\glossary{\verb"currenthsbcolor_PS : (unit -> num list)"}
+\index{\verb"setrgbcolor_PS"}
+\glossary{\verb"setrgbcolor_PS : (num list -> unit)"}
+\index{\verb"currentrgbcolor_PS"}
+\glossary{\verb"currentrgbcolor_PS : (unit -> num list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+gsave_PS : (unit -> unit)
+grestore_PS : (unit -> unit)
+grestoreall_PS : (unit -> unit)
+initgraphics_PS : (unit -> unit)
+setlinewidth_PS : (num -> unit)
+currentlinewidth_PS : (unit -> num)
+setlinecap_PS : (num -> unit)
+currentlinecap_PS : (unit -> num)
+setlinejoin_PS : (num -> unit)
+currentlinejoin_PS : (unit -> num)
+setmiterlimit_PS : (num -> unit)
+currentmiterlimit_PS : (unit -> num)
+setdash_PS : (num list -> num -> unit)
+currentdash_PS : (unit -> num list)
+setgray_PS : (num -> unit)
+currentgray_PS : (unit -> num)
+sethsbcolor_PS : (num list -> unit)
+currenthsbcolor_PS : (unit -> num list)
+setrgbcolor_PS : (num list -> unit)
+currentrgbcolor_PS : (unit -> num list)
+\end{verbatim}
+These functions modify (when prefixed by ``set'') 
+or ask (when prefixed by ``current'') the graphic state
+of the PostScript interpretor. \verb"gsave_PS" pushes a graphic state
+in the stack, \verb"grestore_PS" pops it,  \verb"grestoreall_PS"
+destroys the graphic state stack and gives the  first saved graphic state.
+
+\subsection{Coordinate system and matrix functions}
+\paragraph\ 
+\index{\verb"matrix_PS"}
+\glossary{\verb"matrix_PS : (unit -> ps_matrix)"}
+\index{\verb"initmatrix_PS"}
+\glossary{\verb"initmatrix_PS : (unit -> unit)"}
+\index{\verb"defaultmatrix_PS"}
+\glossary{\verb"defaultmatrix_PS : (ps_matrix -> ps_matrix)"}
+\index{\verb"currentmatrix_PS"}
+\glossary{\verb"currentmatrix_PS : (ps_matrix -> ps_matrix)"}
+\index{\verb"setmatrix_PS"}
+\glossary{\verb"setmatrix_PS : (ps_matrix -> unit)"}
+\index{\verb"translate_PS"}
+\glossary{\verb"translate_PS : (num * num -> unit)"}
+\index{\verb"translatem_PS"}
+\glossary{\verb"translatem_PS : (num * num -> ps_matrix -> ps_matrix)"}
+\index{\verb"scale_PS"}
+\glossary{\verb"scale_PS : (num * num -> unit)"}
+\index{\verb"scalem_PS"}
+\glossary{\verb"scalem_PS : (num * num -> ps_matrix -> ps_matrix)"}
+\index{\verb"rotate_PS"}
+\glossary{\verb"rotate_PS : (num -> unit)"}
+\index{\verb"rotatem_PS"}
+\glossary{\verb"rotatem_PS : (num -> ps_matrix -> ps_matrix)"}
+\index{\verb"concat_PS"}
+\glossary{\verb"concat_PS : (ps_matrix -> unit)"}
+\index{\verb"concatmatrix_PS"}
+\glossary{\verb"concatmatrix_PS :
+(ps_matrix -> ps_matrix -> ps_matrix -> ps_matrix)"}
+\index{\verb"transform_PS"}
+\glossary{\verb"transform_PS : (num * num -> num * num)"}
+\index{\verb"transformm_PS"}
+\glossary{\verb"transformm_PS : (num * num -> ps_matrix -> num * num)"}
+\index{\verb"dtransform_PS"}
+\glossary{\verb"dtransform_PS : (num * num -> num * num)"}
+\index{\verb"dtransformm_PS"}
+\glossary{\verb"dtransformm_PS : (num * num -> ps_matrix -> num * num)"}
+\index{\verb"itransform_PS"}
+\glossary{\verb"itransform_PS : (num * num -> 'a -> num * num)"}
+\index{\verb"itransformm_PS"}
+\glossary{\verb"itransformm_PS : (num * num -> ps_matrix -> num * num)"}
+\index{\verb"idtransform_PS"}
+\glossary{\verb"idtransform_PS : (num * num -> 'a -> num * num)"}
+\index{\verb"idtransformm_PS"}
+\glossary{\verb"idtransformm_PS : (num * num -> ps_matrix -> num * num)"}
+\index{\verb"invertmatrix_PS"}
+\glossary{\verb"invertmatrix_PS : (ps_matrix -> ps_matrix -> ps_matrix)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+matrix_PS : (unit -> ps_matrix)
+initmatrix_PS : (unit -> unit)
+defaultmatrix_PS : (ps_matrix -> ps_matrix)
+currentmatrix_PS : (ps_matrix -> ps_matrix)
+setmatrix_PS : (ps_matrix -> unit)
+translate_PS : (num * num -> unit)
+translatem_PS : (num * num -> ps_matrix -> ps_matrix)
+scale_PS : (num * num -> unit)
+scalem_PS : (num * num -> ps_matrix -> ps_matrix)
+rotate_PS : (num -> unit)
+rotatem_PS : (num -> ps_matrix -> ps_matrix)
+concat_PS : (ps_matrix -> unit)
+concatmatrix_PS :
+(ps_matrix -> ps_matrix -> ps_matrix -> ps_matrix)
+transform_PS : (num * num -> num * num)
+transformm_PS : (num * num -> ps_matrix -> num * num)
+dtransform_PS : (num * num -> num * num)
+dtransformm_PS : (num * num -> ps_matrix -> num * num)
+itransform_PS : (num * num -> 'a -> num * num)
+itransformm_PS : (num * num -> ps_matrix -> num * num)
+idtransform_PS : (num * num -> 'a -> num * num)
+idtransformm_PS : (num * num -> ps_matrix -> num * num)
+invertmatrix_PS : (ps_matrix -> ps_matrix -> ps_matrix)
+\end{verbatim}
+There are two kinds of functions. Those who modify the current 
+transformation matrix (CTM) as \verb"scale_PS" and give a result 
+of type \verb"unit". Those who  don't modify the CTM but give 
+a computed matrix as result.
+
+\subsection{Path construction functions}
+\paragraph\ 
+\index{\verb"newpath_PS"}
+\glossary{\verb"newpath_PS : (unit -> unit)"}
+\index{\verb"currentpoint_PS"}
+\glossary{\verb"currentpoint_PS : (unit -> num * num)"}
+\index{\verb"moveto_PS"}
+\glossary{\verb"moveto_PS : (num * num -> unit)"}
+\index{\verb"rmoveto_PS"}
+\glossary{\verb"rmoveto_PS : (num * num -> unit)"}
+\index{\verb"lineto_PS"}
+\glossary{\verb"lineto_PS : (num * num -> unit)"}
+\index{\verb"rlineto_PS"}
+\glossary{\verb"rlineto_PS : (num * num -> unit)"}
+\index{\verb"arc_PS"}
+\glossary{\verb"arc_PS : (num * num -> num -> num -> num -> unit)"}
+\index{\verb"arcn_PS"}
+\glossary{\verb"arcn_PS : (num * num -> num -> num -> num -> unit)"}
+\index{\verb"arcto_PS"}
+\glossary{\verb"arcto_PS :
+(num * num -> num * num -> num -> (num * num) * num * num)"}
+\index{\verb"curveto_PS"}
+\glossary{\verb"curveto_PS :
+(num * num -> num * num -> num * num -> unit)"}
+\index{\verb"rcurveto_PS"}
+\glossary{\verb"rcurveto_PS :
+(num * num -> num * num -> num * num -> unit)"}
+\index{\verb"closepath_PS"}
+\glossary{\verb"closepath_PS : (unit -> unit)"}
+\index{\verb"flattenpath_PS"}
+\glossary{\verb"flattenpath_PS : (unit -> unit)"}
+\index{\verb"reversepath_PS"}
+\glossary{\verb"reversepath_PS : (unit -> unit)"}
+\index{\verb"strokepath_PS"}
+\glossary{\verb"strokepath_PS : (unit -> unit)"}
+\index{\verb"charpath_PS"}
+\glossary{\verb"charpath_PS : (string -> bool -> unit)"}
+\index{\verb"clippath_PS"}
+\glossary{\verb"clippath_PS : (unit -> unit)"}
+\index{\verb"pathbbox_PS"}
+\glossary{\verb"pathbbox_PS : (unit -> (num * num) * num * num)"}
+\index{\verb"initclip_PS"}
+\glossary{\verb"initclip_PS : (unit -> unit)"}
+\index{\verb"clip_PS"}
+\glossary{\verb"clip_PS : (unit -> unit)"}
+\index{\verb"eoclip_PS"}
+\glossary{\verb"eoclip_PS : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+newpath_PS : (unit -> unit)
+currentpoint_PS : (unit -> num * num)
+moveto_PS : (num * num -> unit)
+rmoveto_PS : (num * num -> unit)
+lineto_PS : (num * num -> unit)
+rlineto_PS : (num * num -> unit)
+arc_PS : (num * num -> num -> num -> num -> unit)
+arcn_PS : (num * num -> num -> num -> num -> unit)
+arcto_PS :
+(num * num -> num * num -> num -> (num * num) * num * num)
+curveto_PS : (num * num -> num * num -> num * num -> unit)
+rcurveto_PS : (num * num -> num * num -> num * num -> unit)
+closepath_PS : (unit -> unit)
+flattenpath_PS : (unit -> unit)
+reversepath_PS : (unit -> unit)
+strokepath_PS : (unit -> unit)
+charpath_PS : (string -> bool -> unit)
+clippath_PS : (unit -> unit)
+pathbbox_PS : (unit -> (num * num) * num * num)
+initclip_PS : (unit -> unit)
+clip_PS : (unit -> unit)
+eoclip_PS : (unit -> unit)
+\end{verbatim}
+This functions are used to build a path. 
+Be careful, many of these functions suppose that there exists a current point 
+(\verb"lineto_PS", \verb"rlineto_PS", \ldots).
+
+\subsection{Painting functions}
+\paragraph\ 
+\index{\verb"erasepage_PS"}
+\glossary{\verb"erasepage_PS : (unit -> unit)"}
+\index{\verb"fill_PS"}
+\glossary{\verb"fill_PS : (unit -> unit)"}
+\index{\verb"eofill_PS"}
+\glossary{\verb"eofill_PS : (unit -> unit)"}
+\index{\verb"stroke_PS"}
+\glossary{\verb"stroke_PS : (unit -> unit)"}
+\index{\verb"image_PS"}
+\glossary{\verb"image_PS :
+(num -> num -> num -> ps_matrix -> ps_image -> num -> unit)"}
+\index{\verb"imagemask_PS"}
+\glossary{\verb"imagemask_PS :
+(num -> num -> bool -> ps_matrix -> ps_image -> num -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+erasepage_PS : (unit -> unit)
+fill_PS : (unit -> unit)
+eofill_PS : (unit -> unit)
+stroke_PS : (unit -> unit)
+image_PS :
+(num -> num -> num -> ps_matrix -> ps_image -> num -> unit)
+imagemask_PS :
+(num -> num -> bool -> ps_matrix -> ps_image -> num -> unit)
+\end{verbatim}
+The functions \verb"image_PS" and \verb"imagemask_PS" use a bitmap.
+This bitmap is a file where each line is a line of bitmap
+encoded by an hexadecimal string (two signs by byte).
+
+\subsection{Display functions}
+\paragraph\ 
+\index{\verb"showpage_PS"}
+\glossary{\verb"showpage_PS : (unit -> unit)"}
+\index{\verb"copypage_PS"}
+\glossary{\verb"copypage_PS : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+showpage_PS : (unit -> unit)
+copypage_PS : (unit -> unit)
+\end{verbatim}
+
+\subsection{Character and font functions}
+\paragraph\ 
+\index{\verb"findfont_PS"}
+\glossary{\verb"findfont_PS : (string -> ps_font)"}
+\index{\verb"scalefont_PS"}
+\glossary{\verb"scalefont_PS : (ps_font -> num -> ps_font)"}
+\index{\verb"setfont_PS"}
+\glossary{\verb"setfont_PS : (ps_font -> unit)"}
+\index{\verb"show_PS"}
+\glossary{\verb"show_PS : (string -> unit)"}
+\index{\verb"stringwidth_PS"}
+\glossary{\verb"stringwidth_PS : (string -> num * num)"}
+\index{\verb"F_PS"}
+\glossary{\verb"F_PS : (string -> num -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+findfont_PS : (string -> ps_font)
+scalefont_PS : (ps_font -> num -> ps_font)
+setfont_PS : (ps_font -> unit)
+show_PS : (string -> unit)
+stringwidth_PS : (string -> num * num)
+F_PS : (string -> num -> unit)
+\end{verbatim}
+\verb"F_PS" chooses a font without communication with PostScript.
+
+\subsection{Others functions}
+\paragraph\ 
+\index{\verb"name_PS"}
+\glossary{\verb"name_PS : (unit -> string)"}
+\index{\verb"version_PS"}
+\glossary{\verb"version_PS : (unit -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+name_PS : (unit -> string)
+version_PS : (unit -> string)
+\end{verbatim}
+\verb"name_PS" and \verb"version_PS" give respectivly the name 
+and the version of the PostScript interpretor.
+\begin{verbatim}
+#print_string ("interpretor "^(name_PS())^
+#              " version "^(version_PS()));;
+interpretor  (sunPS)  version  (Version 1.4 with mods by jgm) 
+() : unit
+\end{verbatim}
+
+
+\subsection{Examples}
+\paragraph\ 
+We give three examples showing the most important aspects of PostScript
+(bitmap, path building and font).
+\begin{itemize}
+\item[1)]Bitmap:
+\begin{verbatim}
+#let cps_ex1 () =
+#  open_PS "cps_ex1";
+#  translate_PS (54,720);
+#  scale_PS (3.5,8);
+#  image_PS 139 82 1 (PS_MATRIX [1; 0; 0; -1; 0; 1])  
+#          (PS_IMAGE "cps_xterm.bitmap") 18;
+#  close_PS()
+#;;
+Value cps_ex1 = <fun> : (unit -> ps_channel)
+\end{verbatim}
+\pictureps {cps_ex1.ps} {8cm} (n,c)
+\item[2)]Path and painting:
+\begin{verbatim}
+#let cps_ex4 () =
+# let rec bc p k =
+#  match p with
+#    0 -> ()
+#  | x -> arc_PS (0,-10*x*k) (10*x) 0 360;
+#         gsave_PS();
+#         setgray_PS (k*(2/p-1)+1-1/p);
+#         fill_PS();
+#         grestore_PS();
+#         stroke_PS();
+#         bc (p-1) k in
+#
+#open_PS "cps_ex4";
+#gsave_PS();
+#translate_PS (290,380);
+#scale_PS (1.7,1.7);
+#bc 10 1;
+#grestore_PS();
+#gsave_PS();
+#translate_PS (290,600);
+#scale_PS(1.8,1.8);
+#bc 10 0;
+#grestore_PS();
+#close_PS();;
+Value cps_ex4 = <fun> : (unit -> ps_channel)
+\end{verbatim}
+
+
+\pictureps {cps_ex4.ps} {8cm} (b,c)
+\item[3)]Strings:
+\begin{verbatim}
+#let cps_ex7() =
+# let f n p s i =
+#  let rec f' n =
+#   if n<0
+#    then (setgray_PS 1;moveto_PS(0,0);show_PS s)
+#    else (setgray_PS n;moveto_PS (0,0);show_PS s;
+#          translate_PS(i,0.5); f' (n-p)) in
+#  gsave_PS();f' n;grestore_PS() in
+#
+#open_PS "cps_ex7";
+#gsave_PS();
+#F_PS "Times-Italic" 25;
+#translate_PS (96,400);
+#f 0.95 0.02 "CAML" (-1) ;
+#translate_PS (86,0);
+#moveto_PS(0,0);
+#show_PS "communicates with";
+#translate_PS(224,0);
+#f 0.95 0.02 "PostScript" 1;
+#close_PS();;
+Value cps_ex7 = <fun> : (unit -> ps_channel)
+\end{verbatim}
+\end{itemize}
+\pictureps {cps_ex7.ps} {8cm}

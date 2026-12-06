@@ -1,0 +1,217 @@
+\chapter{Statistics}
+\index{Statistics}
+In order to improve efficiency it is often the case that the programmer
+needs to detect which parts of his source text is the more often used.
+Then he may center his efforts on these parts to produce efficient code.
+This package offers the possibility of recording the number of calls of
+functions, and the computational time spent inside them.
+
+\section{Statistics on number of calls}
+\index{Statistics on number of calls}
+
+
+\subsection{Primitives for call statistics}
+\paragraph\ 
+There are three functions provided:
+\index{\verb"stat"}
+\glossary{\verb"stat : (string -> unit)"}
+\index{\verb"no_stat"}
+\glossary{\verb"no_stat : (unit -> unit)"}
+\index{\verb"no_stat_fun"}
+\glossary{\verb"no_stat_fun : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+stat : (string -> unit)
+no_stat : (unit -> unit)
+no_stat_fun : (string -> unit)
+\end{verbatim}
+\begin{itemize}
+\item \verb"stat" is an ``autoload'' function predefined in the CAML system,
+which, given the name of the function \verb"foo",
+ will record all the calls to \verb"foo"
+and report these statistics (if any) for each phrase evaluated at top-level.
+\item \verb"no_stat_fun" reverts this process for a single function.
+\item \verb"no_stat" cancells all statistics currently active and reverts the
+ old behaviour of ``statted'' functions.
+\end{itemize}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" if no calls to any functions you have put statistics on are
+performed during the evaluation of a CAML phrase, the CAML toplevel will
+nevertheless display \verb"Statistics:".
+This is designed because the statistics tend to slow down
+the functions and you have to remember to ``unstat'', in order to return to
+the normal speed of computation.
+
+
+\subsection{Examples of statistics}
+\begin{verbatim}
+#let rec map f = map_rec where rec 
+# map_rec = fun [] -> [] | (h::t) -> f h :: map_rec t;;
+Value map = <fun> : (('a -> 'b) -> 'a list -> 'b list)
+
+#stat "map";;
+() : unit
+Statistics :
+
+#(* Note that calls at different levels are reported separately *)
+#let g = map succ in g (replicate 100 1);();;
+() : unit
+Statistics :
+map : 1 1 
+
+#(* Don't forget that statistics are in action somewhere *)
+#print_string "CAML";;
+CAML() : unit
+Statistics :
+
+#no_stat_fun "map";;
+No more statistics on map
+() : unit
+\end{verbatim}
+\begin{verbatim}
+#(* Statistics slow down computation *)
+#timer true;;
+() : unit
+
+#let g = map succ in g (replicate 1000 1);();;
+() : unit
+Runtime: 0.06s 
+
+#stat "map";;
+() : unit
+Statistics :
+
+#let g = map succ in g (replicate 1000 1);();;
+() : unit
+Statistics :
+map : 1 1 
+Runtime: 0.09s 
+
+#(* Back to standard performance *)
+#no_stat();;
+No more statistics on map
+() : unit
+
+#let g = map succ in g (replicate 1000 1);();;
+() : unit
+Runtime: 0.05s 
+\end{verbatim}
+
+
+\section{Recording Runtimes}
+\index{Recording Runtimes}
+To complete the preceding statistics on the dynamic behaviour of functions,
+we describe now how to record the amount of computational time spent in a
+given function.
+
+\section*{Primitives for timing}
+\index{Primitives for timing}
+\index{\verb"timing"}
+\glossary{\verb"timing : (string -> unit)"}
+\index{\verb"no_timing_fun"}
+\glossary{\verb"no_timing_fun : (string -> unit)"}
+\index{\verb"no_timing"}
+\glossary{\verb"no_timing : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+timing : (string -> unit)
+no_timing_fun : (string -> unit)
+no_timing : (unit -> unit)
+\end{verbatim}
+These are strictly analogous to statistics on calls.
+
+Notice that for efficiency purposes a recursive function is not ``timed''
+as soon as
+it is currently running (i.e.: it has been already called for some argument).
+This prevents the overhead of recording times becoming prohibitive.
+Without this restriction, the functions which do a very small amount of
+ work for each recursive call (e.g. \verb"fib"), would become completely
+inefficient.
+For the same reasons only the functions of a single argument can be
+``timed''.
+
+\section*{Printing messages when reporting times}
+\index{Printing messages when reporting times}
+\index{\verb"set_timing_message"}
+\glossary{\verb"set_timing_message : (string -> string -> unit)"}
+\index{\verb"timing_with_message"}
+\glossary{\verb"timing_with_message : (string -> string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+set_timing_message : (string -> string -> unit)
+timing_with_message : (string -> string -> unit)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"timing_with_message" allow to put time recording on a function
+and simultaneously to fix a message which will be display when
+reporting runtimes of the function. For example CAML uses this
+possibility to print \verb"Runtime:" when timer is on.
+\item \verb"set_timing_message"  fixes (or changes) the reporting message of a
+ function with runtime statistics.
+\end{itemize}
+
+\section*{Timing examples}
+\begin{verbatim}
+#let rec fib = fun (1|2) -> 1 | n -> fib (pred n) + fib (n-2);;
+Value fib = <fun> : (num -> num)
+
+#let rec fact = fun 0 -> 1 | n -> n * fact (pred n);;
+Value fact = <fun> : (num -> num)
+
+#timer true;;
+() : unit
+
+#timing"fact";;
+() : unit
+
+#timing"fib";;
+() : unit
+Runtime: 0.02s 
+
+#fib 20;fact (fib 10);fact (fib 9);;
+295232799039604140847618609643520000000 : num
+fib: 1.00s fact: 0.02s Runtime: 1.02s 
+
+#no_timing();;
+No more timings on fib
+No more timings on fact
+No more timings on Run
+() : unit
+
+#timer true;;
+() : unit
+
+#fib 20;fact (fib 10);fact (fib 9);;
+295232799039604140847618609643520000000 : num
+Runtime: 0.59s 
+\end{verbatim}
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"-- no_timing" switches off the CAML timer since this timer is just
+a particular case using the timing package !
+
+

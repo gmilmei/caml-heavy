@@ -1,0 +1,29 @@
+% PDF equivalent of the historical pictureps interface, used in build copies.
+\makeatletter
+\newdimen\caml@height
+\newdimen\caml@width
+\newdimen\caml@x
+\newdimen\caml@y
+\newbox\caml@figure
+\def\pictureps#1 #2{%
+  \@ifnextchar({\caml@picture{#1}{#2}}{\caml@picture{#1}{#2}(n,c)}}
+\def\caml@picture#1#2(#3,#4){%
+  \begingroup
+  \caml@height=#2\relax
+  \setbox\caml@figure=\hbox{\includegraphics[height=#2,width=\columnwidth,keepaspectratio]{#1.pdf}}%
+  \caml@width=\wd\caml@figure
+  \caml@x=0pt
+  \if c#4\caml@x=\columnwidth\advance\caml@x by -\caml@width\divide\caml@x by 2\fi
+  \if r#4\caml@x=\columnwidth\advance\caml@x by -\caml@width\fi
+  \caml@y=\caml@height\advance\caml@y by -\ht\caml@figure\divide\caml@y by 2
+  \setlength{\unitlength}{1pt}%
+  \begin{picture}(\strip@pt\columnwidth,\strip@pt\caml@height)
+    \put(\strip@pt\caml@x,\strip@pt\caml@y){\makebox(0,0)[lb]{\copy\caml@figure}}%
+    \if b#3\put(\strip@pt\caml@x,0){\framebox(\strip@pt\caml@width,\strip@pt\caml@height){}}\fi
+    \if s#3\put(\strip@pt\caml@x,0){\line(1,0){\strip@pt\caml@width}}%
+      \put(\strip@pt\caml@x,\strip@pt\caml@height){\line(1,0){\strip@pt\caml@width}}\fi
+    \if l#3\put(0,0){\line(1,0){\strip@pt\columnwidth}}%
+      \put(0,\strip@pt\caml@height){\line(1,0){\strip@pt\columnwidth}}\fi
+  \end{picture}%
+  \endgroup}
+\makeatother

@@ -1,0 +1,581 @@
+\chapter{Pretty-printing Grammar}
+\index{Pretty-printing}
+\paragraph\ 
+The pretty-printing package provides a grammar ``Pretty'' predefined as
+``autoload'' in the CAML system\footnote{Thus there is a normal delay to wait after the first call to this grammar.} to write with great facility printing orders and pretty-printers.
+
+\section{Syntax for pretty-printing definition}
+\index{Syntax for Pretty-printing}
+\paragraph\
+
+\subsection{Syntax definition conventions}
+\paragraph\ 
+The metalanguage used to specify the syntax is based on the
+BNF. The metasymbols have the following meaning:
+
+\begin{tabular}{lll}
+
+ $::=$ & : & is defined as, \\
+ \gramor & : & or, \\
+ $[$ x $]$ & : & 0 or 1 occurrence of x \\ 
+ $($ x $)$ \upstar & : & 0 or more occurrences of x, \\
+ $($ x $)$ \upplus & : & 1  or many occurrences of x, \\
+ $($ x \gramor $\;$ y $)$ & : & x or y, \\
+ \syncat{Name} & : & the non-terminal symbol Name \\
+ \kwd{xyz} & : & the keyword xyz
+
+\end{tabular}
+
+The syntaxes may use any of the CAML lexical units 
+(\lxm{Ident}, \lxm{String}, \lxm{Bool}, \lxm{Infix},
+\lxm{Num}, \lxm{Int} and \lxm{Float}).
+
+ \syncat{Caml expression0} designates a  CAML expression 
+(entry point: Expr0 in the CAML grammar) which is
+a basic lexical unit or a parenthesised expression.
+
+\subsection{``Pretty'' syntax}
+\paragraph\
+
+\syncat{Syntax} \affect
+
+\begin{tabular}{rl}
+\blank  &  \syncat{Printer} \\
+\gramor & \syncat{Sequence} \\
+\gramor & \kwd{let rec} \syncat{Pattern} \kwd{=}
+                           \syncat{Printer}
+        	           \kwd{in} \syncat{Syntax} \\
+\gramor & \kwd{with} \syncat{Printer} \kwd{do} 
+      	    	           \syncat{Syntax} \kwd{done} 
+
+\end{tabular}
+\vspace{2ex}
+
+
+\syncat{Sequence} \affect 
+
+\begin{tabular}{rl}
+\blank  &  \syncat{Printing order}
+                	      $($ \kwd{;} \syncat{Printing order} $)$ \upstar
+
+\end{tabular}
+\vspace{2ex}
+
+
+\syncat{Printing order} \affect 
+
+\begin{tabular}{rl}
+\blank  & ``\verb~\\~'' \\
+\gramor & $[$ \syncat{NUM} $]$ \kwd{-} \\
+\gramor & \kwd{space} 
+                    $[$ \syncat{IDENT} \gramor 
+                        \kwd{(} \syncat{Caml expression} \kwd{)} $]$ \\
+\gramor & ``\verb~\-~'' \\
+\gramor & ``\verb~\~''  \\
+\gramor & ``\verb~\(~'' \syncat{Caml expression} \kwd{)} \\
+\gramor & $[$ \kwd{Literal}  \gramor \kwd{LITERAL} $]$
+                     \syncat{STRING} \\
+\gramor & \syncat{Object} \\
+\gramor & \syncat{Local Printer} \syncat{Object} \\
+\gramor & ``\verb~{^~'' \syncat{Caml expression} ``\verb~^}~'' \\
+\gramor & \kwd{with} \syncat{Printer}
+    	    	    \kwd{do} \syncat{Sequence} \kwd{done} \\
+\gramor & \kwd{(}  \kwd{let} \kwd{rec} \syncat{Pattern} \kwd{=}
+                   \syncat{Printer} \kwd{in} \syncat{Sequence} \kwd{)} \\
+\gramor & \kwd{if} \syncat{Caml expression}
+          \blank  \kwd{then} \syncat{Printing order} 
+          \blank  $[$ \kwd{else} \syncat{Printing order} $]$ \\
+\gramor & \kwd{[}  \syncat{Box Name} \syncat{Sequence} \kwd{]} 
+
+\end{tabular}
+\vspace{2ex}
+
+\syncat{Printer} \affect 
+
+\begin{tabular}{rl}
+\blank   & \kwd{print} \syncat{Pattern} \kwd{->} \syncat{Sequence} 
+    	    	    $($ \kwd{|} \syncat{Pattern} \kwd{->} \syncat{Sequence}
+                    $)$ \upstar \\
+\gramor & {Local printer}
+
+\end{tabular}
+\vspace{2ex}
+
+
+
+\syncat{Local Printer} \affect 
+
+\begin{tabular}{rl}
+\blank  & \kwd{(} \syncat{Printer} \kwd{)} \\
+\gramor & \syncat{IDENT} \\
+\gramor & \kwd{NUM} \gramor \kwd{Num} \\
+\gramor & \kwd{STRING} \gramor \kwd{String} \\
+\gramor & \kwd{IDENT} \gramor \kwd{Ident} \\
+\gramor & \kwd{FLOAT} \gramor \kwd{Float} \\
+\gramor & ``\verb~{~'' \syncat{Caml expression} ``\verb~}~'' \\
+\gramor & \kwd{*} \syncat{Local Printer} \\
+\gramor & \kwd{+} \syncat{Local Printer} \\
+\gramor & ``\verb~\*~'' \syncat{Local Printer} \\
+\gramor & ``\verb~\+~'' \syncat{Local Printer} 
+\end{tabular}
+\vspace{2ex}
+
+
+
+\syncat{Object} \affect 
+
+\begin{tabular}{rl}
+\blank   & \syncat{IDENT} \\
+\gramor & ``\verb~{~'' \syncat{Caml expression} ``\verb~}~'' 
+
+\end{tabular}
+\vspace{2ex}
+
+\syncat{Box Name} \affect 
+
+\begin{tabular}{lrll}
+\blank  & \kwd{<} \kwd{hov} &
+    	    	    $[$ \kwd{(} \syncat{Caml expression} \kwd{)}
+                    \gramor \syncat{Num}  $]$ \kwd{>} \\
+\gramor & \kwd{<}  \kwd{hv} &
+     	    	    $[$ \kwd{(} \syncat{Caml expression} \kwd{)}
+                    \gramor \syncat{Num}  $]$ \kwd{>} \\
+\gramor & \kwd{<}  \kwd{v} &
+    	    	    $[$ \kwd{(} \syncat{Caml expression} \kwd{)}
+                    \gramor \syncat{Num}  $]$ \kwd{>} \\
+\gramor & \kwd{<}  \kwd{h} &
+    	    	    $[$ \kwd{(} \syncat{Caml expression} \kwd{)}
+                    \gramor \syncat{Num}  $]$ \kwd{>} \\
+
+\end{tabular}
+\vspace{2ex}
+
+\section{Entries of grammar Pretty}
+
+This grammar is a macro: it builds up a CAML expression which is evaluated in the 
+current environment. There are two entries:
+
+\begin{itemize}
+
+    \item \kwd{Prog}: this one returns an object of type ML. This entry
+    is useful to look at the CAML sentences built by the grammar.
+    \item \kwd{Exec}: this one returns the same object, which is
+    evaluated in the current environment where it is included. It's the
+    default entry.
+
+\end{itemize}
+
+The first entry can be simulated by parsing the second one:
+
+\begin{caml_example}
+<:Pretty:Prog< Num n ;- ; "boys"; \\ >>;;
+\end{caml_example}
+
+Thus using the CAML programs pretty-printer (\verb"pretty" function):
+\bigskip
+\begin{caml_example*}
+message
+"#pretty();;\n\
+ #<:Pretty< Num n; -; \"boys\"; \\\\>>;;";
+print_caml_syntax (ML <:Caml:Expr< <:Pretty< Num n; -; "boys"; \\>> >>);;
+\end{caml_example*}
+
+\begin{caml_example}
+fun n -> <:Pretty< Num n ;- ; "boys"; \\ >>;;
+it 5;;
+\end{caml_example}
+
+\section{Pretty grammar structures}
+\paragraph\ 
+The first basic structure is the printing orders sequence, where orders are 
+separated by a semicolon. Each one provides a
+printing effect and they are sequentially executed.
+The orders are:
+\begin{itemize}
+    \item printing orders 
+    \item control orders 
+    \item printing boxes 
+\end{itemize}
+
+The other structure is the printer's definition, which builds a printing 
+function.
+
+\section{Printing orders}
+
+\subsection{Simple orders}
+
+\begin{itemize}
+    \item \kwd{-}: prints a space .
+    \item \syncat{NUM} \kwd{-}: print n spaces.
+    \item \kwd{space} followed by an argument (Identifier or Caml
+    expression between parenthesis) prints a number of spaces equal to this
+    argument.
+    \item ``\verb~\\~'': forces a newline.
+    \item \syncat{STRING} (optionnaly preceded by the keyword \kwd{Literal}
+ (or \kwd{LITERAL})): prints this string with $print\_string$.
+    \item ``\verb~{^~'' \syncat{Caml expression} ``\verb~^}~'': executes this
+    expression (it's an escape from pretty-printing grammar to CAML).
+\end{itemize}
+
+\begin{caml_example}
+<:Pretty:Prog<"hello"; - 4;Literal "I'm an happy";
+    	      - (2 + 2);"taxpayer";\\;{^4^}>>;;
+<:Pretty<"hello"; - 4;"I'm an happy";
+    	      - (2 + 2);"taxpayer";\\;{^4^}>>;;
+\end{caml_example}
+
+\subsection{Binary orders}
+
+When you want to print {\em the value} of a variable or a CAML expression,
+ the proper order is a \syncat{Printer} followed by:
+\begin{itemize}
+    \item  \syncat{IDENT}: prints with the previous printer the value bound
+    to this identifier in the
+    current environment,
+    \item ``\verb~{^~'' \syncat{Caml expression} ``\verb~^}~'': 
+    prints with the previous printer the result of the evaluation
+ of this expression.
+\end{itemize}
+
+The printer is optional. If there is no printer, the value is printed with
+the default printer ($print\_string$).
+
+\begin{caml_example}
+<:Pretty:Prog<Num x; print_bool { x=1 }; y; \\>>;;
+fun x y -> <:Pretty<Num x;-; print_bool { x=1 }; -; y; \\>>;;
+it 2 "hello";;
+\end{caml_example}
+
+\section{Printer}
+
+\subsection{Syntax of printers}
+
+A printer may be designated by:
+
+\begin{itemize}
+    \item an \syncat{IDENT}: the printer is the function bound 
+    to this Identifier.
+    \item a ``\verb~{~'' \syncat{Caml expression} ``\verb~}~'': the printer
+is the function returned by the evaluation of this expression.
+    \item keyword \kwd{Num} or \kwd{NUM}: the printer is the function
+$print\_num$.
+    \item keyword \kwd{Float} or \kwd{FLOAT}: the printer is the function
+$print\_float$.
+    \item keyword \kwd{String} or \kwd{STRING}: the printer is the function
+$print\_string$.
+    \item keyword \kwd{Ident} or \kwd{IDENT}: the printer is the function
+$print\_ident$.
+    \item a local definition.
+    \item an iterator applied to another printer.
+\end{itemize}
+
+The printer local definitions look like CAML functions definitions except that:
+\begin{itemize}
+ \item the keyword \kwd{print} (or \kwd{printer}) is used instead of the
+ keyword \kwd{function},
+ \item printing order sequences replace Caml expressions in right-hand sides
+of matching rules.
+\end{itemize}
+
+\begin{caml_example}
+fun x ->
+ <:Pretty<"the representation is";-;
+    	  (print true -> Num {1}
+    	       | false -> Num {0}) x>>;;
+it true;;
+\end{caml_example}
+
+\subsection{Iterators}
+\index{Printing iterators}
+\paragraph\ 
+A printer can be an iterator applied to another printer. Iterators are:
+\begin{itemize}
+    \item \kwd{*}: applies the printer to each element of a list (=
+    $do\_list$).
+    \item ``\verb~\*~: applies the printer to each element of a
+    list in reverse order.
+    \item \kwd{+}: applies the printer to the first element of a pair
+    and to each element of the list, which is the second component of the pair.
+    \item ``\verb~\+~'': same meaning but in reverse order.
+\end{itemize}
+
+\begin{caml_example}
+<:Pretty:Prog< * Num l; \+ Float l'>>;;
+fun l -> <:Pretty<"["; + (print x -> Num x; -) l; "]"; \\>>;;
+it (1,[2;3;4]);;
+\end{caml_example}
+
+\section{Control Orders}
+\paragraph\ 
+A sequence element can be one of control orders.
+
+\subsection{Default printer}
+\paragraph\ 
+The default printer is $print\_string$, but we can define another default
+printer with the order \kwd{with} \syncat{Printer} \kwd{do} \syncat{Sequence}
+\kwd{done}.
+
+\begin{caml_example}
+<:Pretty:Prog< with Num do x; y; "is" ; z done>>;;
+fun x y z ->
+ <:Pretty<with (print x -> Float x; -) do x; y done; z>>;;
+\end{caml_example}
+
+\subsection{Local affectation and recursive definition}
+\paragraph\ 
+If a complex printer is often needed or if we want to define many recursive
+printers, we can use: \kwd{let} \kwd{rec} \syncat{Pattern} ``\affect''
+\syncat{Printer defined with keyword print} \kwd{in} \syncat{Sequence}.
+
+\begin{caml_example}
+type Calcul = 
+      Num of num
+    | Plus of Calcul & Calcul
+;;
+let addition e1 e2 =
+<:Pretty<
+ let rec print_expr = print
+    Num n -> Num n
+  | Plus (x,y) -> print_expr x; " + "; print_expr y in
+
+ "("; print_expr e1; ") + ("; print_expr e2; ") = ";\\;
+ print_expr {Plus (e1,e2)}; \\
+>>;;
+addition
+ (Plus(Plus (Num 1,Plus(Num 3,Num 0)),Plus(Num 1,Num 5)))
+ (Plus(Num 6, Plus (Num 7, Num 8)));;
+\end{caml_example}
+
+\subsection{Conditional test}
+\paragraph\ 
+The sentence \kwd{if} \kwd{then} \kwd{else} is available for
+conditionally printing orders.
+\begin{caml_example}
+let plural b s =
+ <:Pretty< String s;
+           if b=0 or b=1 then () else "s";\\>>;;
+plural 3 "show";plural 1 "show";;
+\end{caml_example}
+
+The sentence \kwd{begin} \kwd{if} ... \kwd{then} ...
+$[$ \kwd{else}  ... $]$ \kwd{end} \kwd{if} is used
+to have a sequence instead of a single order in the actions.
+
+\section{Printing Boxes}
+\paragraph\ 
+The concept of formatting boxes (see preceding chapter)
+ is used to describe the concrete layout of patterns: a box may contains
+ many objects which are orders or sub-boxes sequences separated
+ by break-points;
+the box wraps around them an imaginary rectangle.
+
+\subsection{Box types}
+\paragraph\ 
+The type of boxes specifies
+the way the components of the box will be displayed and
+may be one of the following kinds:
+
+\begin{itemize}
+    \item \kwd{h}: to catenate objects horizontally.
+    \item \kwd{v}: to catenate objects vertically.
+    \item \kwd{hv}: to catenate objects as with an ``h box'' but an
+    automatic vertical folding is applied when the horizontal composition
+    does not fit into the width of the associated output device.
+    \item \kwd{hov}: to catenate objects horizontally but if the
+    horizontal composition does not fit, a vertical composition will be
+    applied, trying catenate horizontally as many objects as possible.
+\end{itemize}
+
+This kind can be followed by an offset value, which is the offset
+added to the current indentation when breaking lines inside the box.
+
+\subsection{Boxes syntax}
+\paragraph\ 
+A box is described by a sequence surrounded by \kwd{[ ... ]}. The first
+element of the sequence (optional) is the box kind:
+ this kind surrounded by the 
+symbols \kwd{<>} is one of the keywords \kwd{h}, \kwd{hv}, \kwd{v},
+ \kwd{hov} followed by the optional offset (a \syncat{Num} or 
+\syncat{CAML expression}
+between parentheses).
+
+The default offset is 0 and the default kind is \verb~hov~.
+Thus the default box is \verb~<hov 0>~.
+
+\subsection{Break-points}
+\paragraph\ 
+In order to specify where the pretty-printer is allowed to break, one of the
+following break-points may be used:
+\begin{itemize}
+    \item ``\verb~\~'' (\verb"print_cut()"): simple break-point
+ if the line is not broken here,
+    no space is included.
+    \item ``\verb~\-~'' (\verb"print_space()"): if the line is broken the composition is the same as
+with ``\verb~\~'', otherwise a blank space (" ") is included here.
+    \item ``\verb~\(i,j)~'' (\verb"print_break(i,j)"): if the line is broken, the value i is added to
+    the current indentation for the following one; otherwise j blank spaces
+    are inserted.
+\end{itemize}
+
+Break-points are inserted in the sentence as other printing orders (between
+semicolons). ``\verb~\~'' and ``\verb~\-~'' are identical to ``\verb~\(0,0)~''
+and \kwd{(1,0)}.
+The optional parenthesised CAML expression expected after the break-point
+``\verb~\~'', should return a $(num * num)$ typed value.
+
+Break points are useless in a ``h box'' and break point \kwd{\-}
+is identical to ``\verb~\~'' in a ``v box''.
+
+\begin{caml_example}
+let x = "******" in
+<:Pretty< [<v> x ; \(0,2); x; \(0,4); x;
+           \(0,2); x; \; x] ; \\>>;;
+<:Pretty< - 10;
+[<hov (-5)> "this"; \-; "text"; \-; "is"; \-; "printed"; \-;
+ "in"; \-; "a"; \-; "paragraph"; \-; "as"; \-; "well"; \-;
+ "as"; \-; "possible"; \-; "the"; \-; "first"; \-; "line"; \-;
+ "has"; \-; "an"; \-; "indentation"; \-; "equal"; \-;
+ "to"; \-; "10"; \-; "and"; \-; "the"; \-; "next"; \-;
+ "ones"; \-; "an"; \-; "indentation"; \-; "equal"; \-;
+ "to"; \-; "5."; \-; "the"; \-; "last"; \-; "word"; \-;
+ "is"; \-; "printed"; \-; "with"; \-; "a"; \-; "global"; \-;
+ "indentation"; \-; "equal"; \-; "to"; \-;
+ "40."; \(100,40); "End"; \-];\\>>;;
+type expr =
+      Cond of (expr*expr)*expr*expr
+    | Var of string
+    | Op of expr*expr ;;
+let rec print_expr = <:Pretty<
+ print Var v -> v
+     | Op (x,y) -> [<hv 2> print_expr x;-;"+";\-;print_expr y]
+     | Cond ((c1,c2),t,e) ->
+       [<hv 1>
+        [<hov 2>
+         "if";\-;
+          print_expr c1; -; "="; \(1,2);
+          print_expr c2]; \-;
+        [<hov 2> "then"; \-; print_expr e]; \-;
+        [<hov 2> "else"; \-; print_expr e]
+       ]
+>>;;
+print_expr 
+ (Op (Var "variable_1",
+      Cond
+      ((Cond
+        ((Var "variable_2",
+          Op(Var "variable_3",Var "variable_4")),
+          Op (Var "variable_5",Var "variable_6"),
+              Var "variable_7"),
+              Var "variable_8"),
+          Op (Var "variable_9",Var "variable_9"),
+            Cond 
+            ((Var "variable_10",Var "variable_11"),
+              Op(Var "variable_12",Op(Var "variable_13",
+                                      Var "variable_14")),
+              Op(Var "variable_16",Var "variable_17")))));;
+\end{caml_example}
+
+\section{Pretty and Grammar}
+\paragraph\ 
+The Pretty syntax is very similar to grammar syntax. In fact
+the analogy is enhanced by the possibility to define a ``toplevel'' printer:
+syntactically a printer looks like  a grammar (with rules and entries)
+but is introduced by \kwd{printer} instead of \kwd{grammar}.
+
+Thus when we have to define a
+pretty-printer for an object language, we can work from the grammar with the
+toplevel syntax.
+
+\subsection{Pretty-printers toplevel syntax}
+\index{printer}
+\begin{tabular}{lrl}
+\syncat{Printer syntax} & \affect 
+& \kwd{printer} \syncat{Ident} \kwd{=} $[$ \syncat{Delimitor} $]$ \syncat{Rules
+        list} \\
+\syncat{Delimitor} & \affect & \kwd{delimitor} \syncat{String} \\
+\syncat{Rules list} & \affect &
+        \kwd{rule} \syncat{Rule} $($ \kwd{and} \syncat{Rule} $)$ \upstar \\
+\syncat{Rule} & \affect &
+        $[$ \kwd{entry} $]$ \syncat{Ident} \kwd{=} \syncat{Printer}
+\end{tabular}
+
+\subsection{Use of Pretty-printer toplevel syntax}
+\paragraph\ 
+This syntax is a macro for recursive functions declaration;
+each rule is a printing function definition, but only rules designated bu
+the keyword \kwd{entry} will be global functions.
+
+Another  keyword for printer is provided : \kwd{quoted\_ string}; it prints
+a string between delimitors defined after the keyword \kwd{delimitor}. The default
+delimitor is \verb|"|.
+
+\subsection{Example}
+\paragraph\ 
+
+As an example we define a pretty-printer for $\lambda$-calculus:
+
+\begin{caml_example}
+(* The abstract syntax *)
+type lambda =
+    Var of string
+  | App of (lambda & lambda)
+  | Let of (string & lambda & lambda)
+  | Abs of (string & lambda)
+;;
+(* The concrete syntax *)
+grammar for values Lambda =
+rule entry Lam =
+    parse Literal "let"; IDENT x; "="; Lam M;
+          Literal "in"; Lam N -> Let(x,M,N)
+        | Literal "\\"; IDENT x; Literal "."; Lam M
+           -> Abs(x,M)
+        | Lam1 M -> M
+
+and Lam0 =
+    parse IDENT x -> Var x
+        | Literal "("; Lam M; Literal ")" -> M
+
+and Lam1 =
+    parse Lam1 M; Lam0 N -> App(M,N)
+        | Lam0 M -> M
+;;
+(* The pretty printer *)
+printer Lambda =
+rule entry Lam = 
+    print
+      Let (x,M,N)
+         -> [<hov>Literal "let"; \-; IDENT x; \-;
+                  Literal "="; \-; Lam M; \-; 
+                  Literal "in"; \-; Lam N]
+    | Abs (x,M)
+         -> [<hov>Literal "\\"; \-; IDENT x; \-; 
+                  Literal "."; \-; Lam M]
+    | M  -> [<hov>Lam1 M]
+
+and Lam0= 
+    print Var x -> [<hov>IDENT x]
+        | M -> [<hov>Literal "("; \-; Lam M; \-; Literal ")"]
+
+and Lam1= 
+    print App (M,N) -> [<hov>Lam1 M; \-; Lam0 N]
+        | M -> [<hov>Lam0 M]
+;;
+\end{caml_example}
+
+Now we can use our pretty-printer to print abstract syntax trees:
+\begin{caml_example}
+Lam <<let x = y in \x.x>>;;
+(* Notice the ``automatic'' management
+   of useless parentheses *)
+Lam << (((f g) h) x) y>>;;
+\end{caml_example}
+
+If we define \verb"Lam" as a user's defined printing function
+usable by the CAML toplevel printing routines we get:
+\begin{caml_example}
+(* We define Lam as a toplevel printer, usable
+   by the CAML system with the directive printer *)
+#printer Lam;;
+<<let x = y in \x.((t z) (x y z))>>;;
+\end{caml_example}
+

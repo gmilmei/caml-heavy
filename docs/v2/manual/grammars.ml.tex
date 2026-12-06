@@ -1,0 +1,1253 @@
+\chapter{Object Language Parsing}
+\index{Object Language Parsing}
+
+\section{Introduction}
+
+\subsection{Natural Language parsing}
+\paragraph\ 
+The general problem we face here, is to provide  to the computer a way to
+``understand'' the user's input: since input is always a string of
+characters which has no {\em a priori} meaning. Roughly speaking, the way CAML
+understands your input tends to mimic the natural understanding.
+ Let us examine how we can
+put some meaning on the character string \verb"The little cat is white",
+supposed to be an English sentence . First we
+isolate the words : \verb"The" , \verb"little" , \verb"cat" , \verb"is" ,
+\verb"white" . This phase is called in computer litterature \begin{em}lexical
+analysis\end{em} . Then we recognize the grammatical kind of each word
+in order to arrange them in groups : \verb"is" is a verb, \verb"little"
+is an adjective, \verb"cat" a noun and \verb"The" an article.
+So we find that the subject of the phrase is the group \verb"The little cat",
+its verb \verb"is" , and that \verb"white" qualifies \verb"The little cat".
+So, independently of sense, we can affirm now that the phrase is
+grammatically correct. For a computer this step is the
+\begin{em}parsing\end{em}, which finds out that a given string is legal
+and does not have to be rejected.
+Moreover our English sentence is no more an unstructured character
+string, since we have got some information about each word.
+ If we record this knowledge,
+it becomes something like:
+\begin{verbatim}
+phrase (
+ verb (is),
+ has_subject (group [article (The) ;
+                     adjective (little);
+                     noun (cat)]),
+ has_object (adjective (white)))
+\end{verbatim}
+
+This explicit tree-like form is called the \begin{em}abstract syntax\end{em}
+ of the phrase, versus
+the \begin{em}concrete syntax\end{em}, which is the original string.
+
+Finally we put a meaning on the abstract syntax and understand that
+the entire phrase
+means that the color of the little cat is white.
+For a computer this former step
+is just
+\begin{em}computing\end{em}, i.e. to give some semantics to the input.
+
+\subsection{CAML grammar}
+\paragraph\ 
+The same three phases (lexical analysis, parsing, computing) take place into
+the CAML system for each input phrase. If we consider \verb"let x = 1;;",
+first step is to recognize that \verb"let" is a CAML keyword, \verb"x"
+an identifier, \verb"=" a symbol, \verb"1" a number and \verb";;" the
+CAML convention to end the input.
+
+ During the second step, the parser (the program
+that performs parsing) discovers that entire phrase is a
+\begin{em}declaration\end{em}, involving 
+the \begin{em}pattern\end{em} \verb"x" and the
+\begin{em}expression\end{em} \verb"1".
+
+The abstract syntax may be given by the CAML system:
+\begin{verbatim}
+#parse_string "let x = 1;;\L";;
+(MLdecl (MLlet ((MLvarpat "x"),(MLconst (mlnum 1))))) :
+ MLsyntax
+\end{verbatim}
+The final step, \begin{em}understanding\end{em} or
+ \begin{em}computing\end{em}, will be to modify the toplevel state, such that
+the identifier \verb"x" becomes bound to the number \verb"1" .
+
+\subsection{Abstract versus Concrete syntax}
+\paragraph\ 
+The attentive reader may have noticed that strictly speaking, concrete
+syntax is useless to command the computer, since the computing phase starts
+when the abstract syntax is obtained. This is theoretically perfectly true,
+but practically obviously false ! Nobody has considered speaking English
+in abstract syntax, making explicit all his grammatical constructions,
+the way we did !
+The point is that a great amount of implicit knowledge is hidden in
+our brain, which allows us to automatically translate from the concrete to
+the abstract English syntax. Then the input character string is an
+\begin{em}extremely compact\end{em} coded
+form of the abstract syntax. This encoding is done according to
+these numerous implicit grammatical rules shared by all English people.
+The point is that without this encoding it would be virtually
+impossible to speak !
+
+The same phenomena arise in CAML where the abstract syntax of
+a single function may have up
+to several thousand parentheses, which must imperatively be well
+balanced. No human being could write as many
+parentheses nor check their balance.
+
+So, the CAML ``philosophy'' claims that it is absolutely essential to be able to
+provide the concrete syntax to human users inputting to the computer, and to let
+the computer synthesize by itself the abstract syntax according to some
+rules specified
+in some other computer program. As soon as complex data must be input,
+a concrete syntax must be defined, and the CAML system allows then the design of
+an (almost) arbitrary \begin{em}user defined\end{em} concrete syntax.
+
+The CAML system provides facilities to describe an abstract syntax
+as well (namely
+with concrete (!) data types). Now
+the aim of this chapter is to explain how the CAML system provides  a general
+framework to describe a concrete syntax, and to deal with automatic 
+translation from concrete to abstract syntax.
+
+\section{Usage of Concrete Syntaxes}
+\paragraph\ 
+We present here the way to use concrete syntaxes in CAML, before describing
+how to define them.
+So far, we used the word ``syntax'' in order to emphasize on the possibility
+of considering either concrete or abstract form of a language's syntax. From
+now on, we will in general use the word ``grammar'' except for particular
+cases where a language is involved, using then ``syntax''. The concept of
+grammar is more general  since the result of parsing might not be the
+production of abstract syntax trees but rather of arbitrary data structures.
+
+Since CAML has this possibility of manipulating concrete syntaxes, in
+certain circumstances, we call it the {\em metalanguage} and we call 
+{\em object languages} the
+languages corresponding to concrete syntaxes. Usage of object languages can
+take two forms:
+\begin{itemize}
+\item in order extend the CAML toplevel syntax: suppose you are implementing
+an evaluator of a prototype language.
+Then  you surely prefer write pieces
+of abstract syntax of your language in ``concrete'' form
+(i.e. ``\verb"1+2"'') rather than in abstract form (i.e. 
+``\verb"'Plus ('Const 1, 'Const 2)"'').
+\item and the possibility of having a parsing function for your language,
+i.e. a function which, when called on some form of input containing concrete
+syntax of your prototype language
+(standard input,
+character string, a file\ldots), returns the abstract syntax tree
+corresponding to that input.
+\end{itemize}
+Usage of parsing functions is a kind of {\em advanced feature} since it
+usually needs a certain knowledge about evaluation functions, dynamic
+values, toplevel loops and syntax error handling (cf section \ref{mixing-grammars})..
+\par\noindent
+The extension of the CAML toplevel syntax is fairly easy to use and
+provides readibility of programs.
+For example, if you have a type for arithmetic expressions, it is simpler
+and more readable to write ``\verb"<<1+2>>"'' than
+``\verb"'Plus('Const 1, 'Const 2)"''. The ``\verb"<<"'' and ``\verb">>"''
+symbols denote an escape of the CAML syntax towards a (in fact the default
+one) user-defined concrete syntax.
+
+Grammars have names and sub-grammars.
+The general notation is:
+\begin{quote}
+``\verb~<:G:E<~ \ldots \verb~>>~''
+\end{quote}\noindent
+in order to denote a phrase of
+the user-defined grammar ``\verb"G"'' at entry
+point``\verb"E"''. An entry point is a name for a sub-grammar. There is a
+notion of default entry point, and we write:
+\begin{quote}
+``\verb~<:G<~\ldots\verb~>>~''
+\end{quote}\noindent
+to denote a phrase of the syntax \verb"G" at its default entry
+point.
+
+It is thus possible to have several grammars in the same CAML
+session, and the default grammar (called between ``\verb"<<"'' and
+``\verb">>"'') is usually the last defined. However, it is possible to
+change the default grammar by using the ``\verb"set default grammar"''
+directive. As an example:
+\begin{verbatim}
+##set default grammar Caml;;
+Default grammar is now Caml:Expr
+Pragma () : unit
+\end{verbatim}
+makes ``\verb"Caml"'' the default grammar. It is also possible to specify the
+entry point which has to be considered as the default one by writing
+something like:
+\begin{verbatim}
+##set default grammar CAML:Type;;
+Default grammar is now CAML:Type
+Pragma () : unit
+\end{verbatim}
+which makes ``\verb"Type"'' the default entry point of the ``\verb"CAML"''
+The CAML toplevel parser, when it encounters some special character sequence
+(such as ``\verb"<<"'' or ``\verb"<:G<"'')
+stops working and calls one of the parsers it knows in order to scan the
+input. When this parser stops, returning its resulting CAML abstract syntax
+tree, the CAML toplevel parser scans the remaining input, which must start
+with ``\verb">>"''.
+
+Grammars may be used in CAML expressions as well as in CAML
+patterns. However, there are some care to take about grammar names, and
+grammars returning objects such as functions, cyclic or lazy data structures. See
+section \ref{gram-pitfalls}.
+
+\section{Parser definitions}
+\paragraph\ 
+A parser definition has a twofold goal:
+\begin{itemize}
+\item to  provide a definition of valid inputs to the parser,
+\item  to specify the semantic values to be returned by the parser.
+\end{itemize}
+
+We call {\em grammar specification} the definition of valid inputs to a
+parser.
+
+\subsection{Grammar specifications}
+\paragraph\ 
+Having a language in mind, a grammar specification, consists in
+a specification of a context-free grammar {\em generating} that language.
+Usually, these specifications are given with a set of {\em production rules}
+containing {\em terminals} or {\em literals}
+(i.e. lexical entities) and
+{\em non terminals}, one of them being particularized and called the {\em start
+symbol}. An example of such a specification is:\\
+\begin{center}
+{\em
+    \begin{tabular}{lcl}
+    expr & $\rightarrow$ & NUM\\
+    expr & $\rightarrow$ & expr ``\verb"+"'' expr\\
+    expr & $\rightarrow$ & ``\verb"("'' expr ''\verb")"''
+    \end{tabular}
+}
+\end{center}
+This grammar generates a simple language of arithmetic expressions. {\em NUM} is a
+terminal representing the lexical
+class of numbers and 
+``\verb"+"'', ``\verb"("'' and ``\verb")"'' are literals representing
+the plus and parentheses symbols. The symbol {\em expr}
+is a non terminal
+representing the syntactic class of these arithmetic expressions. It is also
+the start symbol of the specification although this is not explicit.
+
+It is easy to understand what is the language generated by this grammar
+specification by symbolically generating the {\em parse trees} of the
+grammar. This may be done by starting from the start symbol {\em expr}, and
+rewriting it with the rules given above oriented from left to right.
+
+Notice that there may be several parse trees associated to a valid input.
+For example, in the grammar defined above, \verb"1+2+3" could be read as \verb"(1+2)+3"
+or \verb"1+(2+3)". Such situations are called {\em ambiguities} and
+do not arise if the parser is made {\em deterministic}. This is the case of
+all parsers produced by CAML.
+
+\subsection{Semantic values}
+\paragraph\ 
+One may associate {\em a semantic action} to each production rule of a
+grammar specification. A semantic action may refer to values of
+semantic actions associated to
+terminals and non terminals appearing in the left part of the production.
+Parsing produces then parse trees {\em annotated} by semantic actions,
+and the value returned by parser call is the value of the semantic action
+annotating the root node of the produced parse tree.
+
+CAML parsers are functions, and thus must possess a functional type. Their
+source type is:
+\begin{itemize}
+\item either the \verb"unit" type when they analyse input from the keyboard,
+\item or \verb"string" when they take their input from strings,
+\item or \verb"in_channel" when reading in an input stream.
+\end{itemize}
+
+The target type of a parser should be the type of the semantic values
+it produces. But, since
+parsers can be made ``system parsers'' (i.e. called by the CAML
+top-level parser),
+their target type is always the \verb"ML" type which is the type of 
+abstract syntax for CAML expressions.
+
+A parser specification is a top-level construct using the keyword
+\kwd{grammar}. In the following, we call such specifications {\em grammar
+definitions}.
+
+There are two kinds of grammar definitions in CAML. The most general is
+called a {\em definition of a grammar for values}. In this case, semantic
+actions are executed during parsing, and their result is transformed into a
+trivial program (i.e. a value of type \verb"ML") whose evaluation returns
+the expected value. Such programs are built using the following constructor:
+\begin{verbatim}
+#MLquote;;
+<fun> : (dyn -> ML)
+\end{verbatim}
+\label{MLquote}
+where \verb"dyn" is the type of {\em dynamic values} (cf. Chapter
+\ref{dynamics}).
+As an example, we may evaluate\footnote{See chapter \ref{eval} for an explanation about eval\_syntax.} such a program and coerce the result into a
+regular CAML value:
+\begin{verbatim}
+#MLquote (dynamic 1);;
+<:Caml:Expr<1>> : ML
+
+#eval_syntax it;;
+(dynamic (1 : num)) : dyn
+
+#match it with dynamic (n : num) -> n
+#            | _ -> failwith "not a number";;
+1 : num
+\end{verbatim}
+Obviously, typechecking and
+evaluation of such programs is a trivial task and
+thus is done efficiently.
+Definitions of grammars for values are statically typechecked.
+
+The other kind of grammars called {\em grammars for programs}
+produce parsers returning CAML (non trivial) programs. Programs produced by
+such a parser need complete typechecking and evaluation. 
+They provide a general antiquotation mechanism.
+
+\section{Syntax of grammar definitions}
+\paragraph\ 
+We give in this section the syntax of grammar definitions. We do not give
+here the description of the usage of macros inside grammar definitions: this
+is described at Chapter \ref{macros}.
+
+The full syntax is in fact a bit less rigid than the one given in this
+section. See appendix \ref{full-gram} for a complete description.
+
+\noindent
+\syncat{Grammar declaration}\\
+\begin{tabular}{lrl}
+ & \affect & \kwd{grammar} \kwd{for} \kwd{values} \syncat{IDENT} \kwd{=}\\
+&         & \syncat{header}\\
+&         & \syncat{Non terminal definitions} \kwd{;;} \\
+& \gramor & \kwd{grammar}[ \kwd{for} \kwd{programs}] \syncat{IDENT} \kwd{=}\\
+&         & \syncat{header}\\
+&         & \syncat{Non terminal definitions} \kwd{;;}
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{header}\\
+\begin{tabular}{lrl}
+ & \affect &\\
+& \gramor &        [\kwd{delimitors} \begin{tabular}[t]{l}
+                            \kwd{string} \kwd{is} \syncat{STRING} \kwd{;}\\
+                            \kwd{comment} \kwd{is} \syncat{STRING} \kwd{;}]
+                          \end{tabular}\\
+&   &  [\kwd{precedences} (\syncat{Precedence} \kwd{;})\upplus]
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{Precedence}\\
+\begin{tabular}{lrl}
+ & \affect & \kwd{right} [\syncat{Terminal} {\gramor} \syncat{Literal}] \upplus\\
+& {\gramor} & \kwd{left} [\syncat{Terminal} {\gramor} \syncat{Literal}] \upplus\\
+& {\gramor} & \kwd{nonassoc} [\syncat{Terminal} {\gramor} \syncat{Literal}] \upplus\\
+& {\gramor} & \kwd{precedence} \syncat{IDENT}
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{Terminal}\\
+\begin{tabular}{lrl}
+ & \affect & (\kwd{NUM} {\gramor} \kwd{Num})\\
+& {\gramor} & (\kwd{BOOL} {\gramor} \kwd{Bool})\\
+& {\gramor} & (\kwd{IDENT} {\gramor} \kwd{Ident})\\
+& {\gramor} & (\kwd{STRING} {\gramor} \kwd{String})\\
+& {\gramor} & (\kwd{INT} {\gramor} \kwd{Int})\\
+& {\gramor} & (\kwd{INFIX} {\gramor} \kwd{Infix})\\
+& {\gramor} & (\kwd{FLOAT} {\gramor} \kwd{Float})
+\end{tabular}
+
+
+\par\noindent
+\par\noindent
+\syncat{Literal}\\
+\begin{tabular}{lrl}
+ & \affect & [\kwd{Literal}] \syncat{STRING}
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{Non terminal definitions}\\
+\begin{tabular}{lrl}
+ & \affect &
+ \kwd{rule} \syncat{Production rule}\\
+& &         (\kwd{and} \syncat{Production rule})\upstar
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{Production rule}\\
+\begin{tabular}{lrl}
+& \affect &    [\kwd{entry}] (\syncat{IDENT} {\gramor} \kwd{(} \syncat{IDENT} \kwd{:} \syncat{Type}
+    \kwd{)}) \kwd{=} \syncat{Rule body}
+
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{Rule body}\\
+\begin{tabular}{lrl}
+ & \affect & \kwd{parse} 
+\syncat{Stream pattern} \kwd{->} \syncat{Caml expression}\\
+&& \blank (\kwd{|} \syncat{Stream pattern} \kwd{->} \syncat{Caml expression})\upstar
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{Stream pattern}\\
+\begin{tabular}{lrl}
+& \affect & \\
+& {\gramor} & \syncat{Binding} (\kwd{;} \syncat{Binding})\upstar\\
+&& [\kwd{with} \kwd{precedence} [\syncat{Terminal} {\gramor} \syncat{Literal}
+                                {\gramor} \syncat{IDENT}]
+\end{tabular}
+
+\par\noindent
+\par\noindent
+\syncat{Binding}\\
+\begin{tabular}{lrl}
+ & \affect &
+        [\syncat{IDENT} {\gramor} \syncat{Terminal}] \syncat{Caml Pattern0} \\
+& {\gramor} & \kwd{Literal} \syncat{STRING}\\
+& {\gramor} & \kwd{Literal} \kwd{(} \syncat{STRING} \kwd{as} \syncat{IDENT} \kwd{)}\\
+& {\gramor} & \kwd{\{} \syncat{Caml expression} \kwd{\}} \syncat{Caml Pattern0}\\
+& {\gramor} & \kwd{(} \syncat{Rule body} \kwd{)}\\
+& {\gramor} & \kwd{(} \kwd{*} \kwd{(} \syncat{Rule body} \kwd{)} \kwd{)} \syncat{Caml Pattern0}\\
+& {\gramor} & \kwd{(} \kwd{+} \kwd{(}  \syncat{Rule body} \kwd{)} \kwd{)} \syncat{Caml Pattern0}
+\end{tabular}
+
+
+Here is an example of a simple grammar definition for list of numbers:
+\small
+\begin{verbatim}
+#grammar for values list_of_nums =
+#(* This is a comment.                            *
+# * There is no declaration part in this grammar. *)
+#
+#rule entry Main =
+#    parse Literal "["; Literal "]" -> []
+#        | Literal "["; Num_sequence L; Literal "]" -> L
+#
+#and Num_sequence =
+#    parse NUM n; ( * (parse Literal ";"; NUM n -> n)) L -> n::L
+#;;
+Calling Yacc ... ........................................................
+Value list_of_nums = <fun> : (string -> Parsers)
+Grammar list_of_nums for values defined
+  entry Main : num list
+\end{verbatim}
+\normalsize
+
+The grammar has two non terminals: \verb"Main" which is the entry point
+and \verb"Num_sequence" which recognizes sequences of numbers seperated by
+semicolons. The first rule of \verb"Main" says that the empty list must be
+returned when parsing ``\verb"["'' immediately followed by ``\verb"]"'', and
+the list returned by the non terminal
+\verb"Num_sequence" when these two literals enclose
+input recognized by \verb"Num_sequence".
+
+The definition of the non terminal \verb"Num_sequence" says that such a
+sequence starts with a lexical entity \verb"NUM" (whose semantic value is of
+type \verb"num", let us call it \verb"n"),
+and then any (possibly empty) sequence of semicolon
+followed by a ``\verb"NUM"'' returning a list of numbers \verb"L".
+The semantic value returned in this case is \verb"n::L".
+The ``\verb"*"'' symbol when ``applied'' to a
+non terminal definition body acts as a macro and generates a rule for a
+(possibly empty) sequence of this non terminal.
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" A common syntax error in grammar declarations consists in writing
+``\verb"(* (parse ..."'' which indicates the beginning of a comment instead
+of ``\verb"( * (parse ..."'' indicating an iteration.
+
+
+A grammar definition returns a functional value of type \verb"string -> Parsers"
+which, when applied to a start symbol name, returns a record containing
+parsers for the corresponding grammar.
+
+\section{Typing grammar definitions}
+\paragraph\ 
+Typing a grammar definition is similar to typing a function definition.
+Left members of production rules have to be read as stream patterns, and
+terminals and non terminals are considered as constructors for streams:
+their source type is thus the type of semantic values that they return and
+is also the type of variables following terminals and non terminals.
+
+For example, the terminal \verb"NUM" returns values of type \verb"num",
+hence, occurrences of \verb"n" are of type \verb"num" in the following
+production:
+\begin{verbatim}
+parse NUM n -> n+1
+\end{verbatim}
+
+Here are the types of semantic values returned by terminals:\\
+\begin{tabular}{lcl}
+\verb"Literal" & returns values with type & \verb"string",\\
+\verb"INFIX" & '' & \verb"string",\\
+\verb"NUM" & ''  & \verb"num",\\
+\verb"INT" & '' & \verb"int",\\
+\verb"FLOAT" & '' & \verb"float",\\
+\verb"BOOL" & '' & \verb"bool",\\
+\verb"{" \syncat{expr} \verb"}" & '' & the type of \syncat{expr}.
+\end{tabular}
+
+The last case denotes actions to be executed
+during parsing. They are useful inside of definitions of grammars for
+programs (cf. section \ref{mixing-grammars}).
+
+The special forms ``\verb"*"'' and ``\verb"+"'', when applied to an anonymous non
+terminal producing semantic values of type $\tau$ return semantic values of
+respective types $\tau$ \verb"list" and $\tau$ \verb"*" $\tau$ \verb"list"
+(standing for {\em non empty lists of type} $\tau$).
+
+Nevertheless, these typing rules are valid only for grammars producing
+values (i.e. grammar defined with a phrase such as: \verb"grammar"
+\verb"for" \verb"values..."). Actions of grammars for programs have to
+be read as {\em ``the syntax of the following CAML expression''} instead
+of its value. In this case, terminals produce values of type \verb"ML",
+and actions in the left part of production rules must return values of
+type \verb"ML". In both cases, one may obtain values with their expected
+type (embedded into dynamic values)
+by evaluating the result of parsing. With a grammar producing values,
+this evaluation step is trivial while with a grammar producing programs,
+it involves a full step of typechecking, compilation and execution.
+
+\section{Semantics of grammar definitions}
+\paragraph\ 
+We do not give here a complete and formal description of the semantics
+of a grammar definition: we only outline it and examples will illustrate
+the most important points.
+
+Any grammar definition makes that grammar available for the system, i.e.
+phrases belonging to the corresponding object language may be typed
+by enclosing then between ``\verb"<<"'' and ``\verb">>"''. We will often use
+this facility in the examples below.
+
+In fact (and maybe surprisingly), grammars producing values are the most
+easy to understand. We consider them as the primitive construct and we
+will see that grammars for programs (i.e. the only interface available
+in previous versions of CAML) may be seen as a macro facility for
+definitions of grammars producing values (of type \verb"ML").
+
+First of all, we have to mention that grammar definitions are translated into
+auxiliary files given as input to the Yacc parser generator. Yacc
+produces an output file containing a parser definition together with its
+parsing tables. CAML extracts these tables, translates them into CAML
+data structures which will be passed as argument to the CAML parser.
+These facts explain why some features of grammar definitions look like
+Yacc features (precedences treatment, LALR(1) parsers, \ldots).
+
+Yacc generates parsing tables for LALR(1) grammars.
+This implies that only one token is sufficient in order to know what state
+the parser has to go to.
+This is
+particularly important when a grammar definition contains actions
+calling other parsers: a parser stops when the input scanned is not
+recognized; then the parser returns the last semantic value reduced only
+if one token is sufficient to stop. In particular, if the parser had to
+scan two or more tokens, then it enters in error states and produces
+a syntax error. More information and examples will be found in section
+\ref{mixing-grammars}.
+
+\subsection{Grammars producing values}
+\paragraph\ 
+We saw above that a grammar definition was composed of two parts:
+\begin{itemize}
+\item a
+{\em declaration part} in which some lexical information is given to the
+CAML lexical analyser, and precedences are specified in order to be used
+for disambiguating the grammar;
+\item and a part containing the grammar definition itself, composed of
+definitions of auxiliary non terminals and entry points.
+\end{itemize}
+
+\subsubsection{Declaration part}
+\paragraph\ 
+The declaration part allows to specify what will be the characters
+enclosing strings and the characters enclosing comments (knowing that
+\verb"(*" and \verb"*)" are available in any syntax: system and user-defined).
+
+As an example, we give a new syntax for strings by defining:
+\small
+\begin{verbatim}
+#grammar for values new_string =
+#delimitors
+#    string is "`";
+#rule entry Main =
+#    parse STRING s -> s
+#;;
+Calling Yacc ... .................................................
+Value new_string = <fun> : (string -> Parsers)
+Grammar new_string for values defined
+  entry Main : string
+
+#<<`foo`>>;;
+"foo" : string
+\end{verbatim}
+\normalsize
+
+
+Precedences are similar to Yacc precedences: only their syntax differs. The
+keywords \verb"right", \verb"left" and \verb"nonassoc" assign associativity
+information to the terminals and literals following them.
+For example, \verb~right "+" "-"~ means that the ``\verb"+"'' and
+``\verb"-"'' operators have the same precedence and associate to the right.
+The \verb"nonassoc" keyword says that no associavity rule may be used on the
+specified terminals or literals.
+
+The \verb"precedence"
+keyword binds an identifier to a precedence, knowing that the order of
+precedence specification is relevant. As an example, here is the header of
+the CAML syntax:
+\small
+\begin{verbatim}
+grammar for values Caml =
+
+delimitors      (* string and comment delimitors *)
+    string is "\""
+    comment is "%"
+;
+precedences             (* in increasing order                   *)
+    right "->";
+    right "or";
+    right "&";
+    right "<-" ":=";    (* two terminals or literals in the same *
+                         * associativity specification receive   *
+                         * the same precedence                   *)
+    right ",";
+    right INFIX;
+    right "@" "^";
+    right "::";
+    left "+" "-";
+    left "*" "/";
+    precedence uminus; (* uminus gets bound to a precedence higher *
+                        * than the one of "*" and lower than the   *
+                        * the of "."                               *)
+    left "."           (* Note that an associativity specification *
+                        * has the effect of declaring a new keyword*
+                        * This fact may be used in order to 
+                        * introduce new keywords even if they are  *
+                        * not effectively used in the grammar.     *
+                        * This is useful for calling other parsers *
+                        * inside of grammar actions                *)
+;
+\end{verbatim}
+\normalsize
+
+Associativity information and precedences are only used by Yacc in order to
+disambiguate grammars. For more information, see the Yacc documentation.
+
+\subsubsection{Grammar specification}
+\paragraph\ 
+The part dedicated to the grammar specification contains syntactic
+and semantic information.
+They are organized in a multiple declaration of non terminals, one of them
+at least being an entry point ({\em start symbol} in the Yacc terminology).
+The syntactic information consists of sequences of
+literals, terminals and non terminals permitting to specify what should be read
+for the current non terminal to be recognized. The semantic information
+consists in giving names to semantic values returned by terminals, literals
+and non terminals and are used in semantic actions which will be evaluated
+when the production rule will be reduced.
+
+As an example, consider the following grammar definition, and the side
+effects realized during the parsing phase:
+\small
+\begin{verbatim}
+#grammar for values sum =
+# precedences left "+";
+#rule entry Main =
+#    parse {display_string "Starting parsing..."} _; Expr e;
+#          {display_string "End of parsing. "} _ -> e
+#and Expr =
+#    parse NUM n -> display_num n; display_string " "; n
+#        | Expr n1; Literal ("+" as s); {display_string (s^" ")} _ ;
+#          Expr n2 -> n1+n2
+#        | Literal "("; Expr n; Literal ")" -> n
+#;;
+Calling Yacc ... .......................................................
+Value sum = <fun> : (string -> Parsers)
+Grammar sum for values defined
+  entry Main : num
+
+#<<1+2+3>>;;
+Starting parsing...1 + 2 + 3 End of parsing. 6 : num
+\end{verbatim}
+\normalsize
+Side effects are executed at each reduction of a non terminal production.
+
+\subsection{Grammars producing programs}
+\paragraph\ 
+This was an example of a grammar producing values. A grammar producing
+programs works the same way, but semantic actions appearing at the right
+hand side of the ``\verb"->"'' are actions producing CAML abstract syntax trees.
+The last example would not even typecheck because in \verb"display_string s",
+\verb"s" is no longer of type \verb"string" but of type \verb"ML": it is the {\em syntax
+of} a character string. However, actions are still well typed because an
+action such as \verb"display_num n" stands for
+\verb"<:CAML:Expr<display_num #n>>".
+Let us rewrite the previous grammar definition into a grammar for programs:
+\small
+\begin{verbatim}
+#grammar for programs sum =
+# precedences left "+";
+#rule entry Main =
+#    parse {display_string "Starting parsing..."} _; Expr e;
+#          {display_string "End of parsing. "} _ -> e
+#and Expr =
+#    parse NUM n -> display_num n; display_string " "; n
+#        | Expr n1; Literal ("+" as s); {display_string (s^" ")} _ ;
+#          Expr n2 -> n1+n2
+#        | Literal "("; Expr n; Literal ")" -> n
+#;;
+
+line 8: ill-typed phrase, the variable s of type ML
+cannot be used with type instance string in s^" "
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+\normalsize
+Now, we eliminate the type error and see that CAML warns the user that some
+identifiers appearing in the action are in fact pieces of syntax for
+identifiers and thus have a dynamic semantics (i.e. context-dependent).
+\small
+\begin{verbatim}
+#grammar for programs sum =
+# precedences left "+";
+#rule entry Main =
+#    parse {display_string "Starting parsing..."} _; Expr e;
+#          {display_string "End of parsing. "} _ -> e
+#and Expr =
+#    parse NUM n -> display_num n; display_string " "; n
+#        | Expr n1; Literal "+"; {display_string ("+ ")} _ ;
+#          Expr n2 -> n1+n2
+#        | Literal "("; Expr n; Literal ")" -> n
+#;;
+Warning: variable(s) prefix +, display_string, display_num 
+will be dynamically bound
+Calling Yacc ... .......................................................
+Value sum = <fun> : (string -> Parsers)
+Grammar sum for programs defined
+  entry Main
+
+#<<1+2+3>>;;
+Starting parsing...+ + End of parsing. 1 2 3 6 : num
+\end{verbatim}
+\normalsize
+We can see now that actions used as terminals are executed at parse time
+while evaluation of (syntax of) semantic actions takes place in the normal
+toplevel loop and is independent of parsing.
+
+Moreover, some actions will seem to be never executed. Real actions of
+building CAML abstract syntax trees will be executed, but some of these trees will
+never be evaluated. Consider the following example:
+\small
+\begin{verbatim}
+#grammar for programs sum =
+# precedences left "+";
+#rule entry Main =
+#    parse {display_string "Starting parsing..."} _; Expr e;
+#          {display_string "End of parsing. "} _ -> e
+#and Expr =
+#    parse NUM n -> display_num n; display_string " "; n
+#        | Expr n1; Literal "+"; {display_string ("+ ")} _ ;
+#          Expr n2 -> n1+n2
+#        | Literal "("; Expr n; Literal ")" -> n
+#        | Expr n; Ignored x -> n
+#and Ignored =
+#    parse Literal "ignore" -> display_string "Not ignored!"
+#;;
+Warning: variable(s) prefix +, display_string, display_num 
+will be dynamically bound
+Calling Yacc ... .........................................................
+Value sum = <fun> : (string -> Parsers)
+Grammar sum for programs defined
+  entry Main
+
+#<<1+2+3 ignore>>;;
+Starting parsing...+ + End of parsing. 1 2 3 6 : num
+\end{verbatim}
+\normalsize
+The abstract syntax tree of \verb~display_string "Not ignored!"~ has been
+built but has never been evaluated.
+
+\subsection{Mixing different grammars}
+\label{mixing-grammars}
+\paragraph\ 
+Grammar definition have naturally a recursive structure. Non terminals are
+defined in a mutually recursive way. It is thus possible to mix two grammars
+by giving two entry points to a grammar. This is useful when one is
+interested in having access to different sublanguages of the same language,
+with sharing of the parsing tables.
+
+Here is an example of such a mixing: we define a data structure for lambda
+calculus with type annotations of lambda-bound or \verb"let"-bound
+variables. We then give a non ambiguous concrete syntax to that calculus
+(notice that we do not use associativity information for operators).
+\small
+\begin{verbatim}
+#type lambda =
+#    'Bool of bool
+#  | 'Num of num
+#  | 'Var of string
+#  | 'App of (lambda & lambda)
+#  | 'Let of (typed_ident  & lambda & lambda)
+#  | 'Abs of (typed_ident & lambda)
+#
+#and typed_ident =
+#    'Typed_var of string & lambda_type
+#  | 'Untyped_var of string
+#
+#and lambda_type =
+#    'Num_type
+#  | 'Bool_type
+#  | 'Arrow_type of lambda_type & lambda_type
+#;;
+Type lambda defined
+     'Bool : (bool -> lambda)
+   | 'Num : (num -> lambda)
+   | 'Var : (string -> lambda)
+   | 'App : (lambda * lambda -> lambda)
+   | 'Let : (typed_ident * lambda * lambda -> lambda)
+   | 'Abs : (typed_ident * lambda -> lambda)
+Type typed_ident defined
+     'Typed_var : (string * lambda_type -> typed_ident)
+   | 'Untyped_var : (string -> typed_ident)
+Type lambda_type defined
+     'Num_type : lambda_type
+   | 'Bool_type : lambda_type
+   | 'Arrow_type :
+     (lambda_type * lambda_type -> lambda_type)
+
+#grammar for values Lambda =
+#rule entry Term =
+#    parse Literal "let"; Typed_ident x ; "=" ; Term M ;
+#          Literal "in"; Term N -> 'Let(x,M,N)
+#        | Literal "\\"; Typed_ident x; Literal "."; Term M -> 'Abs(x,M)
+#        | Term1 M -> M
+#
+#and Term0 =
+#    parse BOOL b -> 'Bool b
+#        | NUM n -> 'Num n
+#        | IDENT x -> 'Var x
+#        | Literal "("; Term M; Literal ")" -> M
+#
+#and Term1 =
+#    parse Term1 M; Term0 N -> 'App(M,N)
+#        | Term0 M -> M
+#
+#and Typed_ident =
+#    parse IDENT v -> 'Untyped_var v
+#        | IDENT v; Literal ":"; Type1 t -> 'Typed_var(v,t)
+#
+#and Type1 =
+#    parse Type t1; Literal "->"; Type1 t2 -> 'Arrow_type(t1,t2)
+#        | Type t -> t
+#
+#and entry Type =
+#    parse Literal "N" -> 'Num_type
+#        | Literal "B" -> 'Bool_type
+#        | Literal "("; Type1 t; Literal ")" -> t
+#;;
+Calling Yacc ... .................................................................
+Value Lambda = <fun> : (string -> Parsers)
+Grammar Lambda for values defined
+  entry Term : lambda
+  entry Type : lambda_type
+\end{verbatim}
+\normalsize
+We now have access independently to the syntax of terms and types as
+shown by the \verb"info" function:
+\begin{verbatim}
+#info "Lambda";;
+Lambda is : 
+ -- a variable bound to the value
+      <fun> : (string -> Parsers)
+ -- a grammar for values with entries
+              Term: lambda
+              Type: lambda_type
+() : unit
+\end{verbatim}
+We may thus type in:
+\begin{verbatim}
+#<:Lambda:Term<let x:N = 3 in succ x>>;;
+('Let
+ (('Typed_var ("x",'Num_type)),('Num 3),
+  ('App (('Var "succ"),('Var "x"))))) :
+ lambda
+\end{verbatim}
+as well as:
+\begin{verbatim}
+#<:Lambda:Type<((N -> N) -> (B -> B))>>;;
+('Arrow_type
+ (('Arrow_type ('Num_type,'Num_type)),
+  ('Arrow_type ('Bool_type,'Bool_type)))) :
+ lambda_type
+\end{verbatim}
+
+There is also another way of mixing completely independent grammars by
+calling a parser inside of a parse-time action (i.e. any action of a grammar
+for values or actions used as terminal in grammars for programs). Before
+going into more details, we must take a look at parsing functions produced
+by a grammar declaration.
+
+\subsection{Parsing functions and toplevel parsers}
+\paragraph\ 
+So far, we have used the fact that a grammar declaration defines a parser
+which is made available to the CAML toplevel parser by writing pieces of
+concrete syntax between ``\verb"<<"'' and ``\verb">>"'' quotation marks
+(with optional name and entry point). This is done automatically. But
+what about parsing functions available to the user? We saw that a grammar
+declaration gives a value whose name is the grammar name and whose type is
+always \verb"string -> Parsers". This function, when applied to an
+entry point name returns a data structure containing parsing functions:
+\begin{verbatim}
+#info "Parsers";;
+Parsers is : 
+ -- a record type with labels :
+      Parse holding values of type : (unit -> ML)
+      Parse_string holding values of type : (string -> ML)
+      Parse_channel holding values of type
+      : (in_channel -> ML)
+      Parse_raw holding values of type : (unit -> ML)
+() : unit
+
+#Lambda "Type";;
+{Parse=<fun>; Parse_string=<fun>; Parse_channel=<fun>;
+ Parse_raw=<fun>} : Parsers
+\end{verbatim}
+This data structure is a records with four components which are all parsing functions,
+differing only in the way they take their input.
+The field:
+\begin{itemize}
+\item \verb"Parse" holds a parser which can be called at toplevel.
+\begin{verbatim}
+#(Lambda "Type").Parse ();;
+#(N -> N)
+#
+<:Caml:Expr<('Arrow_type ('Num_type,'Num_type))>> : ML
+\end{verbatim}
+\item \verb"Parse_string" holds a parser which can be called on a piece of
+concrete syntax held in a string.
+\begin{verbatim}
+#((Lambda "Type").Parse_string) "(N -> N)";;
+<:Caml:Expr<('Arrow_type ('Num_type,'Num_type))>> : ML
+\end{verbatim}
+\item \verb"Parse_channel" holds a parser working in an input stream.
+\item \verb"Parse_raw" holds a parser which must be used in order to be
+called by other parsers.
+\end{itemize}
+
+The last label above holds a parsing function doing no initialization of
+the lexical or syntactic analysers. Here is an example of its usage; we define a
+grammar for lists of lambda-calculus terms above in the following grammar:
+\small
+\begin{verbatim}
+#let parse_lambda_raw =
+#  let parse_lambda = (Lambda "Term").Parse_raw in
+#  function () -> (match parse_lambda()
+#                  with MLquote(dynamic(M : lambda)) -> M
+#                     | _ -> failwith "parse_lambda")
+#;;
+Value parse_lambda_raw = <fun> : (unit -> lambda)
+
+#grammar for values Lambda_list =
+#rule entry List =
+#    parse Literal "["; Literal "]" -> []
+#        | Literal "["; Lambda_seq L; Literal "]" -> L
+#
+#and Lambda_seq =
+#    parse Lambda M; ( * (parse Literal ";"; Lambda N -> N)) L
+#         -> M::L
+#
+#and Lambda = parse {parse_lambda_raw ()} M -> M
+#;;
+Calling Yacc ... ..........................................................
+Value Lambda_list = <fun> : (string -> Parsers)
+Grammar Lambda_list for values defined
+  entry List : lambda list
+
+#<<[]>>;;
+[] : lambda list
+
+#<<[\x.x;\y.y]>>;;
+[('Abs (('Untyped_var "x"),('Var "x")));
+ ('Abs (('Untyped_var "y"),('Var "y")))] : lambda list
+\end{verbatim}
+\normalsize
+We first defined the \verb"parse_lambda_raw" parsing function which returns
+values of type \verb"lambda". Then, we used that function in a terminal
+action. Such an usage of parsing function is very useful, but the user has
+to be particularly careful about the neat separation between grammars. More
+precisely, in order for a called parser to return early enough, we have to
+make sure that the context in which it will be called is not ambiguous with
+the calling grammar. Since these grammars are separately analyzed, Yacc
+cannot detect such ambiguities.
+
+\section{Using quotation and antiquotation mechanisms}
+\paragraph\ 
+We saw in the previous section that a grammar definition had two side
+effects:
+\begin{itemize}
+\item to produce parsing functions,
+\item to make a parser available to the CAML toplevel.
+\end{itemize}
+Parsing functions are usable as any CAML functional value, and we will not
+emphasize on that point. To add a new parser to the CAML toplevel parser is
+very useful since it permits to talk about some CAML values by means of a
+user defined concrete syntax.
+
+For example, using the concrete syntax for terms of lambda-calculus given
+before, it is possible to write:
+\begin{verbatim}
+##set default grammar Lambda:Term;;
+Default grammar is now Lambda:Term
+Pragma () : unit
+
+#let S = <<\x.\y.\z.(x z) (y z)>>
+#and K = <<\x.\y.x>> in 'App('App(S,K), K) = <<\x.x>>;;
+false : bool
+\end{verbatim}
+Since \verb"Lambda" is a grammar for values, this is similar to the Lisp
+\verb"quote". Moreover, it is also possible to use a concrete syntax in a pattern as in:
+\begin{verbatim}
+#let is_lambda_x_dot_x =
+#    function <<\x.x>> -> true
+#           | _ -> false
+#in map is_lambda_x_dot_x [ <<\x.x>>; <<\y.y>> ];;
+[true; false] : bool list
+\end{verbatim}
+The concrete syntax for lambda-terms provides a syntax for constant values
+of type \verb"lambda".
+But what happens if we want to write the expression \verb"'App('App(S,K), K)" above in
+a syntax closer to the concrete syntax of lambda-terms application?
+
+In order to do this, we must use a grammar for programs, and add a kind of {\em escapes}
+to CAML. We need something similar to the lisp \verb"antiquote" together
+with its comma denoting escapes.
+This is possible by defining the following grammar
+for programs:
+\small
+\begin{verbatim}
+#grammar for programs Lambda =
+#rule entry Term =
+#    parse Literal "let"; Typed_ident x ; "=" ; Term M ;
+#          Literal "in"; Term N -> 'Let(x,M,N)
+#        | Literal "\\"; Typed_ident x; Literal "."; Term M -> 'Abs(x,M)
+#        | Term1 M -> M
+#
+#and Term0 =
+#    parse BOOL b -> 'Bool b
+#        | NUM n -> 'Num n
+#        | IDENT x -> 'Var x
+#        | Escape e -> e
+#        | Literal "("; Term M; Literal ")" -> M
+#
+#and Term1 =
+#    parse Term1 M; Term0 N -> 'App(M,N)
+#        | Term0 M -> M
+#
+#and Typed_ident =
+#    parse IDENT v -> 'Untyped_var v
+#        | IDENT v; Literal ":"; Type1 t -> 'Typed_var(v,t)
+#        | Escape e -> e
+#
+#and Type1 =
+#    parse Type t1; Literal "->"; Type1 t2 -> 'Arrow_type(t1,t2)
+#        | Type t -> t
+#
+#and entry Type =
+#    parse Literal "N" -> 'Num_type
+#        | Literal "B" -> 'Bool_type
+#        | Literal "("; Type1 t; Literal ")" -> t
+#
+#and Escape =
+#    parse Literal "^"; {parse_caml_expr0 ()} e -> e
+#;;
+Calling Yacc ... .....................................................................
+Value Lambda = <fun> : (string -> Parsers)
+Grammar Lambda for programs defined
+  entry Term
+  entry Type
+\end{verbatim}
+\normalsize
+From the grammar for values we wrote a grammar for programs, and we added escapes
+to the metalanguage (CAML): the non terminal \verb"Escape" calls during the
+parsing phase a parser of CAML expressions, and these expressions will be
+inserted in the program built by the parser for lambda-terms.
+We may now write:
+\begin{verbatim}
+#let S = <<\x.\y.\z.(x z) (y z)>>
+#and K = <<\x.\y.x>> in <<^S ^K ^K>> = <<\x.x>>;;
+false : bool
+\end{verbatim}
+It is also possible to use antiquotation in patterns as in:
+\begin{verbatim}
+#let body_of_abstraction =
+#    function <<\^x.^M>> -> M
+#           | _ -> failwith "Not an abstraction"
+#in body_of_abstraction <<\x.x>>;;
+('Var "x") : lambda
+\end{verbatim}
+
+\section{Translating CAML V2-5 syntax files}
+\paragraph\ 
+It is possible to automatically translate CAML V2-5 syntax files into the
+V2-6 grammars format. There are still some restrictions: Yacc comments (between
+``\verb"/*"'' and ``\verb"*/"'' are not recognized; you have to remove them
+before. Moreover, the translator does not invent clever variable names in
+order to replace the ``\verb"$"i'' Yacc variables. It calls them
+``\verb"dollar_"i''.
+
+The function is:
+\index{\verb"translate_mly_file"}
+\glossary{\verb"translate_mly_file : (string -> string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+translate_mly_file : (string -> string -> unit)
+\end{verbatim}
+and waits for a CAML V2-5 syntax file name (without \verb".mly" extension)
+and a target file name.
+
+\section{Building one's own toplevel}
+\paragraph\ 
+\index{Toplevel}
+There are general facilities to trap and report syntax errors:
+\index{\verb"print_syntax_error"}
+\glossary{\verb"print_syntax_error : (num * string * string list -> unit)"}
+\index{\verb"parsing_handler"}
+\glossary{\verb"parsing_handler :
+((num * string * string list -> 'a) -> ('b -> 'a) -> 
+ 'b -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+print_syntax_error : (num * string * string list -> unit)
+parsing_handler :
+((num * string * string list -> 'a) -> ('b -> 'a) -> 
+ 'b -> 'a)
+\end{verbatim}
+
+If you have defined a toplevel loop, you can write a ``loader'' function
+for your files:
+\index{\verb"load_with_loop"}
+\glossary{\verb"load_with_loop : ((unit -> 'a) -> in_channel -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+load_with_loop : ((unit -> 'a) -> in_channel -> unit)
+\end{verbatim}
+
+\section{Pitfalls}
+\paragraph\ 
+\label{gram-pitfalls}
+Care must be taken about grammar names. They are used by Yacc and by the
+operating system. The major problem comes with the ``\verb"'"'' character
+which may appear in CAML identifiers. Unfortunately, it has a special
+meaning for Yacc and for Unix. CAML tries to avoid these problems but
+sometimes does not succeed. This will be fixed in future versions, but in
+CAML V2-6, avoid
+non-alphanumeric characters in grammar names.
+
+Moreover, a grammar name cannot be a constructor name; this is not
+surprising, but this fact is checked during grammar compilation and not
+during type-checking.
+
+There are also a number of identifiers which must not be redefined for
+a grammar definition to work properly.
+
+Other problems may arise while using grammars for values. These problems
+concern using concrete syntax inside of patterns. Grammar for values may
+return values that cannot be used as patterns such as functions. CAML detect
+some cases, but some are not detected. Amongst these cases, one may find:
+\begin{itemize}
+\item compiling files using concrete syntaxes producing functional values or
+lazy data structures,
+\item using concrete syntaxes producing functional values (in that case, one
+get a syntax error)
+\item actions doing input without calling a parser.
+\end{itemize}
+
+\section{Summary}
+\begin{itemize}
+\item Grammars definitions use the ``\verb"grammar"'' toplevel construct.
+
+\item It is possible to use precedence and associativity informations in order to
+disambiguate grammars.
+
+\item A grammar may contain several entry points.
+
+\item Pattern matching may occur during the binding of semantic values
+returned by non terminals appearing in left members of production rules:
+this pattern matching occurs at parse time, partial matches are reported
+during the compilation of auxiliary files
+and pattern matching failures (as any action failure) cause parsing
+failures.
+{\em Thus it is wise to make sure that these matchings and more generally
+actions are safe.}
+
+\item There are two kinds of grammar definitions:
+\begin{itemize}
+\item grammars for values: they are the basic form of grammar definitions. They
+are statically typechecked and admit arbitrary patterns in left members of
+production rules;
+\item grammars for programs: they act as macros for actions producing CAML
+programs. They admit only variables and wildcards as patterns in left
+members of production rules. However, a special kind of actions is admitted
+as left member of a production rule: they are called {\em terminal actions}
+and are executed at parse time. Typechecking of grammars for programs makes
+sure that grammars will produce values of type \verb"ML" (i.e. CAML
+programs).
+\end{itemize}
+
+\item A grammar definition declares:
+\begin{itemize}
+\item a value with name the name of the grammar.
+This value is a fonction which, when applied to an entry point name returns
+a data structure containing parsers.
+This data structure is of type Parsers described by:
+\begin{verbatim}
+#info "Parsers";;
+Parsers is : 
+ -- a record type with labels :
+      Parse holding values of type : (unit -> ML)
+      Parse_string holding values of type : (string -> ML)
+      Parse_channel holding values of type
+      : (in_channel -> ML)
+      Parse_raw holding values of type : (unit -> ML)
+() : unit
+\end{verbatim}
+\item a new ``system parser'' giving access to pieces of user-defined
+grammars input in the CAML toplevel.
+\end{itemize}
+
+\item Actions may contain calls to other parsers (coming from a \verb"Parse_raw"
+field). This may be used in order to ``mix'' different grammars.
+
+\end{itemize}

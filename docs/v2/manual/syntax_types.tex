@@ -1,0 +1,22 @@
+\section{Type expressions}
+
+\begin{tabular}{lrl}
+\small
+\syncat{Type} & \affect &  \syncat{Type}  \kwd{->}  \syncat{Type}\\
+        & \gramor  &  \syncat{Type2}  \kwd{*}  \syncat{Type}\\
+        & \gramor  &  \syncat{Type2}\\
+\\
+\syncat{Type2} & \affect &  \syncat{Type1}  \syncat{Type\_infixes}  \syncat{Type2}\\
+        & \gramor  &  \syncat{Type1}\\
+\\
+\syncat{Type1} & \affect &  \syncat{Var\_ty}\\
+        & \gramor  &  \syncat{MLIdent2}\\
+        & \gramor  &  \kwd{(}  \syncat{Type}  \kwd{)}\\
+        & \gramor  &  \syncat{Type1}  \syncat{MLIdent2}\\
+        & \gramor  &  \kwd{(}  \syncat{Typel}  \kwd{)}  \syncat{MLIdent2}\\
+\\
+\syncat{Typel} & \affect &  \syncat{Type}  (\kwd{,}  \syncat{Type})\upplus\\
+\\
+\syncat{Var\_ty} & \affect &  \kwd{'}  \syncat{MLIdent}\\
+\end{tabular}
+

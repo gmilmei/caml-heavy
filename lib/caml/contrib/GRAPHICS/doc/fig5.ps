@@ -1,0 +1,4102 @@
+%!PS_Adobe-1.0
+%%Creator: cps - CAML V2-6 
+%%Title: cps output
+%%BoundingBox:0 -211 440 263
+%%EndComments
+
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                     Projet      Formel                                *)
+%(*                                                                       *)
+%(*                    CAML: users' library                               *)
+%(*                                                                       *)
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                            Inria                                      *)
+%(*                      Domaine de Voluceau                              *)
+%(*                      78150  Rocquencourt                              *)
+%(*                            France                                     *)
+%(*                                                                       *)
+%(*************************************************************************)
+
+%(* cps_file.ps  The PostScript interface between Caml and PostScript     *)
+%(*              prelude of the output file                               *)
+%(*              Emmanuel Chailloux                                       *)
+
+%(*         -------  begining of the prelude   --------                   *)
+
+%(*  gensym     : automatic genaration of symbols from G1 to Gmaxnumsymb  *)
+
+/maxnumsymb 450 def 
+/numsymb 1 def
+/st (G   ) def
+
+/gensym
+{numsymb maxnumsymb lt  
+ {
+  /sc numsymb (   ) cvs def
+  /sl sc length def
+  st 1 sc putinterval st 0 sl 1 add getinterval   cvx cvn      
+  /numsymb numsymb 1 add def
+ }
+ {[ numsymb /gensymoverflow gensymoverflow]}
+ ifelse
+}
+def
+
+/stack_to_symb { gensym dup 3 2 roll   def } def
+/sts { stack_to_symb} bind def
+
+
+%(* new image operators                                                    *)
+
+/newimage { {currentfile picstr readhexstring pop} image 
+	    currentfile picstr readline pop pop} def
+
+/newimagemask { { currentfile picstr readhexstring pop} imagemask
+                  currentfile picstr readline pop pop} def
+
+
+%(* convertion angle  : unused with standard PostScript                *)
+/ca {} def  
+
+%(* fast find, scale and setfont                                       *)
+/F {findfont exch scalefont setfont} bind def
+
+%(*            -------  end of the prelude   --------                     *)
+
+gsave
+[ 4 0 0 4 1.144409e-05 531.0001  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -51.00002  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -31.00001  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5 20.00001 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 40.0 -3.814697e-06  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 3.814695e-06 7.629395e-06  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278329e-07 -6.278327e-07 -1.0 39.99998 -44.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 20.0 -40.00002  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5 30.0 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 40.0 -7.629395e-06  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 10.00001 -10.00005  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -5.00001 -46.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -12.00002 -51.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999999 3.139164e-07 -12.00002 -91.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 19.99999 -70.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000002 34.99999 -51.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 17.99999 -102.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 1.0 15.0 -35.00002  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -31.00002 -87.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -80.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 37.99999 -87.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+gsave
+[ -9.417492e-07 -0.9999994 0.9999999 -9.417488e-07 177.0 -67.00015  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -51.00002  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -31.00001  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5 20.00001 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 40.0 -3.814697e-06  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 3.814695e-06 7.629395e-06  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278329e-07 -6.278327e-07 -1.0 39.99998 -44.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 20.0 -40.00002  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5 30.0 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 40.0 -7.629395e-06  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 10.00001 -10.00005  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -5.00001 -46.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -12.00002 -51.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999999 3.139164e-07 -12.00002 -91.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 19.99999 -70.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000002 34.99999 -51.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 17.99999 -102.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 1.0 15.0 -35.00002  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -31.00002 -87.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -80.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 37.99999 -87.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+gsave
+[ 0.9999999 0.0 0.0 0.9999996 -3.814697e-06 -55.00006  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -67.00002 -122.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -51.00002  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -31.00001  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5 20.00001 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 40.0 -3.814697e-06  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 3.814695e-06 7.629395e-06  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278329e-07 -6.278327e-07 -1.0 39.99998 -44.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 20.0 -40.00002  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5 30.0 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 40.0 -7.629395e-06  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 10.00001 -10.00005  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -5.00001 -46.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -12.00002 -51.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999999 3.139164e-07 -12.00002 -91.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 19.99999 -70.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000002 34.99999 -51.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 17.99999 -102.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 1.0 15.0 -35.00002  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -31.00002 -87.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -80.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 37.99999 -87.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+gsave
+[ -1.0 6.278325e-07 -6.278329e-07 -0.9999994 110.0 -189.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -51.00002  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -31.00001  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -1.907349e-06 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5 20.00001 -11.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 40.0 -3.814697e-06  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 3.814695e-06 7.629395e-06  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 17.99999 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278329e-07 -6.278327e-07 -1.0 39.99998 -44.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 20.0 -40.00002  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5 30.0 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 1.0 40.0 -7.629395e-06  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 10.00001 -10.00005  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -5.00001 -46.00001  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -12.00002 -51.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999999 3.139164e-07 -12.00002 -91.99998  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 19.99999 -70.0  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 18.0 -2.000002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1.0 -1.255665e-06 1.255666e-06 0.999999 20.0 1.907348e-05  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 3.814695e-06 -20.0  ] concat
+gsave
+[ -1.0 6.278329e-07 -6.278329e-07 -1.0 20.0 15.99999  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ -9.417494e-07 -0.9999998 1.0 -9.417491e-07 22.00002 18.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000002 34.99999 -51.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 17.99999 -102.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 1.0 15.0 -35.00002  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -31.00002 -87.0  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -3.814697e-06 -31.00001  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999998 3.139165e-07 17.99999 -62.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 20.0 -31.0  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 8.999992 -22.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 20.0 -11.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -40.00001  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 -7.629395e-06 -80.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(A) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+gsave
+[ 1 0 0 1 0 -20  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(C) show
+gsave
+[ 1 0 0 1 20 0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(D) show
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 37.99999 -87.00002  ] concat
+/Helvetica findfont
+12 scalefont setfont
+6 4 moveto
+(B) show
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 161.3141 -211.0  ] concat
+/Helvetica findfont
+12 scalefont setfont
+0 0 moveto
+(Square Limit structure) show
+grestore
+  

@@ -1,0 +1,93 @@
+\section{Declarations}
+\label{Decl}
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Decl} & \affect & (\kwd{let} \gramor \kwd{value}) [\kwd{rec}] \syncat{ValBdg}
+                        (\kwd{and} \syncat{Valbdg})\upstar\\
+        & \gramor &  \kwd{type} \syncat{TyBdg} 
+                        (\kwd{and} \syncat{Tybdg})\upstar\\
+        & \gramor &  \kwd{exception} \syncat{ExcBdg}
+                        (\kwd{and} \syncat{ExcBdg})\upstar\\
+%        & \gramor &  \syncat{Decl} \kwd{in} \syncat{Decl}\\
+        & \gramor &  \kwd{(} \syncat{Decl} \kwd{)}
+\end{tabular}
+
+\par\noindent
+Value bindings:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{ValBdg} & \affect & \syncat{Pat0} (\kwd{,} \syncat{Pat0})\upstar \kwd{=} \syncat{Expr}\\
+        & \gramor &  \syncat{Pat0}  (\syncat{Pat0})\upplus \kwd{=} \syncat{Expr}\\
+        & \gramor &  \syncat{Pat0} \syncat{Inf} \syncat{Pat0} \kwd{=} \syncat{Expr}\\
+        & \gramor &  \syncat{ValBdg} ``\verb~|~'' \syncat{Pat0} (\syncat{Pat0})\upplus \kwd{=} \syncat{Expr}
+\end{tabular}
+
+\par\noindent
+Type bindings:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{TyBdg} & \affect & \syncat{Ty} \kwd{=} \syncat{Constructors}\\
+        & \gramor &  \syncat{Ty} \kwd{=} \syncat{Labels}\\
+        & \gramor &  \syncat{Ty} \kwd{==} \syncat{Type}
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Ty} & \affect & [\syncat{Tyvars}] \syncat{MLIdent2}\\
+        & \gramor &  \syncat{Varty} \syncat{Infixes} \syncat{Varty}
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Tyvars} & \affect & \syncat{Varty}\\
+        & \gramor &  \kwd{(} \syncat{Varty} (\kwd{,} \syncat{Varty})\upstar \kwd{)}
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Constructors} & \affect & \syncat{Constrs}\\
+        & \gramor &  \kwd{[} \syncat{Constrs} \kwd{]}
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Constrs} & \affect & \syncat{Constr1}\\
+        & \gramor &  \syncat{Constrs} ``\verb~|~'' \syncat{Constr1}\\
+        & \gramor &  \syncat{Constrs} ``\verb~#|~'' \syncat{Expr0}\\
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Constr1} & \affect & (\syncat{Constructor} \gramor \syncat{MLIdent2}) \kwd{of} \syncat{Type}\\
+        & \gramor &  (\syncat{Constructor} \gramor \syncat{MLIdent2})\\
+        & \gramor &  (\kwd{mutable} \gramor  \kwd{!}) (\syncat{Constructor} \gramor \syncat{MLIdent2}) \kwd{of} \syncat{Type}\\
+        & \gramor &  (\kwd{lazy}  \gramor   \kwd{*}) (\syncat{Constructor} \gramor \syncat{MLIdent2}) \kwd{of} \syncat{Type}\\
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Labels} & \affect & \syncat{Labs}\\
+        & \gramor &  ``\verb~{~'' \syncat{Labs} ``\verb~}~''
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Labs} & \affect & \syncat{Lab1}\\
+        & \gramor &  \syncat{Labs} ``\verb~|~'' \syncat{Lab1}\\
+        & \gramor &  \syncat{Labs} ``\verb~#;~'' \syncat{Expr0}\\
+\end{tabular}
+
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Lab1} & \affect & \syncat{MLIdent} \kwd{:} \syncat{Type}\\
+        & \gramor &  (\kwd{mutable}  \gramor    \kwd{!}) \syncat{MLIdent} \kwd{:} \syncat{Type}\\
+        & \gramor &  (\kwd{lazy}  \gramor   \kwd{*}) \syncat{MLIdent} \kwd{:} \syncat{Type}
+\end{tabular}
+
+\par\noindent
+Exception bindings:
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{ExcBdg} & \affect & \syncat{MLIdent} \kwd{of} \syncat{Type}\\
+        & \gramor &  \syncat{MLIdent}
+\end{tabular}

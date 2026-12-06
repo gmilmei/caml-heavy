@@ -1,0 +1,65 @@
+\chapter{Interactivity}
+\index{Interactivity}
+\begin{caml_eval}
+#directive use(lib_directory^"inter");;
+\end{caml_eval}
+This package gives some primitives to deal with interactivity in CAML.
+
+\section{Asking questions}
+\index{Asking questions}
+\begin{caml_primitive}
+ask
+repeatedly_ask
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"ask s" will display s on the terminal and then wait for an
+answer which is returned as an uninterpreted string.
+\item \verb"repeatedly_ask display_fun ask_fun" repeats a question until
+ \verb"ask_fun" succeeds (screen is redisplayed after 3 consecutives errors).
+\end{itemize}
+
+\section{Reading answers}
+\index{Reading answers}
+\begin{caml_primitive}
+get_ans
+get_positive_num
+get_bounded_num
+get_num
+get_num_list
+get_num_if
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"get_ans prompt acceptor" will display \verb"prompt" and
+then passe the answer to \verb"acceptor" which is supposed to verify
+that the answer is correct.
+\item \verb"get_num ()" will fail if the answer is not a number.
+\item \verb"get_positive_num ()" will fail if the answer is not a positive number.
+\item \verb"get_bounded_num from to" will fail if the answer is not
+into the range \verb"from",\verb"to".
+\item \verb"get_num_if cond" will get a number if some condition is verified
+by the answer.
+\item \verb"get_num_list ()" will ask for a list of numbers separated
+by commas.
+\end{itemize}
+
+\section{Menus}
+\index{Menus}
+\begin{caml_primitive}
+menu
+display_menu
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"display_menu title optionl" displays a menu using the string
+\verb"title" as title and the list \verb"optionl" as list of
+options.
+\begin{caml_example}
+display_menu "Mon menu" ["toto";"tata";"titi"];;
+\end{caml_example}
+\item \verb"menu title optionl commandl" displays a list of options
+ and chooses a command to be executed
+ (or returns an element of \verb"commandl" whatever it will be : thanks
+ to polymorphism !).
+\end{itemize}
+

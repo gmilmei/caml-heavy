@@ -1,0 +1,12 @@
+; Enable the same version check and file bookkeeping as make-caml after glob.
+(remfn 'check_version)
+(de check_version (version name)
+  (unless (and (equal version "V3.1") (equal name "Saint_Jean_Baptiste"))
+    (error 'caml-loader "incompatible Caml code file" (list version name))))
+(loader '((fentry loading_file subr1)
+          (push a1) (mov '"loading_file" a1) (jcall get_global_sysvalue)
+          (mov (car a1) a2) (pop a1) (jmp ml_appl)
+          (fentry file_loaded subr1)
+          (push a1) (mov '"file_loaded" a1) (jcall get_global_sysvalue)
+          (mov (car a1) a2) (pop a1) (jmp ml_appl) (end)))
+(loaderesolve)

@@ -1,0 +1,195 @@
+%!PS_Adobe-1.0
+%%Creator: cps - CAML V2-6 
+%%Title: cps output
+%%EndComments
+
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                     Projet      Formel                                *)
+%(*                                                                       *)
+%(*                    CAML: users' library                               *)
+%(*                                                                       *)
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                            Inria                                      *)
+%(*                      Domaine de Voluceau                              *)
+%(*                      78150  Rocquencourt                              *)
+%(*                            France                                     *)
+%(*                                                                       *)
+%(*************************************************************************)
+
+%(* cps_file.ps  The PostScript interface between Caml and PostScript     *)
+%(*              prelude of the output file                               *)
+%(*              Emmanuel Chailloux                                       *)
+
+%(*         -------  begining of the prelude   --------                   *)
+
+%(*  gensym     : automatic genaration of symbols from G1 to Gmaxnumsymb  *)
+
+/maxnumsymb 450 def 
+/numsymb 1 def
+/st (G   ) def
+
+/gensym
+{numsymb maxnumsymb lt  
+ {
+  /sc numsymb (   ) cvs def
+  /sl sc length def
+  st 1 sc putinterval st 0 sl 1 add getinterval   cvx cvn      
+  /numsymb numsymb 1 add def
+ }
+ {[ numsymb /gensymoverflow gensymoverflow]}
+ ifelse
+}
+def
+
+/stack_to_symb { gensym dup 3 2 roll   def } def
+/sts { stack_to_symb} bind def
+
+
+%(* new image operators                                                    *)
+
+/newimage { {currentfile picstr readhexstring pop} image 
+	    currentfile picstr readline pop pop} def
+
+/newimagemask { { currentfile picstr readhexstring pop} imagemask
+                  currentfile picstr readline pop pop} def
+
+
+%(* convertion angle  : unused with standard PostScript                *)
+/ca {} def  
+
+%(* fast find, scale and setfont                                       *)
+/F {findfont exch scalefont setfont} bind def
+
+%(*            -------  end of the prelude   --------                     *)
+
+gsave
+290 380 translate
+1.7 1.7 scale
+0 -100 100 0 ca  360 ca  arc
+gsave
+1 10 div setgray
+ fill
+grestore
+ stroke
+0 -90 90 0 ca  360 ca  arc
+gsave
+1 9 div setgray
+ fill
+grestore
+ stroke
+0 -80 80 0 ca  360 ca  arc
+gsave
+1 8 div setgray
+ fill
+grestore
+ stroke
+0 -70 70 0 ca  360 ca  arc
+gsave
+1 7 div setgray
+ fill
+grestore
+ stroke
+0 -60 60 0 ca  360 ca  arc
+gsave
+1 6 div setgray
+ fill
+grestore
+ stroke
+0 -50 50 0 ca  360 ca  arc
+gsave
+1 5 div setgray
+ fill
+grestore
+ stroke
+0 -40 40 0 ca  360 ca  arc
+gsave
+1 4 div setgray
+ fill
+grestore
+ stroke
+0 -30 30 0 ca  360 ca  arc
+gsave
+1 3 div setgray
+ fill
+grestore
+ stroke
+0 -20 20 0 ca  360 ca  arc
+gsave
+1 2 div setgray
+ fill
+grestore
+ stroke
+0 -10 10 0 ca  360 ca  arc
+gsave
+1 setgray
+ fill
+grestore
+ stroke
+grestore
+gsave
+290 600 translate
+1.8 1.8 scale
+0 0 100 0 ca  360 ca  arc
+gsave
+9 10 div setgray
+ fill
+grestore
+ stroke
+0 0 90 0 ca  360 ca  arc
+gsave
+8 9 div setgray
+ fill
+grestore
+ stroke
+0 0 80 0 ca  360 ca  arc
+gsave
+7 8 div setgray
+ fill
+grestore
+ stroke
+0 0 70 0 ca  360 ca  arc
+gsave
+6 7 div setgray
+ fill
+grestore
+ stroke
+0 0 60 0 ca  360 ca  arc
+gsave
+5 6 div setgray
+ fill
+grestore
+ stroke
+0 0 50 0 ca  360 ca  arc
+gsave
+4 5 div setgray
+ fill
+grestore
+ stroke
+0 0 40 0 ca  360 ca  arc
+gsave
+3 4 div setgray
+ fill
+grestore
+ stroke
+0 0 30 0 ca  360 ca  arc
+gsave
+2 3 div setgray
+ fill
+grestore
+ stroke
+0 0 20 0 ca  360 ca  arc
+gsave
+1 2 div setgray
+ fill
+grestore
+ stroke
+0 0 10 0 ca  360 ca  arc
+gsave
+0 setgray
+ fill
+grestore
+ stroke
+grestore
+ showpage 

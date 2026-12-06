@@ -1,0 +1,311 @@
+\chapter{System Functions}
+\index{System Functions}
+\begin{caml_eval}
+#directive use (lib_directory ^ "verbose");;
+no_timing();;
+\end{caml_eval}
+
+\section{Following CAML work}
+\index{Following CAML work}
+\index{Verbosity}
+\begin{caml_primitive}
+verb_system
+system_is_verb
+switch_verbose
+\end{caml_primitive}
+When the CAML system is verbose, you may follow the different phases of
+the toplevel work (including the loading of the files):
+\begin{caml_example}
+verb_system true;;
+1;;
+verb_system false;;
+\end{caml_example}
+
+When a phrase is entered at toplevel it passes through several processing
+functions. It is
+\begin{enumerate}
+\item parsed
+\item typechecked
+\item compiled into abstract machine code
+\item this code is assembled into Lisp Assembly Code (from Le-Lisp LLM3
+virtual machine).
+\item the LAP code is loaded and run.
+\end{enumerate}
+The first phases may be followed using the above primitives:
+\begin{caml_primitive}
+PARSE
+TYPE
+CAM
+LAP
+\end{caml_primitive}
+
+\section{Changing the toplevel behaviour}
+\index{Toplevel behaviour}
+
+\subsection{General setting}
+\begin{caml_primitive}
+verbose
+echo_verbose
+\end{caml_primitive}
+\verb"verbose" is an interactive function which asks you for an option
+(among 11) to toggle:
+\begin{verbatim}
+#verbose();;
+
+Choose an option to switch:
+
+<1> : Run times
+<2> : Parsing times
+<3> : Typechecking times
+<4> : Compilation times
+<5> : Assembling times
+<6> : Loading times
+<7> : System times
+<8> : Types are not abbreviated
+<9> : Types are not printed
+<10> : Values are not printed
+<11> : System verbose
+Choose a number ? 8
+() : void
+\end{verbatim}
+\verb"echo_verbose" does the same job but it may be used in programs.
+It expects as argument the number you would give as answer to \verb"verbose".
+
+\subsection{Type abbreviations}
+\begin{caml_primitive}
+echo_abbrev
+echo_abbrevs
+\end{caml_primitive}
+With \verb|echo_abbrev "toto" false| you disable the reduction of the
+type abbreviation named \verb"toto", and you revert to normal reduction
+mode with \verb|echo_abbrev "toto" true|.
+With \verb"echo_abbrevs" you may switch globally (i.e. for every
+ abbreviations) the reduction process.
+
+\subsection{Toplevel printing}
+\begin{caml_primitive}
+echo_types
+echo_values
+\end{caml_primitive}
+When programming a sub-system it is convenient to completely inhibit
+printing from the CAML toplevel (to let the sub-system display whatever
+it has to display).
+\begin{caml_example}
+echo_types false;;
+echo_values false;;
+1;;
+echo_types true;;
+echo_values true;;
+\end{caml_example}
+
+\subsection{Toplevel directives}
+\paragraph\ 
+\index{\verb"open compilation"}
+\index{\verb"open printing"}
+\index{\verb"open overloading"}
+\index{Recursive values}
+\index{Lazy values}
+\index{Printing lazy values}
+\index{Abstract types}
+\index{Overloading}
+\index{Arithmetic}
+\index{Vectors bounds}
+\index{Efficiency of basic operations}
+\index{Strings bounds}
+
+With \verb"#eval when print true" evaluation of lazy values is
+forced when printing.
+
+With \verb"#open printing true" values of abstract types are printed as much
+as possible, even if constructors or labels are currently unknown.
+
+With \verb"#open overloading true", overloading of records labels may be
+ambiguous (a default strategy is used: that is, the first type compatible
+with the whole set of type constraints is chosen).
+
+With \verb"#open compilation true" recursive definition of values
+(with non functional types) is allowed (but this may leads to execution
+errors).
+
+With \verb"#fast arith true", arithmetics is supposed to operate on ``small
+integers'', numerous primitives are expansed in-line,
+particularly vector and strings bounds are not verified when accessing them
+(this may leads to execution errors as well).
+
+\section{Date}
+\index{Date}
+\index{Hour}
+\begin{caml_primitive}
+hour
+date
+\end{caml_primitive}
+
+These functions returns respectively the system hour and date, and use their
+string argument to format their result, separating fields with this string.
+\begin{caml_example}
+hour "/";;
+date "/";;
+\end{caml_example}
+
+
+\section{Timing}
+\subsection{Timing all user's computations}
+\begin{caml_primitive}
+timer
+timers
+\end{caml_primitive}
+
+The first function sets the recording of runtimes on or off. The second
+records too the times spent during garbage collection.
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" for the time being,
+the number of cells used during the computation as reported by the function
+\verb"timers" remains 0 on the Sun version of the language.
+
+\subsection{Toplevel timings}
+\begin{caml_primitive}
+switch_run_times
+switch_assemble_times
+switch_parse_times
+switch_loader_times
+switch_compile_times
+switch_typing_times
+switch_system_times
+\end{caml_primitive}
+These functions are used when a precise part of the toplevel work has
+to be spied. They all switch on or off the feature they are bound to.
+\begin{caml_example}
+switch_system_times();;
+(* To get a not null parsing time ! *)
+let x = 1 in let y = 1 in let z = 1 in let t = 1 in let u = 1 in
+let (x::l) = map succ (replicate 1000 1) in ();;
+switch_system_times ();;
+\end{caml_example}
+
+
+\section{To stop}
+\index{stop}
+\index{end}
+\index{interrupts}
+\index{kill}
+\index{exit}
+\begin{caml_primitive}
+quit
+\end{caml_primitive}
+
+This function terminates the CAML session.
+
+Note: the execution of a CAML expression may
+be interrupted, in UNIX, with the signal \verb"INT", usually bound to key 
+\verb"rubout" or \verb"CTRL C".
+ This is useful for interruption of looping programs, for instance.
+
+If this does not suffice you may attempt to kill your CAML session
+with the \verb"QUIT" signal usually bound to the key \verb"CTRL \".
+
+\section{Help functions}
+\index{help}
+\subsection*{Information about identifiers}
+There is an elementary info system provided by the single function
+\begin{caml_primitive}
+info
+\end{caml_primitive}
+This function helps you to know if a given ident is a type, or a
+constructor, or whether it is bound or not, or if it is the name of a
+primitive.
+\begin{caml_example}
+info"num";;
+info"::";;
+info"failure";;
+info"toto";;
+\end{caml_example}
+
+\subsection*{Searching defined identifiers}
+\begin{caml_primitive}
+search_symbol
+search_symbol_start
+search_constructor
+search_type
+search_exception
+search_variable
+\end{caml_primitive}
+With these functions you may find out if an identifier is stored in the global
+symbol table of the CAML system or find all the stored identifiers whose name
+contains some character string.
+The \verb"search_symbol_start" function looks for an identifier starting by a given
+string. All the other ones find the identifiers containing their string
+argument. As the functions names may suggest it is possible to search
+for either exceptions or types or constructors
+or values (\verb"search_variable") or anything (\verb"search_symbol").
+\begin{caml_example}
+search_exception "bot";;
+search_constructor ":";;
+search_variable "string_of";;
+\end{caml_example}
+
+\section{Terminal echoing}
+\index{emacs}
+\index{Terminal interaction}
+\begin{caml_primitive}
+echo
+\end{caml_primitive}
+With \verb"echo false" you invalidate the echoing of \verb"CR-LF" at the end
+of each line. This is particularly useful when running CAML under emacs.
+
+\section{Garbage Collection}
+\index{Garbage Collection}
+\begin{caml_primitive}
+gc
+gc_info
+gc_alarm
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"gc true" forces a garbage collection.
+\item \verb"gc_alarm true" turns the garbage collector in verbose mode:
+for each garbage collection a message is displayed on terminal.
+\item \verb"gc_info ()" gives statistics about garbage collection.
+\end{itemize}
+The information reported by the garbage collector is as follows:
+\begin{verbatim}
+   GC's due to the cell zone
+    |             GC's ordered by the user
+    |               |  Number of cells (or K cells)
+    |               |      |   Number of symbols
+    |               |      |            |        Number of strings
+    |               |      |            |           |
+    V               V      V            V           V
+(gc 51 0 0 0 0 0 0 13 cons 31929 symbol 1819 string 17601 vector
+   18355 float 0 fix 0 heap (471) code (266))
+\end{verbatim}
+the heap and code zone are given in kilo bytes.
+
+\section{Communication with the operating system}
+\begin{caml_primitive}
+comline
+\end{caml_primitive}
+Sends the \verb"<string>" argument to the operating system.
+\begin{verbatim}
+#comline"pwd";;
+/usr/local/caml/doc/manual
+() : void
+\end{verbatim}
+
+\section{CAML initialisation}
+\index{Initialisation}
+\begin{caml_primitive}
+init_fun
+\end{caml_primitive}
+This is a global reference which may be bound to a function by the user.
+This function is executed when entering the CAML core image. Thus you can
+initialize the CAML system to fit it to your application. A typical end of
+file to build a sub-system can be:
+\begin{caml}
+let init () = load"init_file";;
+init_fun:=init;;
+save_caml_image("application_name","My banner");;
+\end{caml}
+

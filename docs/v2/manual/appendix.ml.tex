@@ -1,0 +1,1524 @@
+\chapter{Appendix}
+\index{Grammars for CAML}
+\label{full-gram}
+
+We list here the source files of the grammars used in the CAML system.
+
+\section{CAML grammars}
+\subsection{Toplevel grammar}
+\begin{small}
+\begin{verbatim}
+(*************************************************************************)
+(*                                                                       *)
+(*                     Projet      Formel                                *)
+(*                                                                       *)
+(*                            CAML                                       *)
+(*                                                                       *)
+(*************************************************************************)
+(*                                                                       *)
+(*                            Inria                                      *)
+(*                      Domaine de Voluceau                              *)
+(*                      78150  Rocquencourt                              *)
+(*                            France                                     *)
+(*                                                                       *)
+(*************************************************************************)
+
+(* top_gram The grammar of the CAML toplevel                             *)
+(*          Michel Mauny                                                *)
+
+(*          (Last edit date : Fri Feb 17 18:45:36 1989)                 *)
+
+let parse_overload_binding _ = raise parse "overloading not yet supported";;
+
+system module Top_gram;;
+
+(*
+   Warning: the parser of this grammar must be able to decide which rule to
+   reduce by consulting only the first token!
+*)
+
+grammar for values Top =
+delimitor
+    string is "\""
+    comment is "%"
+;
+precedences
+    nonassoc INT FLOAT;
+
+rule entry top =
+    parse Literal "#" -> parse_directive()
+        | Literal "#+" -> parse_plus_dir()
+        | Literal "#-" -> parse_minus_dir()
+        | Literal "module" -> parse_import()
+        | Literal "end" -> parse_export()
+        | Literal "system" -> parse_system_import()
+        | Literal "autoload" -> parse_autoload()
+        | Literal "grammar" -> parse_grammar_decl()
+        | Literal "printer" -> parse_printer_decl()
+        | Literal "forward" -> parse_forward_decl()
+        | Literal "overload"
+            -> MLdecl(MLoverload(prefix :: (parse_overload_binding())))
+        | -> lex_reread_last_token();parse_caml()
+;;
+
+let parse_gen parse_top =
+    fun () ->
+        match sys_eval_syntax(parse_top())
+        with dynamic (s: MLsyntax) -> s
+           | _ -> system_error "Ill built syntax"
+;;
+
+let parse_gen_arg parse_top arg =
+        match sys_eval_syntax(parse_top arg)
+        with dynamic (s: MLsyntax) -> s
+           | _ -> system_error "Ill built syntax"
+;;
+
+let parse_caml_syntax = parse_gen (Top "top").Parse
+and parse_raw_caml_syntax = parse_gen (Top "top").Parse_raw;;
+
+
+let parse_string = parse_gen_arg (Top "top").Parse_string
+and parse_caml_syntax_in_channel = parse_gen_arg (Top "top").Parse_channel
+;;
+
+end module
+ with value parse_caml_syntax
+        and parse_string
+        and parse_caml_syntax_in_channel
+        and parse_raw_caml_syntax
+;;
+\end{verbatim}
+\end{small}
+
+\subsection{Internal grammar}
+\begin{small}
+\begin{verbatim}
+(*************************************************************************)
+(*                                                                       *)
+(*                     Projet      Formel                                *)
+(*                                                                       *)
+(*                            CAML                                       *)
+(*                                                                       *)
+(*************************************************************************)
+(*                                                                       *)
+(*                            Inria                                      *)
+(*                      Domaine de Voluceau                              *)
+(*                      78150  Rocquencourt                              *)
+(*                            France                                     *)
+(*                                                                       *)
+(*************************************************************************)
+
+(* caml_gram The grammar of CAML itself                                  *)
+(*           Michel Mauny (translation from old Yacc interface)          *)
+(*           Ascander Suarez                                             *)
+(*           Pierre Weis                                                 *)
+
+system module caml_gram;;
+
+#+MACROGRAM
+let MLpair_to_pair =
+    function (MLconst (mlstring s1), MLconst (mlstring s2)) -> (s1,s2)
+           | _ -> raise parse "wrong call to an object grammar"
+;;
+#+MACROGRAM
+let MLstring_to_string =
+    function MLconst (mlstring s) -> s
+           | _ -> raise parse "wrong call to an object grammar"
+;;
+
+#pragma let PARSE s=
+ if MACROGRAM
+ then
+ (match s with
+  MLpair (s1,MLconst (mlstring "")) ->
+   <:CAML:Expr<
+    ML_to_MML(do_out_of_system parse_ol_grammar (MLstring_to_string #s1, ""))>>
+ | MLpair _ ->
+   <:CAML:Expr<
+    ML_to_MML(do_out_of_system parse_ol_grammar (MLpair_to_pair #s))>>
+ | _ ->
+   <:CAML:Expr<
+    ML_to_MML(do_out_of_system parse_ol_grammar #s)>>)
+ else
+   <:CAML:Expr<do_out_of_system parse_ol_grammar #s >>
+;;
+
+
+#-MACROGRAM
+let mk_type_binding (x,y) z = x,y,z;;
+
+#-MACROGRAM
+let MLtypes_of_vars = map (fun s -> MLvartyp s);;
+
+#-MACROGRAM
+let eval_to_btagl e =
+ match eval_prag_syntax e
+ with dynamic ([] : base_tag list) ->
+     raise parse "Empty list of tags specified for an anonymous type at import"
+    | dynamic (btagl : base_tag list) -> btagl
+    | d -> ill_typed_macro e d <:gtype<base_tag list>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_ML e =
+ match eval_prag_syntax e
+ with dynamic (prg : ML) -> prg
+    | d -> ill_typed_macro e d <:gtype<ML>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_MLdecl e =
+ match eval_prag_syntax e
+ with dynamic (prg : MLdecl) -> prg
+    | d -> ill_typed_macro e d <:gtype<MLdecl>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_string_list e =
+ match eval_prag_syntax e
+ with dynamic (l : string list) -> l
+    | d -> ill_typed_macro e d <:gtype<string list>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_bool test e_true e_false =
+ match eval_prag_syntax test
+ with dynamic (true:bool) -> e_true
+    | dynamic (false:bool) -> e_false
+    | d -> ill_typed_macro test d <:gtype<bool>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_string e =
+ match eval_prag_syntax e
+ with dynamic (s:string) -> s
+    | d -> ill_typed_macro e d <:gtype<string>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_MLtype e =
+ match eval_prag_syntax e
+ with dynamic (mlty: MLtype) -> mlty
+    | d -> ill_typed_macro e d <:gtype<MLtype>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_MLpat_ML_list e =
+ match eval_prag_syntax e
+ with dynamic (l: (MLpat & ML) list) -> l
+    | d -> ill_typed_macro e d <:gtype<(MLpat & ML) list>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_MLconstruct_list e =
+ match eval_prag_syntax e
+ with dynamic (l: MLconstruct list) -> l
+    | d -> ill_typed_macro e d <:gtype<MLconstruct list>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_MLlabel_list e =
+ match eval_prag_syntax e
+ with dynamic (l: MLlabel list) -> l
+    | d -> ill_typed_macro e d <:gtype<MLlabel list>>
+;;
+
+#-MACROGRAM
+let eval_macro_expr_MLpat e =
+ match eval_prag_syntax e
+ with dynamic (prg: MLpat) -> prg
+    | d -> ill_typed_macro e d <:gtype<MLpat>>
+;;
+
+#+MACROGRAM
+let MLtypes_of_vars = map (fun s -> MLvartyp s);;
+
+#+MACROGRAM
+let MLpair_to_syntax =
+    function MLpair (MLconst (mlstring s1),MLconst (mlstring s2)) -> s1,s2
+           | _ -> system_error "wrong \"Syntax\" lexeme"
+;;
+
+#+MACROGRAM
+let ML_to_MML (expr:ML) = MLquote (dynamic expr);;
+#+MACROGRAM
+let MML_to_MLpat =
+    function MLquote(dynamic (expr: ML)) -> MLquote(dynamic(expr_to_pat expr))
+           | _ -> system_error "MML_to_MLpat"
+;;
+
+grammar for #(if MACROGRAM then "programs" else "values")
+            #(if MACROGRAM then "CAML" else "Caml") =
+
+delimitors
+    string is "\""
+    comment is "%"
+;
+precedences
+    right "->";
+    right "or";
+    right "&";
+    right "<-" ":=";
+    right ",";
+    right INFIX;
+    right "@" "^";
+    right "::";
+    left "+" "-";
+    left "*" "/";
+    precedence uminus;
+    left ".";
+    nonassoc "^}"
+;
+
+
+rule entry Caml =
+    parse Caml_top t; Literal ";;" -> t
+
+and Caml_top =
+    parse Decl td -> MLdecl td
+        | Expr e      -> ML e
+       #|(if MACROGRAM then []
+          else <:Gram:Rule_body<
+          Directive d -> MLdirective d
+        | Macro_decl md  -> MLpragma md
+            >>)
+
+#and
+(if MACROGRAM then <:Gram:Rules< (* For programs case: new entry points *)
+    entry MLnum =
+        parse NUM n -> MLconst(mlnum n)
+            | MLescape e -> MLconst(mlnum e)
+
+and entry MLstring =
+        parse STRING s -> MLconst(mlstring s)
+            | MLescape e -> MLconst(mlstring e)
+
+and entry MLbool =
+        parse BOOL b -> MLconst(mlbool b)
+            | MLescape e -> MLconst(mlbool e)
+
+and entry MLint =
+        parse INT i -> MLconst(mlint i)
+            | MLescape e -> MLconst(mlint e)
+
+and entry MLfloat =
+        parse FLOAT f -> MLconst(mlfloat f)
+            | MLescape e -> MLconst(mlfloat e)
+
+and entry MLvar =
+    parse MLIdent2 v -> MLvar v
+        | MLescape e -> MLvar e
+>>
+
+else <:Gram:Rules<
+     entry Pragma =
+    parse Decl d; Literal ";;" -> Pragmadecl d
+        | Expr e; Literal ";;" -> Pragmaexp e
+
+and Directive = parse Literal "directive"; Expr e -> Pragmaexp e
+
+and Macro_decl =
+    parse Literal "mlet"; Val_binding vb -> Pragmadecl vb
+        | Literal "mlet"; Literal "rec"; Val_binding vb
+            -> Pragmadecl (MLrec vb)
+>>)
+
+and entry Expr0 =
+    parse Ce c -> MLconst c
+        | MLIdent2 x -> MLvar x
+        | Constructor c -> MLconstr c
+        | Literal "it" -> MLit
+        | Ol_program ol -> ol
+        | MLescape e -> (#(if MACROGRAM then <:Caml:Expr<e>>
+                           else <:Caml:Expr<eval_macro_expr_ML e>>))
+
+and Exp1 =
+    parse Exp1 e; Literal "."; IDENT id -> MLrecord_access (id,e)
+        | Exp1 e; Literal "."; NUM n
+            -> MLvect_access (e,MLconst(mlnum n))
+        | Exp1 e1; Literal "."; Literal "("; Expr e2; Literal ")"
+            -> MLvect_access(e1,e2)
+        | Expr0 e -> e
+
+and Expr13 =
+    parse Exp1 e1; Literal "."; IDENT v; Literal "<-"; Fnexpr13 e2
+            -> MLupdate (v,e1,e2)
+        | Exp1 e1; Literal "."; NUM n; Literal "<-"; Fnexpr13 e2
+            -> MLvect_assign (e1,MLconst(mlnum n),e2)
+        | Exp1 e1; Literal "."; Literal "("; Expr e2; Literal ")";
+          Literal "<-"; Fnexpr13 e3
+            -> MLvect_assign (e1,e2,e3)
+
+and Ol_program =
+    parse Literal "<<"; {#(PARSE <:Caml:Expr<!default_ol_grammar>>)} e;
+          Literal ">>" -> e
+        | Literal "<:"; IDENT gname; Literal "<";
+          {#(PARSE <:Caml:Expr<(gname,"")>>)} e; Literal ">>" -> e
+        | Literal "<:"; IDENT gname; Literal ":"; IDENT ext; Literal "<";
+          {#(PARSE <:Caml:Expr<(gname,ext)>>)} e; Literal ">>" -> e
+
+and Expr1 =
+    parse Literal ("!" as bang); Expr1 e -> MLapply(MLvar bang,e,[])
+        | Literal "dynamic"; Expr1 e -> MLdynamic e
+(************
+        | Literal "inline"; Expr1 e -> MLinline e
+*************)
+        | Exp1 e -> e
+
+and Expr2 =
+    parse Expr1 e;  (+ (parse Expr1 e -> e)) el -> MLapply(e,el)
+        | Expr1 e -> e
+
+and Expr8 =
+    parse Expr8 e; INFIX i; Expr8 e_prime 
+            -> MLapply(MLvar i, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("@" as a); Expr8 e_prime 
+            -> MLapply(MLvar a, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("^" as c); Expr8 e_prime 
+            -> MLapply(MLvar c, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("::" as dc); Expr8 e_prime 
+            -> MLapply(MLvar dc, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("+" as p); Expr8 e_prime 
+            -> MLapply(MLvar p, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("-" as m); Expr8 e_prime 
+            -> MLapply(MLvar m, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("*" as st); Expr8 e_prime 
+            -> MLapply(MLvar st, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("/" as d); Expr8 e_prime 
+            -> MLapply(MLvar d, MLpair(e,e_prime),[])
+        | "-"; Expr8 e with precedence uminus
+            -> (#(if MACROGRAM then <:Caml:Expr<MLapply(MLvar "(*-*)",e,[])>>
+                  else <:Caml:Expr<mkuminus e>>))
+        | Expr2 e -> e
+
+and Expr9 =
+    parse Expr8 e; Literal ("=" as eq); Expr8 e_prime
+            -> MLapply(MLvar eq, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("<" as lt); Expr8 e_prime
+            -> MLapply(MLvar lt, MLpair(e,e_prime),[])
+        | Expr8 e; Literal (">" as gt); Expr8 e_prime
+            -> MLapply(MLvar gt, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("<=" as le); Expr8 e_prime
+            -> MLapply(MLvar le, MLpair(e,e_prime),[])
+        | Expr8 e; Literal (">=" as ge); Expr8 e_prime
+            -> MLapply(MLvar ge, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("<>" as diff); Expr8 e_prime
+            -> MLapply(MLvar diff, MLpair(e,e_prime),[])
+        | Expr8 e; Literal ("==" as eq); Expr8 e_prime
+            -> MLapply(MLvar eq, MLpair(e,e_prime),[])
+        | Expr8 e -> e
+
+and Expr10 =
+    parse Literal ("not" as n); Expr9 e -> MLapply(MLvar n, e,[])
+        | Expr9 e -> e
+
+and Expr12 =
+    parse Expr12 e; Literal "or"; Expr12 e_prime
+            -> MLcond(e, MLconst(mlbool true),e_prime)
+        | Expr12 e; Literal "&"; Expr12 e_prime
+            -> MLcond(e,e_prime, MLconst(mlbool false))
+        | Expr10 e -> e
+
+and Expr13 =
+    parse Expr12 e; Literal ","; Fnexpr13 e_prime -> MLpair(e,e_prime)
+        | Expr12 e -> e
+
+and Expr14 =
+    parse Expr13 e; Literal (":=" as ass); Fnexpr16 e_prime
+            -> MLapply (MLvar ass,MLpair(e,e_prime),[])
+        | "at"; MLIdent id; Literal "<-"; Fnexpr16 e -> MLreplace (id,e)
+        | Expr13 e -> e
+
+#and
+(if MACROGRAM then <:Gram:Rules<
+    Expr15 =
+    parse Literal "raise"; Rs_expr e -> MLraise e
+        | Literal "failwith"; Expr15 e -> MLraise ("failure",e)
+        | Expr14 e -> e
+>>
+else <:Gram:Rules<
+    Expr15 =
+    parse Literal "raise"; Rs_expr e -> mkraise e
+        | Literal "failwith"; Expr15 e -> mkraise ("failure",e)
+        | Expr14 e -> e
+>>)
+
+and Rs_expr =
+    parse Literal "("; Rs_expr e; Literal ")" -> e
+        | MLIdent id; Fnexpr15 e -> (id,e)
+        | MLIdent id -> (id, MLconst mlnull)
+
+and Expr0 =
+    parse Literal "fail" -> mkraise("failure", MLconst(mlstring "fail"))
+        | Literal "continue" -> MLcontinue
+
+        | Literal "["; Exprs e; Literal "]" -> MLlist e
+        | Literal "[|"; Exprs es; Literal "|]"
+            -> MLvect_of_list (MLmutable true, MLlist es)
+        | Literal "[|"; Literal "|]"
+            -> MLvect_of_list (MLmutable true, MLvar "")
+        | Literal "[<"; Exprs es; Literal ">]"
+            -> MLvect_of_list (MLmutable false, MLlist es)
+        | Literal "[<"; Literal ">]"
+            -> MLvect_of_list (MLmutable false, MLvar "")
+
+and Exprs =
+    parse Fnexpr16 e1; ( * (parse Literal ";"; Fnexpr16 e -> e)) el -> (e1,el)
+
+and If_expr16 =
+    parse Literal "if"; Expr test; Literal "then"; Fnexpr16 e_true; Cond c
+            -> MLcond(test, e_true, c)
+
+and Cond =
+    parse Literal "if"; Expr test; Literal "then"; Fnexpr16 e_true; Cond c
+            -> MLcond(test, e_true, c)
+        | Literal "else"; Fnexpr16 e -> e
+        |   -> MLconst mlnull
+
+and Expr16 =
+    parse If_expr16 e -> e
+        | Expr15 e -> e
+
+and Seqexpr16 =
+    parse Seqexpr16 el; Literal ";"; Fnexpr16 e -> e::el
+        | Fnexpr16 e -> [e]
+
+and Expr17 =
+    parse Expr16 e; Literal ";"; Seqexpr16 es
+            -> (#(if MACROGRAM then <:Caml:Expr<MLseq(e::rev es)>>
+                  else <:Caml:Expr<mkseq (e, es)>>))
+        | Expr16 e -> e
+
+and Fnexpr =
+    parse Literal "fun"; Match m -> MLmatch m
+        | Literal "function"; Umatch um -> MLmatch um
+        | Literal "match"; Expr e; Literal "with"; Umatch um
+            -> MLapply (MLmatch um, e, [])
+        | Literal "case"; Expr e; Literal "of"; Umatch um
+            -> MLapply (MLmatch um, e,[])
+        | Literal "try"; Expr e; Literal "with"; Trymatch tm
+            -> mkhandle (e, tm)
+        | Decl d; Literal "in"; Expr e -> MLin (d,e)
+
+and Fnexpr13 = parse Fnexpr e -> e | If_expr16 e -> e | Expr13 e -> e
+and Fnexpr15 = parse Fnexpr e -> e | Expr15 e -> e
+and Fnexpr16 = parse Fnexpr e -> e | Expr16 e -> e
+
+and entry Expr =
+    parse Literal "lazy"; Expr e -> MLeval_mode (Lazy,e)
+        | Literal "freeze"; Expr e -> MLeval_mode1 (Lazy,e)
+        | Literal "parallel"; Expr e -> MLeval_mode (Parallel,e)
+        | Literal "future"; Expr e -> MLeval_mode1 (Parallel,e)
+        | Literal "strict"; Expr e -> MLeval_mode (Strict,e)
+        | Literal "force"; Expr e -> MLforce e
+        | Literal "protect"; Expr e -> MLprotect e
+        | Expr17 e1; Literal "?"; Expr e2
+            -> MLhandle(e1,[(MLconpat("failure", MLwildpat)),e2])
+        | Expr17 e; Literal "where"; Val_binding vb -> MLin(vb, e)
+        | Expr17 e; Literal "where"; Literal "rec"; Val_binding vb
+            -> MLin(MLrec vb, e)
+        | Literal "vector"; Expr e_num; Literal "of"; Expr2 e_init
+            -> MLinit_vect (MLmutable true,(e_num,e_init))
+        | Literal "vector"; Literal "of"; Expr2 e_list
+            -> MLvect_of_list (MLmutable true,e_list)
+        | Literal "segment"; Expr e_num; Literal "of"; Expr2 e_init
+            -> MLinit_vect (MLmutable false,(e_num,e_init))
+        | Literal "segment"; Literal "of"; Expr2 e_init
+            -> MLvect_of_list (MLmutable false,e_init)
+        | Fnexpr e -> e
+        | Expr17 e -> e
+
+and Expr0 =
+    parse Literal "("; Expr e; Literal ")" -> e
+        | Literal "("; Expr e; Type_constraint str; Literal ")"
+            -> MLstraint(e, str)
+        | Literal "while"; Expr e_test;
+          Literal "do"; Expr e_loop_step; Literal "done"
+            -> MLwhile(e_test, e_loop_step)
+        | Literal "begin"; Literal "do"; Expr17 e; Literal "end"; Literal "do"
+            -> e
+        | Literal "begin"; Literal "while"; Expr e_test; Literal "do";
+          Expr e_loop_step; Literal "end"; Literal "while"
+            -> MLwhile(e_test, e_loop_step)
+        | Literal "begin"; Literal "fun"; Match m; Literal "end"; Literal "fun"
+            -> MLmatch m
+        | Literal "begin"; Literal "function"; Umatch um;
+          Literal "end"; Literal "function"
+            -> MLmatch um
+        | Literal "begin"; Literal "match"; Expr e; Literal "with"; Umatch um;
+          Literal "end"; Literal "match"
+            -> MLapply(MLmatch um, e, [])
+        | Literal "begin"; Literal "case"; Expr e; Literal "of"; Umatch um;
+          Literal "end"; Literal "case"
+            -> MLapply(MLmatch um, e, [])
+        | Literal "begin"; Literal "try"; Expr e; Literal "with"; Trymatch tm;
+          Literal "end"; Literal "try"
+            -> mkhandle (e, tm)
+        | Literal "begin"; Literal "if"; Expr e_test;
+          Literal "then"; Expr e_true;
+          Literal "else"; Expr e_false; Literal "end"; Literal "if"
+            -> MLcond(e_test, e_true, e_false)
+        | Literal "begin"; Literal "if"; Expr e_test;
+          Literal "then"; Expr e_true; Literal "end"; Literal "if"
+            -> MLcond(e_test, e_true, MLconst mlnull)
+        | Literal "{"; Field_list fl; Literal "}" -> MLrecord fl
+
+and Field_list =
+    parse Field1 f1; ( * (parse Literal ";"; Field1 f -> f)) fl -> f1,fl
+
+and Field1 =
+    parse MLIdent id; Literal "="; Fnexpr16 e -> (id,e)
+
+and Type_constraint =
+    parse Literal ":"; Type ty -> ty
+       #|(if MACROGRAM then [] else <:Gram:Rule_body<
+          Literal "#:"; Expr e -> eval_macro_expr_MLtype e>>)
+
+and entry Match =
+    parse Match1 ml -> rev ml
+
+and Match1 =
+    parse Bpatat p; Match_rule mr -> [(p, mr)]
+        | Match1 ml; Literal "|"; Bpatat p; Match_rule mr -> (p, mr)::ml
+       #|(if MACROGRAM then [] else <:Gram:Rule_body<
+          Match1 ml; Literal "#|"; Expr e
+            -> rev_append (eval_macro_expr_MLpat_ML_list e) ml>>)
+
+and Match_rule =
+    parse Bpatat p; Match_rule mr -> MLmatch [p,mr]
+        | Literal "->"; Expr e -> e
+
+and Try_case =
+    parse Pat p; Literal "->"; Literal "reraise" -> p,MLreraise
+        | Pat p; Literal "->"; Expr e; Literal "reraise" -> p,MLseqreraise e
+(*         | Pat p; Literal "->"; Expr17 e; Literal ";"; Literal "reraise" -> p,MLseqreraise e *)
+        | Umatch_case umc -> umc
+
+and Umatch_case = parse Pat p; Literal "->"; Expr e -> (p,e)
+
+and entry Umatch =
+    parse Umatch1 uml -> rev uml
+
+and Umatch1 =
+    parse Umatch_case umc -> [umc]
+        | Umatch1 uml; Literal "|"; Umatch_case umc -> umc::uml
+       #|(if MACROGRAM then [] else <:Gram:Rule_body<
+          Umatch1 uml; Literal "#|"; Expr e
+            -> rev_append (eval_macro_expr_MLpat_ML_list e) uml>>)
+
+and Trymatch = parse Trymatch1 tml -> rev tml
+
+and Trymatch1 =
+    parse Try_case tc -> [tc]
+        | Trymatch1 tcl; Literal "|"; Try_case tc -> tc::tcl
+       #|(if MACROGRAM then [] else <:Gram:Rule_body<
+          Trymatch1 tcl; Literal "#|"; Expr e
+            -> rev_append (eval_macro_expr_MLpat_ML_list e) tcl>>)
+
+and entry Decl =
+    parse Let _; Val_binding vb -> vb
+        | Let _; Literal "rec"; Val_binding vb -> MLrec vb
+        | Literal "type"; Type_binding tb -> MLtype tb
+        | Literal "exception"; Exc_binding ebl -> MLexception ebl
+        | Decl local_decl; Literal "in"; Decl decl -> MLlocal(local_decl,decl)
+        | Literal "("; Decl d; Literal ")" -> d
+
+and entry Val_binding =
+    parse Val_binding0 vb -> mkdecl vb
+        | Val_binding vb1; Literal "and"; Val_binding0 vb2
+            -> binarize(vb1, mkdecl vb2)
+        | Val_binding vb1; Literal "#and"; Expr0 e
+            -> #(if MACROGRAM then <:Caml:Expr<binarize(vb1, mkdecl e)>>
+                 else <:Caml:Expr<
+                         binarize
+                          (vb1, eval_macro_expr_MLdecl e)>>
+                )
+
+and Let = parse Literal "let" -> () | Literal "value" -> ()
+
+and Val_binding0 =
+    parse Bpat p; Literal "="; Expr e -> [p,e]
+        | Bpatat p; Beurk b
+    (* s'appelait "b", mais je sais pce que c'est *)
+            -> [p,b]
+        | Bpatat p1; Inf i; Bpatat p2; Literal "="; Expr e
+            -> [MLvarpat i, MLmatch[MLpairpat(p1, p2),e]]
+        | Val_binding0 vb; Literal "|"; Bpatat p; Beurk b -> (p, b)::vb
+
+and Beurk =
+    parse Bpatat p; Beurk n -> MLmatch[p,n]
+        | Literal "="; Expr e -> e
+
+#and(if MACROGRAM then [] else <:Gram:Rules<
+ entry Overload_binding =
+    parse Overload_binding0 ov;
+          ( * (parse Literal "and"; Overload_binding0 ov -> ov)) ovl;
+          Literal ";;"
+          -> MLdecl (MLoverload (ov::ovl))
+
+and Overload_binding0 =
+    parse MLIdent3 id; Literal "with"; MLIdent3l idl -> id, idl
+
+and entry Forward_decl =
+    parse Straint_list strl; Literal ";;" -> MLdecl(MLforward (prefix :: strl))
+
+and MLIdent3_straint =
+    parse MLIdent3 id; Type_constraint tc -> (id,tc)
+        | Literal "("; MLIdent3 id; Type_constraint tc; Literal ")" -> (id,tc)
+>>)
+
+and entry Type_binding =
+    parse Type_binding_1 tb;
+          ( * (parse Literal "and"; Type_binding_1 tb -> tb)) tbl -> tb::tbl
+
+and Type_binding_1 =
+    parse Type_binding_c tb -> MLconcrete_type tb
+        | Type_binding_r tb -> MLrecord_type tb
+        | Type_binding_abb tb -> MLabbrev_type tb
+
+and Type_binding_args =
+    parse Var_tyargs vta; MLIdent2 id -> (id,vta)
+        | Var_ty vt1; Infixes i; Var_ty vt2 -> (i,[vt1;vt2])
+
+and Type_binding_c =
+    parse Type_binding_args tbargs; Literal "="; Constructors constrs
+            -> mk_type_binding tbargs constrs
+
+and Type_binding_r =
+    parse Type_binding_args tbargs; Literal "="; Labels lbl
+            -> mk_type_binding tbargs lbl
+
+and Type_binding_abb =
+    parse Type_binding_args tbargs; Literal "=="; Type ty
+            -> mk_type_binding tbargs ty
+
+
+and Labels = parse Labs l -> l
+                 | Literal "{"; Labs l; Literal "}" -> l
+
+and Constructors = parse Constr cl -> rev cl
+                       | Literal "["; Constr cl; Literal "]" -> rev cl
+
+and Var_tyargs =
+    parse -> []
+        | Var_ty v -> [v]
+        | Literal "("; Var_tyl vtl; Var_ty v; Literal ")" -> rev (v::vtl)
+
+and Var_tyl =
+    parse -> []
+        | Var_tyl vtl; Var_ty v; Literal "," -> v::vtl
+
+and entry Constr =
+    parse Constr cl; Literal "|"; Constr1 c -> c::cl
+        | Constr1 c -> [c]
+       #|(if MACROGRAM then [] else <:Gram:Rule_body<
+          Constr c; Literal "#|"; Expr e
+            -> rev_append (eval_macro_expr_MLconstruct_list e) c>>)
+and Constr1 =
+    parse Constructor_or_ident id; Literal "of"; Type ty
+            -> MLconstruct (id,ty)
+        | Constructor_or_ident id -> MLconstruct0 id
+        | Mutable _; Constructor_or_ident id; Literal "of";
+          Type ty
+            -> MLqconstruct (id,standard_qlabel_qualificator,ty)
+        | Lazy _; Constructor_or_ident id; Literal "of";
+          Type ty 
+            -> MLqconstruct (id,standard_llabel_qualificator,ty)
+
+and Lazy =
+    parse Literal "lazy" -> () | Literal "*" -> ()
+and Mutable =
+    parse Literal "mutable" -> () | Literal "!" -> ()
+
+and Labs =
+    parse Labl l -> (match rev l with prefix :: labs -> labs
+                                    | _ -> system_error "No labels")
+
+and entry Labl =
+    parse Labl ll; Literal ";"; Lab1 l -> l::ll
+        | Lab1 l -> [l]
+       #|(if MACROGRAM then [] else <:Gram:Rule_body<
+          Labl ll; Literal "#;"; Expr0 e
+            -> rev_append (eval_macro_expr_MLlabel_list e) ll>>)
+
+and Lab1 =
+    parse MLIdent id; Literal ":"; Type ty -> MLlabel (id,ty)
+        | Mutable _; MLIdent id; Literal ":"; Type ty
+            -> MLqlabel (id,standard_qlabel_qualificator,ty)
+        | Lazy _; MLIdent id; Literal ":"; Type ty
+            -> MLqlabel (id,standard_llabel_qualificator,ty)
+
+and entry Exc_binding =
+    parse Exc_binding1 eb;
+          ( * (parse Literal "and"; Exc_binding1 eb -> eb)) ebl -> eb::ebl
+
+and Exc_binding1 =
+    parse MLIdent id; Literal "of"; Type ty -> (id,ty)
+        | MLIdent id -> (id,MLconsttyp("unit",[]))
+
+and Pat1 =
+    parse Constructor_or_ident id; Bpatat p -> MLconpat(id,p)
+        | Literal "dynamic"; Bpatat p -> MLdynpat p
+        | Bpatat p -> p
+
+and Pat4 =
+    parse Pat4 p1; Literal ","; Pat4 p2 -> MLpairpat(p1, p2)
+        | Pat4 p1; INFIX i; Pat4 p2 -> MLconpat(i, MLpairpat(p1, p2))
+        | Pat4 p1; Literal ("::" as c); Pat4 p2
+            -> MLconpat(c, MLpairpat(p1, p2))
+        | Pat1 p -> p
+
+and Pat5 =
+    parse Or_pat orp -> MLorpat orp
+        | Pat4 p -> p
+
+and Or_pat =
+    parse Pat4 p1; (+ (parse Literal "|"; Pat4 p -> p)) ops
+            -> p1,(prefix :: ops)
+
+and entry Pat =
+    parse Pat5 p; Literal "as"; MLIdent2 id -> MLsynpat(p,id)
+        | Pat5 p -> p
+
+and entry Bpat1 =
+    parse Ce c -> MLconstpat c
+        | Literal "_" -> MLwildpat
+        | Literal "-"; NUM n with precedence uminus -> MLconstpat(mlnum (- n))
+        | Constructor s -> MLcon0pat s
+        | MLIdent2 id ->  MLvarpat id
+        | Literal "strict"; MLIdent2 id -> MLstrictpat (MLvarpat id)
+        | MLescape e -> (#(if MACROGRAM then <:Caml:Expr<e>>
+                           else <:Caml:Expr<eval_macro_expr_MLpat e>>))
+
+        | Literal "["; Pats ps; Literal "]" -> ps
+(*        | Literal "[|"; Pats ps; Literal "|]" -> mkpatvect ps *)
+(*         | Literal "[<"; Pats ps; Literal ">]" -> mkpatseg ps *)
+        | Literal "{"; Lab_pats ps; Literal "}" -> MLrecordpat ps
+        | Literal "("; Pat p; Literal ")" -> p
+        | Literal "(" ; Pat p; Type_constraint str; Literal ")"
+            -> MLstraintpat(p,str)
+       #|(if MACROGRAM then <:Gram:Rule_body<
+         Ol_program ol_exp; {MML_to_MLpat ol_exp} oe -> oe>>
+          else <:Gram:Rule_body<
+         Ol_program ol_exp -> expr_to_pat ol_exp>>)
+
+and Bpatat =
+    parse Bpat1 p; Literal "at"; MLIdent id -> MLoccpat (p,id)
+        | Bpat1 p -> p
+
+
+and Bpat =
+    parse Bpatat p1; Literal ","; Bpat p2 -> MLpairpat(p1,p2)
+        | Bpatat p -> p
+
+and Pats =
+    parse Pat p -> MLconpat("::",MLpairpat(p,MLvarpat ""))
+        | Pat p; Literal ";"; Pats pl -> MLconpat("::", MLpairpat(p,pl))
+
+and Lab_pat =
+    parse IDENT id; Literal "="; Pat p -> MLlabelpat (id,p)
+        | IDENT id -> MLlabelpat (id,MLvarpat id)
+        | Literal "_" -> MLlabelwildpat
+ 
+and Lab_pats =
+    parse Lab_pat lp; ( * (parse Literal ";"; Lab_pat lp -> lp)) lpl
+            -> lp,lpl
+
+and Ce =
+    parse NUM n -> mlnum n
+        | INT i -> mlint i
+        | FLOAT f -> mlfloat f
+        | STRING s -> mlstring s
+        | BOOL b -> mlbool b
+        | Literal "("; Literal ")" -> mlnull
+        | Literal "{"; Literal "}" -> mlnull
+
+and Type1 =
+    parse Var_ty vty -> MLvartyp vty
+        | MLIdent2 const -> MLconsttyp(const,[])
+        | Literal "("; Type ty; Literal ")" -> ty
+        | Type1 tyarg; MLIdent2 tyco -> MLconsttyp(tyco,[tyarg])
+        | Literal "("; Typel args; Literal ")"; MLIdent2 ty
+            -> MLconsttyp(ty,args)
+       #|(if MACROGRAM then <:Gram:Rule_body<MLescape e -> e>>
+          else [])
+
+and Typel =
+    parse Type ty; (+ (parse Literal ","; Type t -> t)) tyl
+            -> ty::(prefix :: tyl)
+
+and Type2 =
+    parse Type1 ty1; Type_infixes tyi; Type2 ty2
+            -> MLconsttyp(tyi,[ty1;ty2])
+        | Type1 ty -> ty
+
+and entry Type =
+    parse Type tysrc; Literal ("->" as arrow); Type tygl
+            -> MLconsttyp(arrow,[tysrc;tygl])
+        | Type2 ty1; Literal ("*" as b_and); Type ty2
+            -> MLconsttyp(b_and,[ty1;ty2])
+        | Type2 ty -> ty
+
+and Var_ty = parse Literal "'"; MLIdent var -> var
+
+and MLIdent0 = parse IDENT var -> var
+                   | Literal "["; Literal "]" -> ""
+
+and MLIdent = parse MLIdent0 var -> var
+                | MLInfix i -> i
+
+and Prefix_Ident = parse Literal "prefix"; MLInfix i -> i
+
+and MLIdent2 =
+    parse MLIdent0 var -> var | Prefix_Ident var -> var
+
+and Constructor =
+    parse Literal "'"; IDENT id -> ("'"^id)
+        | Literal "prefix"; CInfixes id -> id
+
+and Constructor_or_ident =
+    parse Constructor c -> c | MLIdent2 id -> id
+
+and Inf =
+    parse INFIX i -> i
+        | Literal ("+" as p) -> p
+        | Literal ("/" as d) -> d  | Literal ("<=" as l) -> l
+        | Literal (">=" as g) -> g | Literal ("<>" as d) -> d
+        | Literal ("<" as l) -> l  | Literal (">" as g) -> g
+        | Literal ("::" as c) -> c | Literal ("@" as a) -> a
+        | Literal ("&" as m) -> m  | Literal ("or" as d) -> d
+        | Literal ("^" as c) -> c
+        | Literal (":=" as a) -> a
+
+and Type_infixes =
+    parse Inf i -> i
+        | Literal ("-" as m) -> m
+
+and Infixes = parse
+          Type_infixes i -> i
+        | Literal ("*" as a) -> a
+        | Literal ("==" as a) -> a
+        | Literal ("=" as e) -> e
+
+and CInfixes = parse Literal "'"; Infixes i -> ("'"^i)
+
+and Prefixes = parse Literal ("not" as n) -> n | Literal ("!" as b) -> b
+
+and MLInfix = parse Infixes i -> i | Prefixes p -> p
+
+#and
+(if MACROGRAM then [] else <:Gram:Rules<
+  MLIdent3l =
+    parse MLIdent3 id;
+          ( * (parse Literal ","; MLIdent3 id -> id)) idl -> id::idl
+
+and MLIdent3 =
+    parse IDENT var -> var | Prefix_Ident var -> var
+
+and entry Export_list =
+    parse Export1 exp -> [exp]
+        | Export_list expl; Literal ";"; Export1 exp -> exp::expl
+
+and Export1 =
+    parse Literal "value"; MLIdentl idl
+             -> MLvalue_spec(uncons(map_type_var idl))
+        | Literal "type"; MLIdentl idl
+             -> MLtype_spec(uncons(map_unknown_type idl))
+        | Literal "abstype"; MLIdentl idl
+             -> MLtype_spec(uncons(map_abstract_type idl))
+        | Literal "exception"; MLIdentl idl
+             -> MLexception_spec(uncons(map_type_var idl))
+
+and entry Import_list =
+    parse Import2 imp -> imp,[]
+        | Import2 imp; Literal "from"; File_list fl -> imp, fl
+(* rev fl*)
+        
+and File_list =
+  parse Expr0 name;
+        ( * (parse Literal ","; Expr0 n -> eval_macro_expr_string n)) nl ->
+        (eval_macro_expr_string name)::nl
+(*********
+ parse Expr0 name -> [eval_macro_expr_string name]
+                    | File_list fl; Literal ","; Expr0 name ->
+                       (eval_macro_expr_string name)::fl
+**********)
+
+and Import2 =
+    parse -> []
+        | Import1 imp -> [imp]
+        | Import2 impl; Literal ";"; Import1 imp -> imp::impl
+
+and Type_name = parse Var_tyargs vty; MLIdent2 id -> (id,vty)
+
+and Import1 =
+    parse Literal "value"; Straint_list strl -> MLvalue_spec strl
+        | Literal "type"; Type_binding tyl ->  MLtype_spec (uncons tyl)
+        | Literal "type"; Type_name tyn -> MLtype_spec
+                  (match tyn with (s,sl) ->
+                   (MLunknown_type (s,sl,all_the_tags),[]))
+        | Literal "type"; Type_name tyn ;
+          Literal "with"; Literal "tags"; Expr0 e -> MLtype_spec
+                  (match tyn with (s,sl) ->
+                    MLunknown_type (s,sl,eval_to_btagl e),[])
+
+        | Literal "exception"; Exc_binding eb -> MLexception_spec (uncons eb)
+
+and MLIdentl =
+    parse MLIdent3 id -> [id]
+        | MLIdentl idl; Literal "and"; MLIdent3 id -> id::idl
+
+and entry Straint_list =
+    parse MLIdent3_straint str1;
+          ( * (parse Literal "and"; MLIdent3_straint str -> str)) strl -> str1,strl
+
+>>)
+
+and MLescape =
+    parse Literal "#";
+          #(if MACROGRAM then <:Gram:Token<{parse_caml_expr0()}>>
+            else <:Gram:Token<Expr0>>) e -> e
+       #|(if MACROGRAM then <:Gram:Rule_body<
+          Literal "{^"; {parse_caml_expr ()} e; Literal "^}" -> e>>
+          else [])
+
+;;
+
+#-MACROGRAM
+let coerce_to_MLsyntax f arg =
+    match sys_eval_syntax(f arg)
+    with dynamic (s: MLsyntax) -> s
+       | _ -> system_error "Ill built syntax"
+
+and coerce_to_ML f arg =
+    match sys_eval_syntax(f arg)
+    with dynamic (s: ML) -> s
+       | _ -> system_error "Ill built syntax"
+
+and coerce_to_MLpat f arg =
+    match sys_eval_syntax(f arg)
+    with dynamic (s: MLpat) -> s
+       | _ -> system_error "Ill built syntax"
+
+and coerce_to_MLtype f arg =
+    match sys_eval_syntax(f arg)
+    with dynamic (s: MLtype) -> s
+       | _ -> system_error "Ill built syntax"
+
+and coerce_to_MLdecl f arg =
+    match sys_eval_syntax(f arg)
+    with dynamic (s: MLdecl) -> s
+       | _ -> system_error "Ill built syntax"
+
+;;
+
+#-MACROGRAM
+let parse_caml_expr = coerce_to_ML (Caml "Expr").Parse_raw
+and parse_caml_expr0 = coerce_to_ML (Caml "Expr0").Parse_raw
+and parse_caml_pat =  coerce_to_MLpat (Caml "Pat").Parse_raw
+and parse_caml_decl =  coerce_to_MLdecl (Caml "Decl").Parse_raw
+and parse_caml_val_binding =  coerce_to_MLdecl (Caml "Val_binding").Parse_raw
+and parse_caml_pat0 = coerce_to_MLpat (Caml "Bpat1").Parse_raw
+and parse_caml_typ = coerce_to_MLtype (Caml "Type").Parse_raw
+and parse_caml = coerce_to_MLsyntax (Caml "Caml").Parse_raw
+and parse_caml_pragma = (Caml "Pragma").Parse_raw
+and parse_caml_strl = (Caml "Straint_list").Parse_raw
+and parse_caml_import_list = (Caml "Import_list").Parse_raw
+and parse_caml_export_list = (Caml "Export_list").Parse_raw
+and parse_forward_decl = coerce_to_MLsyntax (Caml "Forward_decl").Parse_raw
+and parse_overload_decl =
+    coerce_to_MLsyntax (Caml "Overload_binding").Parse_raw
+;;
+
+#-MACROGRAM
+let parse_caml_straint_list () =
+    match sys_eval_syntax(parse_caml_strl ())
+    with dynamic (l:(string * MLtype) * (string * MLtype) list) -> l
+       | _ -> system_error "parse_caml_straint_list"
+;;
+
+#+MACROGRAM
+let parse_CAML_Expr = (CAML "Expr").Parse_raw
+and parse_CAML_Expr0 = (CAML "Expr0").Parse_raw
+and parse_CAML_MLnum = (CAML "MLnum").Parse_raw
+and parse_CAML_MLstring = (CAML "MLstring").Parse_raw
+and parse_CAML_MLbool = (CAML "MLbool").Parse_raw
+and parse_CAML_MLint = (CAML "MLint").Parse_raw
+and parse_CAML_MLfloat = (CAML "MLfloat").Parse_raw
+and parse_CAML_MLvar = (CAML "MLvar").Parse_raw
+and parse_CAML_Match = (CAML "Match").Parse_raw
+and parse_CAML_Umatch = (CAML "Umatch").Parse_raw
+and parse_CAML_Decl = (CAML "Decl").Parse_raw
+and parse_CAML_Val_binding = (CAML "Val_binding").Parse_raw
+and parse_CAML_Type_binding = (CAML "Type_binding").Parse_raw
+and parse_CAML_Constr = (CAML "Constr").Parse_raw
+and parse_CAML_Exc_binding = (CAML "Exc_binding").Parse_raw
+and parse_CAML_Pat = (CAML "Pat").Parse_raw
+and parse_CAML_Pat0 = (CAML "Bpat1").Parse_raw
+and parse_CAML_Type = (CAML "Type").Parse_raw
+;;
+
+();;
+
+end module
+#with(if MACROGRAM then <:Caml:Export_list<
+      value parse_CAML_Expr
+        and parse_CAML_Expr0
+        and parse_CAML_MLnum
+        and parse_CAML_MLstring
+        and parse_CAML_MLbool
+        and parse_CAML_MLint
+        and parse_CAML_MLfloat
+        and parse_CAML_MLvar
+        and parse_CAML_Match
+        and parse_CAML_Umatch
+        and parse_CAML_Decl
+        and parse_CAML_Val_binding
+        and parse_CAML_Type_binding
+        and parse_CAML_Constr
+        and parse_CAML_Exc_binding
+        and parse_CAML_Pat
+        and parse_CAML_Pat0
+        and parse_CAML_Type>>
+
+      else <:Caml:Export_list<
+     value parse_caml_expr
+       and parse_caml_expr0
+       and parse_caml_pat
+       and parse_caml_decl
+       and parse_caml_val_binding
+       and parse_caml_pat0
+       and parse_caml_typ
+       and parse_caml
+       and parse_caml_pragma
+       and parse_caml_straint_list
+       and parse_caml_import_list
+       and parse_caml_export_list
+       and parse_forward_decl
+       and parse_overload_decl
+       and Caml>>)
+;;
+\end{verbatim}
+\end{small}
+
+\section{Grammar of grammars}
+
+\begin{small}
+\begin{verbatim}
+(*************************************************************************)
+(*                                                                       *)
+(*                     Projet      Formel                                *)
+(*                                                                       *)
+(*                            CAML                                       *)
+(*                                                                       *)
+(*************************************************************************)
+(*                                                                       *)
+(*                            Inria                                      *)
+(*                      Domaine de Voluceau                              *)
+(*                      78150  Rocquencourt                              *)
+(*                            France                                     *)
+(*                                                                       *)
+(*************************************************************************)
+
+(* gram         The syntax of grammar definitions                        *)
+(*		Michel Mauny						 *)
+
+(* A faire:
+
+    - Implanter un autre style de "|" ("||" ?) qui joue le role des orpats
+    - Mettre des macros et voir la possibilite de partage des re`gles
+    - Interpreter les orpats comme des informations "lex" quand c'est possible
+      (i.e. quand il s'agit de litteraux inutilises ailleurs)
+*)
+
+system module Gram;;
+
+let alpha = <:Caml:Type<'a>>;;
+
+let parse_warning s = warning ("line "^(string_of_num !line_counter)^" "^s)
+;;
+
+(* The following are not used in the grammar of programs *)
+(* Default grammar header: used when neither delimitors nor precedences  *)
+(* are specified.                                                        *)
+#-MACROGRAM
+let default_header =
+     {String_delimitor="\""; Comment_delimitor="%"; Precedences=[]}
+;;
+
+#-MACROGRAM
+let default_sc = ("\"","%");;
+
+#-MACROGRAM
+(* Checks wether the delimitor proposed has chance of being usable        *)
+let check_delimitor kind s =
+    match explode s
+    with [s'] -> s'
+       | _ -> raise parse (kind^" delimitor must be single character")
+;;
+
+(* Builds a header from a couple of delimitors and a list of precedences  *)
+(* specifications.                                                        *)
+#-MACROGRAM
+let mk_gheader ((s,c),pl) =
+    let (s',c') = (check_delimitor "string" s,
+                   check_delimitor "comment" c) in
+    if s'=c'
+    then raise parse
+         "you cannot use same characters as string and comment delimitors"
+    else
+    {String_delimitor=s'; Comment_delimitor=c'; Precedences=pl}
+;;
+
+(* To check legality of precedences declarations *)
+#-MACROGRAM
+let check_precedences ((tok1,toks) as tokl) =
+ (check tok1; do_list check toks; tokl)
+ where check =
+     function Keyword _ -> ()
+            | Non_terminal s ->
+                raise parse
+            ("non terminal "^s^" is not allowed in precedences declarations")
+            | Predef_tok s -> ()
+            | _ -> raise parse "Illegal token in precedences declarations"
+;;
+
+let check_box = function "hov" -> ()| "h" -> () | "v" -> () | "hv" -> ()
+                       | s -> raise parse (s^": illegal box type")
+;;
+
+#-MACROGRAM
+let eval_macro_expr_Token e =
+ match eval_prag_syntax e
+ with dynamic (t:Token) -> t
+    | d -> ill_typed_macro e d <:gtype<Token>>
+;;
+
+(*********************************************)
+(* The grammar of grammar definitions itself *)
+(*********************************************)
+
+grammar for #(if MACROGRAM then "programs" else "values")
+            #(if MACROGRAM then "GRAM" else "Gram") =
+precedences
+    nonassoc BOOL "it"
+    (* To make sure BOOL and "it" won't be used as identifiers *)
+;
+
+(* Main entry point *)
+rule entry Token = parser ext_token tok -> tok
+and  entry Rule_body = parser cases cl -> prefix :: cl
+and  entry Rules = parser grule_list rl -> rev rl
+
+#and(if MACROGRAM then [] else
+     <:Gram:Rules<
+entry Decl = parser top_decl d; Literal ";;" -> d
+
+and top_decl =
+(* The skeleton of a grammar definition *)
+    parser Literal "for"; Literal "values"; Gname name; Literal "="; header h;
+          grules rl
+            -> MLgrammar(Grammar_values{Name=name; Header=h; Rules=rl})
+        | Literal "for"; Literal "programs"; Gname name; Literal "="; header h;
+          grules rl
+            -> MLgrammar(Grammar_programs{Name=name; Header=h; Rules=rl})
+        | Gname name; Literal "="; header h; grules rl
+            -> MLgrammar(Grammar_programs{Name=name; Header=h; Rules=rl})
+        | Literal "for"; Macro e; Gname name; Literal "="; header h;
+          grules rl
+            -> (let gram =
+                match eval_prag_syntax e
+                with dynamic ("values" : string) -> Grammar_values
+                   | dynamic ("programs" : string) -> Grammar_programs
+                   | dynamic (s:string) ->
+                     (raise parse (s^
+                      ": illegal grammar type (should be values or programs)"))
+                   | d -> ill_typed_macro e d <:gtype<string>>
+                in MLgrammar(gram{Name=name; Header=h; Rules=rl}))
+        | Gname name; Literal "=="; Gname old
+            -> MLsyn_grammar (name,old)
+
+(* Declaration part of the grammar *)
+and header =
+    parser "rule"  -> default_header
+        | -> (parse_warning "forgotten keyword \"rule\", continuing...";
+              default_header)
+        | defined_header h; "rule" -> h
+
+and defined_header =
+    parser delim_kwd _; string_or_comment sc; Literal ";";
+          Literal "precedences"; prec_list pl; Literal ";"
+            -> mk_gheader (sc, (rev pl))
+        | Literal "precedences"; prec_list pl; Literal ";";
+          delim_kwd _; string_or_comment sc; Literal ";"
+            -> mk_gheader (sc, (rev pl))
+        | Literal "precedences"; prec_list pl; Literal ";"
+            -> mk_gheader (default_sc, (rev pl))
+        | delim_kwd _; string_or_comment sc; Literal ";"
+            -> mk_gheader (sc, [])
+
+and delim_kwd =
+    parser Literal "delimitors" -> ()
+        | Literal "delimitor" -> ()
+
+and string_or_comment =
+    parser Literal "string"; is_kwd _; STRING s -> (s,"%")
+        | Literal "comment"; is_kwd _; STRING c -> ("\"",c)
+        | Literal "string"; is_kwd _; STRING s;
+          Literal "comment"; is_kwd _; STRING c -> (s,c)
+        | Literal "comment"; is_kwd _; STRING c;
+          Literal "string"; is_kwd _; STRING s -> (s,c)
+
+and prec_list =
+    parser prec_list hl; Literal ";" ; prec_elem he -> he::hl
+        | prec_elem he -> [he]
+
+and prec_elem =
+    parser Literal "right"; (+(parser prec_token tok -> tok)) tokl;
+           {check_precedences tokl} _
+            -> Right_toks tokl
+        | Literal "left"; (+(parser prec_token tok -> tok)) tokl;
+           {check_precedences tokl} _
+            -> Left_toks tokl
+        | Literal "nonassoc"; (+(parser prec_token tok -> tok)) tokl;
+           {check_precedences tokl} _
+            -> Nonassoc_toks tokl
+        | Literal "precedence"; IDENT v -> Prec_def v
+
+(* Rules *)
+and grules =
+    parser grule_list rl -> uncons (rev rl)
+
+and is_kwd =
+    parser Literal "is" -> ()
+        |  -> (parse_warning "forgotten keyword \"is\", continuing...")
+
+and Gname =
+    parser IDENT name -> name
+         | Macro e -> (match eval_prag_syntax e
+                       with dynamic (s:string) -> s
+                          | d -> ill_typed_macro e d <:gtype<string>>)
+
+>>
+    ) (* End of #and *)
+
+and prec_token =
+    parser predef_token s -> Predef_tok s
+        | literal s -> Keyword s
+        | IDENT s -> Non_terminal s
+
+and grule_list =
+    parser grule_list rl; Literal "and"; grule r -> r::rl
+        | grule r -> [r]
+       #| (if MACROGRAM then []
+           else <:Gram:Rule_body<
+           grule_list rl; Literal "#and"; Caml_Expr0 e
+             -> (match eval_prag_syntax e
+                 with dynamic (rl1:Grammar_rule list) -> rev_append rl1 rl
+                    | d -> ill_typed_macro e d <:gtype<Grammar_rule list>>)>>
+          )
+
+and grule =
+    parser kind k; typed_ident v; Literal "="; parsing_rule cs
+             -> {Kind=k; Rule_name=Rule_name v; Cases=cs}
+
+and kind =
+    parser Literal "entry" -> Entry
+        |  -> Non_exported
+
+and typed_ident =
+    parser IDENT name -> (name,alpha)
+        | Literal "("; IDENT name; Literal ":";
+          Caml_Type t; Literal ")" -> (name,t)
+
+and parsing_rule =
+    parser parse_kwd _; cases cs -> cs
+
+and parse_kwd =
+    parser Literal "parse" -> ()
+        | Literal "parser" -> ()
+
+and cases =
+    parser case_list cl -> uncons(rev cl)
+
+and case_list =
+    parser case_list cl; Literal "|"; case c -> c::cl
+        | case_list cl; Macro_case mc -> mc cl
+        | case c -> [c]
+
+and Macro_case =
+    parser Literal "#|"; Caml_Expr0 e
+            ->
+            (#(if MACROGRAM then <:Caml:Expr<e>>
+               else <:Caml:Expr<
+                match eval_prag_syntax e
+                with dynamic (cl1: Rule_case list) -> rev_append cl1
+                   | d -> ill_typed_macro e d <:gtype<Rule_case list>>
+                   >>))
+    
+and case =
+    parser left_elem_list lml; with_prec wp; rule_action a;
+           {#(if MACROGRAM
+              then <:CAML:Expr<
+                   (<:CAML:Expr<
+                       {Left_member= #lml @ #wp; Bindings=[]; Action= #a}>>) >>
+              else <:Caml:Expr<
+                   let left_mem =
+                   match wp with [] -> lml
+                               | _::_ -> lml@wp
+                   in {Left_member= left_mem; Bindings=[]; Action= a}>>)} c
+            -> c
+        | rule_action a
+            -> {Left_member=[]; Bindings=[]; Action= a}
+
+and left_elem_list =
+    parser left_elem l; ( * (parser Literal ";"; left_elem l -> l)) lml
+             -> l::lml
+
+and left_elem =
+    parser dollar_binding b -> Dollar_binding b
+        | wild_binding tok -> Token tok
+        | Literal "-" -> Space_annot
+        | Literal "\\" -> Break_annot(0,0)
+        | Literal "\\\\" -> Newline_annot
+        | Literal "\\-" -> Break_annot(1,0)
+        | Literal "\\"; Literal "("; NUM n; Literal ","; NUM m; Literal ")"
+            -> Break_annot(n,m)
+        | Literal "["; pp_offset po;
+          {#(if MACROGRAM then <:Caml:Expr< <:Caml:Expr<()>> >>
+             else <:Caml:Expr<check_box (fst po)>>)} _;
+          left_elem_list ll; Literal "]"
+            -> Box_annot(po,ll)
+        | Literal "("; left_elem e; Literal ")" -> e
+
+and dollar_binding =
+(* Variable bindings (no pattern-matching) *)
+    parser token tok;
+          {#(if not MACROGRAM then <:Caml:Expr<parse_caml_pat0 ()>>
+              else <:Caml:Expr<parse_CAML_Pat0()>>)} p -> (p,tok)
+        | literal_as_binding b -> b
+
+and wild_binding =
+    parser literal s -> Keyword s
+(*        | token tok; Literal "_" -> tok *)
+
+and ext_token =
+    parser literal s -> Keyword s
+        | token tok -> tok
+
+and literal_as_binding =
+    parser Literal "Literal"; Literal "("; literal_as_binding b; Literal ")"
+            -> b
+        | STRING lit; Literal "as"; IDENT name -> (MLvarpat name,Keyword lit)
+       #|(if MACROGRAM then <:Gram:Rule_body<
+          Macro e; Literal "as"; IDENT name -> (MLvarpat name,Keyword e)
+          >> else [])
+
+and token =
+    parser predef_token s -> Predef_tok s
+        | IDENT s -> Non_terminal s
+        | Literal "{"; Caml_Expr esc; Literal "}"
+            -> Escape_tok {Esc_bindings=[]; Escape_expr=esc}
+        | Literal "("; regular r; ")" -> r
+        | Macro e -> (#(if MACROGRAM then <:Caml:Expr<e>>
+                        else <:Caml:Expr<eval_macro_expr_Token e>>))
+
+and literal =
+    parser Literal "Literal"; STRING s -> s
+        | STRING s -> s
+       #|(if MACROGRAM then <:Gram:Rule_body<
+          Literal "Literal"; Macro e -> e>>
+          else [])
+
+
+and regular =
+    parser parsing_rule cs -> Regular cs
+        | Literal "*"; Literal "("; regular r; Literal ")" -> Star r
+        | Literal "+"; Literal "("; regular r; Literal ")"
+            -> Concat(r,(Star r))
+
+and rule_action =
+    parser Literal "accept"; Caml_Expr e -> Exit_action e
+        | Literal "->"; Caml_Expr e -> Regular_action e
+
+and with_prec =
+    parser -> []
+        | Literal "with"; Literal "precedence"; prec_token tok
+            -> [With_prec tok]
+        
+and predef_token =
+    parser Literal ("NUM" as s) -> s
+        | Literal ("BOOL" as s) -> s
+        | Literal ("IDENT" as s) -> s
+        | Literal ("STRING" as s) -> s
+        | Literal ("INT" as s) -> s
+        | Literal ("INFIX" as s) -> s
+        | Literal ("FLOAT" as s) -> s
+
+        | Literal "Num" -> "NUM"
+        | Literal "Bool" -> "BOOL"
+        | Literal "Ident" -> "IDENT"
+        | Literal "String" -> "STRING"
+        | Literal "Int" -> "INT"
+        | Literal "Infix" -> "INFIX"
+        | Literal "Float" -> "FLOAT"
+
+and pp_offset =
+    parser -> ("hov",0)
+        | Literal "<"; name_of_box s; offset_box n; Literal ">" -> (s,n)
+
+and offset_box =
+    parser NUM n -> n
+        | -> 0
+
+and name_of_box =
+    parser IDENT s -> s | INFIX s -> s
+
+and Caml_Type =
+    parser {#(if not MACROGRAM then <:Caml:Expr<parse_caml_typ()>>
+              else <:Caml:Expr<parse_CAML_Type()>>)} t -> t
+
+and Caml_Expr0 =
+    parser {parse_caml_expr0()} e -> e
+
+and Caml_Expr =
+    parser {#(if not MACROGRAM then <:Caml:Expr<parse_caml_expr ()>>
+              else <:Caml:Expr<parse_CAML_Expr()>>)} e -> e
+
+and Macro =
+    parser Literal "#"; Caml_Expr0 e -> e
+
+;;
+
+#-MACROGRAM
+let parse_decl = (Gram "Decl").Parse_raw;;
+
+#+MACROGRAM
+let parse_GRAM_Token = (GRAM "Token").Parse_raw
+and parse_GRAM_Rules = (GRAM "Rules").Parse_raw
+and parse_GRAM_Rule_body = (GRAM "Rule_body").Parse_raw
+;;
+
+#-MACROGRAM
+let parse_grammar_decl () =
+ try
+  (match sys_eval_syntax (parse_decl())
+   with dynamic (s: MLsyntax) -> s
+      | _ -> system_error "parse_grammar_decl")
+ with _ -> error_message "(while parsing grammar declaration)" reraise
+;;
+
+end module
+ #with(if MACROGRAM
+       then <:Caml:Export_list<
+       value parse_GRAM_Token
+         and parse_GRAM_Rules
+         and parse_GRAM_Rule_body
+         >>
+        else <:Caml:Export_list<
+        value parse_grammar_decl>>)
+
+;;
+\end{verbatim}
+\end{small}

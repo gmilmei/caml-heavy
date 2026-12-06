@@ -1,0 +1,1269 @@
+\chapter{The CAML Channel System}
+\index{The CAML Channel System}
+
+We now describe the CAML character channel system. This system is
+essentially intended to provide Input/Output operations, although it
+includes a ``pipe'' feature which provides communication between (generally
+mutually recursive) functions of a CAML process. This I/O system is partially
+an implementation of the paper ``Standard ML Input/Output'' by Robert W.
+Harper (Polymorphism, Vol II, Number 2, October 85).
+
+\bigskip
+\par\noindent
+\begin{bf}
+Introduction
+\end{bf}
+
+Beginners may find an example of a simple session using channels in the CAML
+Primer. This very part of the documentation is rather technical
+ and not intented to be a tutorial \ldots
+
+
+All the functions constituting the channel system handle characters (as
+internal codes of type num), or strings, or character streams.
+
+There are two types of channels: input channels (CAML type \verb"in_channel") and
+output channels (CAML type \verb"out_channel").
+
+ Each has several variants according to which kind of communication (file,
+terminal, pipe) is provided by the channel. A channel may be either open (able
+to work) or closed (and may no longer be used).
+
+Input channels may be \begin{em}interactive\end{em} or not: interactive 
+input channels may wait until they receive \begin{em}all\end{em}
+the characters they are asking for; non interactive
+do not (see functions \verb"read" and \verb"read_line"): they return
+immediately what is available in the input (even if this is nothing at all).
+
+The terminal is always an interactive
+input channel, pipes are never, files may or may not be interactive
+according to the specification given when creating them.
+
+Output channels may be simple (associated with one output) and are named
+\verb"out_channel" or multiple
+ (associated with as many outputs as one wants) and are
+named \verb"broadcast_channel".
+
+Each  channel is connected to a physical communication channel, named
+a ``port''.
+ Up to 8 simultaneously active ports are available (let alone the ones
+associated to the predefined
+channels \verb"std_in" and \verb"std_out").
+
+Several active channels may share the same port,
+ for example when they all
+write to the same file (and similar for read).
+
+When failing during the I/O operations, all the functions raise
+the predefined exception \verb"io_failure" with a string describing
+ (as far as possible) the cause of the failure.
+
+\section{Predefined Channels}
+\index{Predefined Channels}
+
+There are two predefined channels at the beginning of a CAML session:
+
+\index{\verb"std_in"}
+\glossary{\verb"std_in : in_channel"}
+\index{\verb"std_out"}
+\glossary{\verb"std_out : out_channel"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+std_in : in_channel
+std_out : out_channel
+\end{verbatim}
+
+They are connected with the standard input and output of the session (the
+terminal for an interactive session).
+
+These two channels are rather special. One cannot close them and one cannot
+open other channels connected to the standard I/O ports. As \verb"std_in" and \verb"std_out" are
+ordinary CAML identifiers (and thus may be bound to other values), one has to
+take care not to lose the standard I/O channels if they are further needed.
+
+\section{Channel Opening Functions}
+\index{Channel Opening Functions}
+
+\index{\verb"open_in"}
+\glossary{\verb"open_in : (string -> in_channel)"}
+\index{\verb"inter_open_in"}
+\glossary{\verb"inter_open_in : (string -> in_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+open_in : (string -> in_channel)
+inter_open_in : (string -> in_channel)
+\end{verbatim}
+
+These two functions create input channels from files. The second creates
+an interactive one and the first a non-interactive one.
+
+The \verb"<string>" argument is the name of the file as it must be given to
+the operating system. The file must exist when executing one of these
+functions.
+
+If no input channel was connected to the file when executing these functions,
+the newly created one will begin reading at the beginning of the file. If
+one (or more) input channels were already connected to the file the new one
+will be placed at the same place as (all) the previously defined ones. This
+fact (together with the input functions operating mode) implies
+ that
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"-- " \begin{em}All\end{em} the
+input channels connected to a given file always read together, that is
+at the same place in the file (it is impossible to get one channel reading
+from the beginning of the file and another one reading from the middle).
+
+\index{\verb"open_out"}
+\glossary{\verb"open_out : (string -> out_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+open_out : (string -> out_channel)
+\end{verbatim}
+
+This function creates an output channel towards a file. The
+\verb"<string>" argument is the name of the file as it can be given to the
+operating system.
+
+The effect of this function depends on the situation when it is executed:
+
+If one (or more) output channel was already connected to the file, the new one will be
+placed at the end of the file, where (all) the previously defined ones already
+is (are).
+
+If no output channel was connected to the file, the file is truncated
+to size 0, if it
+already existed, a new (empty) file, with name the \verb"<string>" parameter
+of \verb"open_out", is created and the new channel is ready to write to it.
+
+
+\index{\verb"open_append"}
+\glossary{\verb"open_append : (string -> out_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+open_append : (string -> out_channel)
+\end{verbatim}
+
+The only difference with \verb"open_out" is the following:
+
+If a file of name \verb"<string>" already exists and no output channel is
+connected with it, it is not truncated and the new channel will write,
+appending text to the end of the file.
+
+
+\index{\verb"broadcast"}
+\glossary{\verb"broadcast : (out_channel list -> out_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+broadcast : (out_channel list -> out_channel)
+\end{verbatim}
+
+This function creates a new output channel, which will write
+in \begin{em}all\end{em} the
+channels of the list which is given as parameter. Such channels are intended
+for allowing echoing of output. Channels in the list must of course be output
+channels, but are allowed to be broadcast channels themselves. The list is not
+allowed to be empty: in this case \verb"broadcast" raises exception
+\verb"io_failure" with value \verb"empty broadcast".
+
+
+\index{\verb"new_pipe"}
+\glossary{\verb"new_pipe : (unit -> in_channel * out_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+new_pipe : (unit -> in_channel * out_channel)
+\end{verbatim}
+
+This function creates a pair of channels (one input and one output), the
+input one reading what is written by the output one. Such a pair is intended to let
+processes communicate (for example when using a pre-processor while
+processing an input). They are only associated with a memory buffer, which
+is a list of strings (not with a file). The size of the strings in the
+buffer is defined when creating the pipe. One may know the value that will
+be used and modify it, if needed, using the following functions (initially,
+it is set to 256):
+
+\index{\verb"pipe_buffer_string_length"}
+\glossary{\verb"pipe_buffer_string_length : (unit -> num)"}
+\index{\verb"set_pipe_buffer_string_length"}
+\glossary{\verb"set_pipe_buffer_string_length : (num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+pipe_buffer_string_length : (unit -> num)
+set_pipe_buffer_string_length : (num -> num)
+\end{verbatim}
+
+\bigskip
+\bigskip
+\par\noindent
+\index{I/O failure}
+\begin{bf}
+Failure strings for opening functions are:
+\end{bf}
+\begin{itemize}
+\item \verb"missing file name": the empty string was given as name
+for a file\footnote{even if it is not forbidden by the underlying
+operating system.}.
+\item \verb"no channel available": user has to close some channel before opening one more.
+\item \verb"cannot open file": non existent file, access rights or such
+error.
+\item \verb"system": all other system errors.
+\end{itemize}
+
+\par\noindent
+\begin{bf}
+Example:
+\end{bf}
+\begin{verbatim}
+#let foo = open_in "bar";;
+Value foo = (in_channel
+      (file "/usr/local/caml/V2-6.1/doc/manual/bar",opened,
+       non interactive,port 6)) :
+      in_channel
+
+#let foo = open_out "bar";;
+Value foo = (out_channel
+      (file "/usr/local/caml/V2-6.1/doc/manual/bar",opened,
+       port 6)) :
+      out_channel
+
+#let foo = broadcast [std_out; foo];;
+Value foo =
+      broadcast
+       [(out_channel (terminal,opened,port (-1)));
+        (out_channel
+        (file "/usr/local/caml/V2-6.1/doc/manual/bar",
+         opened,port 6))] :
+      out_channel
+
+#let (i_s, o_s) = new_pipe ();;
+Value i_s = (in_channel
+      (pipe 1,opened,non interactive,no port)) : in_channel
+Value o_s = (out_channel (pipe 1,opened,no port)) :
+      out_channel
+\end{verbatim}
+
+\section{Channel Closing Functions}
+\index{Channel Closing Functions}
+
+It is not necessary to close the channels, but closing them allows the system
+to recover the resources they used (buffers and channels). Moreover,
+closing an output channel connected to a file ensures that the whole buffer is
+written in the file (see the functions \verb"output" and \verb"flush").
+
+\index{\verb"close_in"}
+\glossary{\verb"close_in : (in_channel -> unit)"}
+\index{\verb"close_out"}
+\glossary{\verb"close_out : (out_channel -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+close_in : (in_channel -> unit)
+close_out : (out_channel -> unit)
+\end{verbatim}
+
+These functions close a channel, returning \verb"()" as value. Their meaning is
+that the channel will no more be used and that the system resources it was
+using  may be reallocated.
+
+Closing an input (resp. output) channel breaks the physical communication with
+a file only if it was the last input (resp. output) channel associated with
+this file.
+
+Closing an output channel towards a file writes to the file the whole
+content of the buffer associated with the file even if other channels are
+writing to this file and remain open.
+
+Closing standard input and output is not possible. 
+
+Closing the (unique) input channel from a pipe deletes the pipe and will
+cause an error if writing is attempted to this pipe, even if the output
+channel is not closed.
+
+
+\index{\verb"close_in_file"}
+\glossary{\verb"close_in_file : (string -> unit)"}
+\index{\verb"close_out_file"}
+\glossary{\verb"close_out_file : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+close_in_file : (string -> unit)
+close_out_file : (string -> unit)
+\end{verbatim}
+
+Close \begin{em}all\end{em} the channels associated with a file. They physically remove the
+connexion with the file. It is \begin{em}not\end{em} an error to use these functions when
+there exists no open channel connected with the file.
+
+
+\index{\verb"all_close_in_files"}
+\glossary{\verb"all_close_in_files : (unit -> unit)"}
+\index{\verb"all_close_out_files"}
+\glossary{\verb"all_close_out_files : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+all_close_in_files : (unit -> unit)
+all_close_out_files : (unit -> unit)
+\end{verbatim}
+
+They close all the channels associated with files.
+
+
+\bigskip
+\bigskip
+\par\noindent
+\index{I/O failure}
+\begin{bf}
+Failure strings for closing functions are:
+\end{bf}
+\begin{itemize}
+\item \verb"channel already closed"
+\item \verb"cannot close standard": attempt to close \verb"std_in" or
+\verb"std_out".
+\item \verb"unable to close": failure in the closing process.
+\item \verb"system": all other system errors.
+\end{itemize}
+
+\section{Read Functions}
+\index{Read Functions}
+\paragraph\ 
+The basic assumption is that an input channel may be empty without causing a
+failure or stopping the process when a function attempts to input characters
+from this channel. Particular cases are the functions \verb"read" and \verb"read_line".
+
+When taking characters from a file using an input channel, if other input
+channels are open from the same file, the characters which have been taken by
+the input function are no longer available for the other channels. Next attempt
+to input from this file, using any of these channels, will begin with the
+first character that has been left by this input. This ensures that all
+input channels from a file are always at the same place in this file. In some
+sense all the channels reading from the same file compete to receive the
+characters available from that file.
+
+\index{\verb"input"}
+\glossary{\verb"input : (in_channel -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+input : (in_channel -> num -> string)
+\end{verbatim}
+
+Attempts to take \verb"<num>" characters from the input channel
+\verb"<in_channel>" and returns them as a string. If less than \verb"<num>"
+characters are available from the channel, the function returns, without
+failing, all the available characters.  In particular, if the channel is
+empty (when a channel is at the end of a file, for example) the empty string
+is returned.
+
+No conversion is made on the characters, except that the end of line is
+always returned as a single character (line-feed, ASCII decimal code 10).
+
+
+\index{\verb"input_line"}
+\glossary{\verb"input_line : (in_channel -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+input_line : (in_channel -> string)
+\end{verbatim}
+
+Attempts to return all characters from the input channel \verb"<in_channel>" up
+to an end-of-line mark. If no such mark is found in the channel, all the
+available characters are returned without causing a failure. If the mark is
+found, it is returned at the end of the string, in order to distinguish this
+case from the previous one.
+
+\index{\verb"lookahead"}
+\glossary{\verb"lookahead : (in_channel -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+lookahead : (in_channel -> string)
+\end{verbatim}
+
+This function returns the first character available from the input channel
+\verb"<in_channel>" if there is any, or the empty string if the channel is
+empty. It differs from the input function, since the character is not
+removed from the channel and remains available for further input.
+Consequently, successive calls of the \verb"lookahead" function with the same
+parameter return the same result.
+
+\index{\verb"end_of_channel"}
+\glossary{\verb"end_of_channel : (in_channel -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+end_of_channel : (in_channel -> bool)
+\end{verbatim}
+
+\verb"end_of_channel x" is an equivalent of \verb|lookahead x = ""|.
+
+\bigskip
+The four preceding functions \verb"input", \verb"input_line", 
+\verb"lookahead" and  \verb"end_of_channel" handle every kind of input
+channel.
+ The following two (\verb"read" and \verb"read_line") are devoted to
+ \verb"interactive" input channels, i.e. standard input or file input
+channels created with the \verb"inter_open_in" function.
+
+Interactive channels are assumed to evolve during the session (terminal  for
+example, or files providing communication with external process) so
+that one may have to wait until sufficiently many characters become
+available when attempting to read them.
+
+\index{\verb"read"}
+\glossary{\verb"read : (in_channel -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+read : (in_channel -> num -> string)
+\end{verbatim}
+
+Returns \verb"<num>" characters from the input channel \verb"<in_channel>"
+which must be interactive.
+
+If less than \verb"<num>" characters are available from the channel when
+calling this function, it waits until they become available. Waiting is done
+using no (terminal input) or few (disk input) CPU time.
+
+
+\index{\verb"read_line"}
+\glossary{\verb"read_line : (in_channel -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+read_line : (in_channel -> string)
+\end{verbatim}
+
+Same as read except it waits until reading an end-of-line mark rather than a
+given number of characters. Since it only returns when the mark has been
+reached, this end-of-line mark is \begin{em}never\end{em}
+ part of the returned string.
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"--" These two functions are highly system dependent: users have to test  them
+before using them confidently.
+
+
+
+\index{\verb"ml_pipe_in"}
+\glossary{\verb"ml_pipe_in : (io_buffer -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+ml_pipe_in : (io_buffer -> num -> string)
+\end{verbatim}
+
+Takes \verb"<num>" char in the buffer of a pipe. Its essential job is the
+handling of the buffer. It could be a local function in input.
+
+
+Some functions are furthermore provided to allow more efficiency in I/O
+processes, but their use needs more care than the preceding ones. They 
+cannot be used with pipes.
+
+\index{\verb"buf_input"}
+\glossary{\verb"buf_input : (in_channel -> string -> num -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+buf_input : (in_channel -> string -> num -> unit)
+\end{verbatim}
+
+This function takes \verb"<num>" characters in the \verb"<in_channel>" and
+physically places them in the \verb"<num>" first positions of the
+ \verb"<string>". It raises
+exception \verb"ml_eof" if it cannot give as many characters as  asked. This
+exception is of type num and is raised with the number of characters which
+have been placed in the \verb"<string>".
+
+The \verb"<in_channel>" must not be the ``\verb"in_channel"'' part of a pipe.
+
+
+\index{\verb"get_ascii"}
+\glossary{\verb"get_ascii : (in_channel -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+get_ascii : (in_channel -> num)
+\end{verbatim}
+
+It reads one character from the channel and gives it as an internal (ASCII)
+code.
+
+
+\index{\verb"get_last_inpos"}
+\glossary{\verb"get_last_inpos : (in_channel -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+get_last_inpos : (in_channel -> num)
+\end{verbatim}
+
+Returns the position, in the input buffer, where the last character  was read.
+
+
+\index{\verb"reread_but_last"}
+\glossary{\verb"reread_but_last : (in_channel -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+reread_but_last : (in_channel -> num -> string)
+\end{verbatim}
+
+Intended to be used with the preceding function. Allows one to get the string
+between the position \verb"<num>" in the input buffer and the position
+before the last character read. One can thus scan the buffer with
+ \verb"get_ascii",
+creating a new string only when one knows exactly which it must be: one
+avoids creating many intermediate strings that would only be
+garbage-collected.
+
+\bigskip
+\bigskip
+\par\noindent
+\index{I/O failure}
+\begin{bf}
+Failure strings for reading functions are:
+\end{bf}
+\begin{itemize}
+\item \verb"closed": attempt to use a closed channel.
+\item \verb"negative number of char": in \verb"input", \verb"read" or
+\verb"buf_input".
+\item \verb"not interactive": in \verb"read" or \verb"read_line".
+\item \verb"pipe": in \verb"buf_input", \verb"get_ascii",
+ \verb"get_last_inpos" or \verb"reread_but_last".
+\item \verb"too many chars": \verb"buf_input" asked for more
+ characters than buffer may contain.
+\item \verb"eof": \verb"get_ascii" was invoked on an empty channel.
+\item \verb"unable to read": other errors.
+\end{itemize}
+
+\section{Write Functions}
+\index{Write Functions}
+
+When sending characters to a file to which more than one output channel is
+open, the outputs of the different channels are interleaved in the file in the
+same order that they has been put into the buffer by the calls to the output
+functions.
+
+\index{\verb"output"}
+\glossary{\verb"output : (out_channel -> string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+output : (out_channel -> string -> unit)
+\end{verbatim}
+
+Appends the \verb"<string>" argument to the output channel \verb"<out_channel>".
+
+If the channel is associated to the standard output, the string is sent to
+the terminal as soon as the function is executed.
+
+If the channel is associated to a pipe, the string is available to the input
+channel associated with the pipe as soon as the function is executed.
+
+If the channel is associated with a file, the string is placed (totally
+or partially) in a buffer\footnote{one buffer for each file (and not for each channel).},
+ which is only sent to the file when full. Using
+the \verb"flush" function, one can ensure that the file has received all the
+characters that have been sent to it by the \verb"output" function.
+
+
+\index{\verb"output_line"}
+\glossary{\verb"output_line : (out_channel -> string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+output_line : (out_channel -> string -> unit)
+\end{verbatim}
+
+Adds an end-of-line mark at the end of the \verb"<string>" argument and
+places this new string in the output channel \verb"<out_channel>" using the
+\verb"output" function.
+
+
+\index{\verb"output_ascii"}
+\glossary{\verb"output_ascii : (out_channel -> num -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+output_ascii : (out_channel -> num -> unit)
+\end{verbatim}
+
+It places in the \verb"<out_channel>" the character with internal (ASCII) code
+\verb"<num>".  It does not build any string.
+
+
+\index{\verb"flush"}
+\glossary{\verb"flush : (out_channel -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+flush : (out_channel -> unit)
+\end{verbatim}
+
+Writes into a file the content of the associated buffer.
+
+
+\bigskip
+\bigskip
+Two more functions are available, but are mostly intended for system use.
+
+\index{\verb"ml_file_out"}
+\glossary{\verb"ml_file_out :
+(channel_state ref -> io_buffer * io_port -> string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+ml_file_out :
+(channel_state ref -> io_buffer * io_port -> string -> unit)
+\end{verbatim}
+
+It essentially does the buffer handling when writing to a file.
+				     
+
+\index{\verb"ml_file_out_ascii"}
+\glossary{\verb"ml_file_out_ascii :
+(channel_state ref -> io_buffer * io_port -> num -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+ml_file_out_ascii :
+(channel_state ref -> io_buffer * io_port -> num -> unit)
+\end{verbatim}
+
+Same as \verb"ml_file_out" for ASCII writing.
+
+\bigskip
+\bigskip
+\par\noindent
+\index{I/O failure}
+\begin{bf}
+Failure strings for writing functions are:
+\end{bf}
+\begin{itemize}
+\item \verb"closed": attempt to use a closed channel.
+\item \verb"pipe broken": attempt to write into a pipe the
+\verb"<in_channel>" part of which is closed.
+\item \verb"unable to write": other errors.
+\end{itemize}
+
+\section{Informations on I/O operations}
+\paragraph\ 
+
+You may get the list of all the files currently used by the I/O system with:
+\index{\verb"in_files"}
+\glossary{\verb"in_files : (unit -> unit)"}
+\index{\verb"out_files"}
+\glossary{\verb"out_files : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+in_files : (unit -> unit)
+out_files : (unit -> unit)
+\end{verbatim}
+
+You may be aware that the two predefined types \verb"in_channel"
+ and \verb"out_channel" are
+abstract ones: their constructors are non accessible when entering the
+core image and you can create values of these types only by an explicite
+ call to one of the primitives which builds channels.
+ Moreover there is a special
+printer used to display the channel values. In case of difficult debugging
+situations, you may ask the system to display the internal representation
+of channels using
+\index{\verb"show_in_channel_buffer"}
+\glossary{\verb"show_in_channel_buffer : (in_channel -> unit)"}
+\index{\verb"show_out_channel_buffer"}
+\glossary{\verb"show_out_channel_buffer : (out_channel -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+show_in_channel_buffer : (in_channel -> unit)
+show_out_channel_buffer : (out_channel -> unit)
+\end{verbatim}
+
+\section{Redirecting the toplevel in channel}
+\index{Toplevel defined by the user}
+The user may redirect the CAML toplevel in channel with:
+\index{\verb"open_read_from"}
+\glossary{\verb"open_read_from : (in_channel -> unit)"}
+\index{\verb"close_read_from"}
+\glossary{\verb"close_read_from : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+open_read_from : (in_channel -> unit)
+close_read_from : (unit -> unit)
+\end{verbatim}
+Connected with the grammar facilities, this may be used to load a file
+ which is written in some user's defined grammar.
+
+The toplevel current in channel is reported by:
+\index{\verb"current_in_channel"}
+\glossary{\verb"current_in_channel : (unit -> in_channel)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+current_in_channel : (unit -> in_channel)
+\end{verbatim}
+
+\section{Efficiency of I/O operations}
+\index{Efficiency of I/O operations}
+\paragraph\ 
+I/O operations efficiency is very sensitive to the way you design your
+programs, hence a careful programmer may speed up his I/O routines
+ more than one hundred times. So we shall examine the same
+ algorithm, with different
+versions in order to compare computational behaviour of the different
+I/O primitives, and finally insist on how you must attach importance
+to the choice of the right primitive to use.
+
+Roughly speaking one has to consider that files may be treated line per line
+rather than character per character: since characters operations need much
+more function calls and create many strings (namely a string for each
+character read or written).
+
+Our example is a simple filter which removes all text surrounded by
+\verb"%" in a file (i.e. the CAML convention for simple comments).
+The source file:
+\begin{verbatim}
+% Initial declaration %
+let x = 1;;
+\end{verbatim}
+will be output as
+\begin{verbatim}
+let x = 1;;
+\end{verbatim}
+
+First we accomodate CAML to our aim:
+\begin{verbatim}
+#let v = ref [|1|];;
+Val v = (ref [|1|]) : num vect ref
+
+#(v := vect_of_list (replicate  20000 1)); ();;
+() : void
+
+#let v2 = ref [|1|];;
+Val v2 = (ref [|1|]) : num vect ref
+
+#(v2 := vect_of_list (replicate  10000 1)); ();;
+() : void
+\end{verbatim}
+
+This is to reduce the size of free space in the HEAP to about 40 Kbytes.
+This will ensure that in most of the cases the Garbage Collector will be
+called due to a lack of space for new strings values.
+
+In order to know the run times of the different evaluations, we switch
+on the CAML timer:
+\begin{verbatim}
+#timers true;;
+() : unit
+Evaluation has needed: Runtime: 0.00s GC: 0.00s Conses: 0
+
+\end{verbatim}
+Now CAML is ready.
+Notice that for each experiment the output to the target file is displayed on the screen, but
+we have omitted it here, since it is not our purpose to examine it !
+Notice too that input file \verb"comments" is 21706 characters long and
+the output file contains 16820 characters.
+
+\subsection{First version}
+Naive version: input is done one character at a time and
+ no partial binding of the I/O functions with the channels.
+Moving one character needs one I/O call.
+ This is of course the 
+most inefficient version. It uses the following code:
+
+\begin{verbatim}
+let remove_comment_0 infile outfile =
+  let inp = open_in infile
+  and outp = open_out outfile
+  and (from_filter, to_writer) = new_pipe ()  in
+  let rec filter () =
+   while (not (end_of_channel inp)) & ((lookahead inp) <> "%")
+   do output to_writer (input inp 1) done;
+   input inp 1;
+   while (not (end_of_channel inp)) & ((input inp 1) <> "%")
+   do () done
+  and writer () =
+   while (not (end_of_channel from_filter))
+   do output (broadcast [std_out ; outp])
+             (input from_filter 1) done;
+   if (not (end_of_channel inp)) then (filter() ; writer ())
+  in
+  filter ();writer ();
+  close_in inp;close_out outp;close_in from_filter;;
+\end{verbatim}
+
+\begin{verbatim}
+gc true;;
+<<(gc 27 0 0 0 0 0 0 3 cons 24320 symbol 2348 string 7889 vector 2386
+   float 1012 fix 1024 heap (39) code (217))>>
+
+#remove_comment_0 "./aux/comments" "./aux/foo0";;
+..................................................
+Runtime: 485.47s 
+
+#gc_info ();;
+<<(gc 67 0 0 0 0 0 40 3 cons 24320 symbol 2348 string 7889 vector 2386
+   float 1012 fix 1024 heap (39) code (217))>>
+\end{verbatim}
+
+
+We can see that 80 calls to GC were done (for a total time of about 280
+seconds): 40 of them due to a lack of space in the CONS area, 40 due to
+a lack of space in the string value area. We can't evaluate the total
+string value space used since each GC works in all the areas.
+
+\subsection{Second version}
+The only difference with the preceding one is a
+curried binding of the I/O functions with the channels as soon as it is 
+possible.% Here is the code used:
+%\begin{caml_include }
+%aux/rm_comments1.ml
+%\end{caml_include}
+%\begin{verbatim}
+%#gc true;;
+%<<(gc 67 0 0 0 0 0 40 4 cons 24320 symbol 2348 string 7889 vector 2385
+%   float 1012 fix 1024 heap (39) code (217))>>
+%Runtime: 3.52s 
+%
+%#remove_comment_1 "./aux/comments" "./aux/foo1";;
+%..................................................
+%Runtime: 419.39s 
+
+%#gc_info ();;
+%<<(gc 85 0 0 0 0 0 92 4 cons 24192 symbol 2348 string 7882 vector 2382
+%   float 1012 fix 1024 heap (33) code (217))>>
+% : obj
+%\end{verbatim}
+
+This example used only 70 calls to the GC, most of them (52 vs 18) due to a 
+lack of space in the HEAP. About 35 seconds were saved on the GC time, 
+30 more on the function call and binding time.
+
+
+\subsection{Third version}
+Here we use partial evaluation as well, but rather than inputing and outputing character by character,
+we shall use the functions on lines. The code is slightly more complicated
+since one has to carefully distinguish the areas between \verb|"%"|.
+This code is as follows:
+\begin{verbatim}
+let remove_comment_2 infile outfile =
+ let inp = open_in infile
+ and outp = open_out outfile
+ and (from_filter, to_writer) = new_pipe () in
+ let write = output (broadcast [outp ; std_out])
+ and get () = input_line inp
+ and give = output to_writer
+ and take () = input_line from_filter
+ and flag = ref true in
+ let rec filter fstring =
+  (let pos_pc = pos_string fstring "%" in
+   if (pos_pc = (-1)) then (if !flag then give fstring)
+   else (if !flag then give (sub_string fstring 0 pos_pc);
+         flag := not !flag;
+         filter (sub_string fstring (pos_pc + 1)
+	                    ((length_string fstring)
+                             - (succ pos_pc)))))
+ and writer () =
+  let line = get () in
+   (write (take ());
+    if not (line = "") then (filter line; writer ()))
+ in
+  filter (get ());writer ();
+  close_in inp;close_out outp;close_in from_filter;;
+\end{verbatim}
+\begin{verbatim}
+#gc true;;
+<<(gc 85 0 0 0 0 0 92 5 cons 24320 symbol 2348 string 7886 vector 2383
+   float 1012 fix 1024 heap (39) code (217))>>
+Runtime: 3.45s 
+
+#remove_comment_2 "./aux/comments" "./aux/foo2";;
+..................................................
+Runtime: 26.33s 
+
+#gc_info ();;
+<<(gc 85 0 0 0 0 0 97 5 cons 24192 symbol 2348 string 7878 vector 2380
+   float 1012 fix 1024 heap (7) code (217))>>
+\end{verbatim}
+
+The runtime amount needed is drastically reduced, since this version
+runs more than 18 times faster than the first one !
+
+One may estimate the total size of the strings built since all the GC calls
+are due to a lack of space in the HEAP: It is about 230 Kbytes (5 complete
+GC and it remains only 7 Kbytes).
+
+\subsection{Fourth version}
+In order to built less strings, we use bufferised input
+(function \verb"buf_input"). Moreover
+ this allows us to input 256 characters at
+each read operation, rather than a line of at most 80 characters.
+Then the new code is:
+\begin{verbatim}
+let remove_comment_3 infile outfile =
+ let inp = open_in infile
+ and outp = open_out outfile
+ and (from_filter, to_writer) = new_pipe ()
+ and buf = make_string 256 " "  in
+ let write = output (broadcast [outp ; std_out])
+ and get () = try buf_input inp buf 256 ; buf
+              with ml_eof n -> sub_string buf 0 n
+ and give = output to_writer
+ and take () = input from_filter 256
+ and flag = ref true in
+ let rec filter fstring =
+  (let pos_pc = pos_string fstring "%" in
+    if (pos_pc = (-1)) then (if !flag then give fstring)
+    else (if !flag then give (sub_string fstring 0 pos_pc);
+          flag := not !flag;
+          filter (sub_string fstring (pos_pc + 1)
+                             ((length_string fstring)
+                              - (succ pos_pc)))))
+ and writer () =
+  write (take ());
+  if not (end_of_channel inp) then (filter (get ()); writer ())
+ in
+ filter (get ());writer ();
+ close_in inp;close_out outp;close_in from_filter;;
+\end{verbatim}
+\begin{verbatim}
+#gc true;;
+<<(gc 85 0 0 0 0 0 97 6 cons 24320 symbol 2348 string 7883 vector 2381
+   float 1012 fix 1024 heap (39) code (217))>>
+Runtime: 3.44s 
+
+#remove_comment_3 "./aux/comments" "./aux/foo3";;
+..................................................
+Runtime: 10.44s 
+
+#gc_info ();;
+<<(gc 85 0 0 0 0 0 99 6 cons 24192 symbol 2348 string 7875 vector 2378
+   float 1012 fix 1024 heap (36) code (217))>>
+\end{verbatim}
+
+This version needs only about 80 Kbytes of HEAP space.
+
+
+\subsection{Fifth version}
+Still trying to minimize the strings allocation, we use more
+sophisticated functions on strings to handle the CAML buffer. This avoids
+many calls to the function \verb"sub_string" which
+ builds a new string each time it is called.
+\begin{verbatim}
+let remove_comment_4 infile outfile =
+ let inp = open_in infile
+ and outp = open_out outfile
+ and (from_filter, to_writer) = new_pipe ()
+ and buf = make_string 256 " "  in
+ let write = output (broadcast [outp ; std_out])
+ and get () = try buf_input inp buf 256 ; buf
+              with ml_eof n -> sub_string buf 0 n
+ and give = output to_writer
+ and take () = input from_filter 256
+ and flag = ref true in
+ let rec filter fstring = (filtrec
+  where rec filtrec n =
+   (let pos_pc = index_string fstring "%" n in
+     if (pos_pc = (-1)) then
+      (if !flag then give (sub_string fstring n 256))
+       else (if !flag then 
+              give (extract_string fstring n (pred pos_pc));
+              flag := not !flag;
+              filtrec (succ pos_pc))))
+ and writer () =
+  write (take ());
+  if not(end_of_channel inp) then (filter (get());writer())
+ in
+ filter (get ()) 0;writer ();
+ close_in inp;close_out outp;close_in from_filter;;
+\end{verbatim}
+\begin{verbatim}
+#gc true;;
+<<(gc 85 0 0 0 0 0 99 7 cons 24320 symbol 2348 string 7880 vector 2379
+   float 1012 fix 1024 heap (39) code (217))>>
+Runtime: 3.44s 
+
+#remove_comment_4 "./aux/comments" "./aux/foo4";;
+..................................................
+Runtime: 7.05s 
+
+#gc_info ();;
+<<(gc 85 0 0 0 0 0 100 7 cons 24192 symbol 2348 string 7870 vector 2376
+   float 1012 fix 1024 heap (1) code (217))>>
+\end{verbatim}
+
+This saved 4 Kbytes but it needs only one GC (we had some luck !!)
+
+
+\subsection{Sixth version}
+The saving of the HEAP space in this example is rather
+surprising. It is due to a feature of the buffers for pipes. These are lists
+of strings of a given size (default size is 256 characters). As soon as one of 
+these strings is full, another is added to the list, in order to receive
+the next input. In the preceding version we used an input buffer of 256
+characters. Each time it contained no \verb"%" it was totally given to the 
+pipe: hence a second string was added in the buffer of the pipe. After having
+taken the content of the buffer the list was reset to a single string,
+and this was repeated many times. Hence in this last version we use a
+CAML input buffer of only 255 characters which never makes full the first
+string of the buffer !! This is the only difference with the preceding
+version.
+%\begin{caml_include }
+%aux/rm_comments5.ml
+%\end{caml_include}
+%\begin{verbatim}
+%#gc true;;
+%<<(gc 85 0 0 0 0 0 100 8 cons 24320 symbol 2348 string 7877 vector 2377
+%   float 1012 fix 1024 heap (39) code (217))>>
+%Runtime: 3.53s 
+%
+%#remove_comment_5 "./aux/comments" "./aux/foo5";;
+%..................................................
+%Runtime: 6.68s 
+%
+%#gc_info ();;
+%<<(gc 85 0 0 0 0 0 101 8 cons 24192 symbol 2348 string 7870 vector 2374
+%   float 1012 fix 1024 heap (24) code (217))>>
+%Runtime: 0.01s 
+%\end{verbatim}
+
+Now we exactly saved 23 Kbytes of HEAP space !
+
+\subsection{Seventh version}
+
+If one only wants to copy the file without the comments, one may use a 
+simpler and more efficient function (without \verb"pipe"s), for example:
+\begin{verbatim}
+let remove_comment_6 infile outfile =
+ let inp = open_in infile
+ and outp = open_out outfile
+ and buf = make_string 256 " "  in
+ let write = output outp
+ and get () = try buf_input inp buf 256 ; buf
+              with ml_eof n -> sub_string buf 0 n
+ and flag = ref true in
+ let rec filter fstring = (filtrec
+  where rec filtrec n =
+   (let pos_pc = index_string fstring "%" n in
+     if (pos_pc = (-1)) then
+      (if !flag then
+        write (if n=0 then fstring
+               else (sub_string fstring n 256));
+       if not (end_of_channel inp) then filter (get ()) 0)
+       else (if !flag then
+              write (extract_string fstring n (pred pos_pc));
+              flag := not !flag;
+              filtrec (succ pos_pc))))
+ in
+ filter (get ()) 0;
+ close_in inp;close_out outp;;
+\end{verbatim}
+The results are as follows:
+\begin{verbatim}
+#gc true;;
+<<(gc 85 0 0 0 0 0 101 9 cons 24192 symbol 2347 string 7870 vector 2376
+   float 1012 fix 1024 heap (39) code (215))>>
+Runtime: 3.84s 
+
+#remove_comments_6 "./aux/comments" "./aux/foo";;
+..................................................
+Runtime: 3.18s 
+
+#gc_info ();;
+<<(gc 85 0 0 0 0 0 101 9 cons 24320 symbol 2347 string 7870 vector 2376
+   float 1012 fix 1024 heap (20) code (215))>>
+\end{verbatim}
+
+One can see that only 19 Kbytes of HEAP were used.
+
+\subsection{Eighth version}
+Here we use the CAML library package \verb"automat". The program is
+then simpler:
+\begin{verbatim}
+let treat_comments = make_automaton
+ [do_until_char "%" copy; do_on_char ignore;
+  do_thru_char "%" ignore];;
+
+let remove_comments infile outfile = treat_comments
+ (open_in infile,(broadcast [open_out outfile;std_out]));;
+\end{verbatim}
+Now the results become:
+\begin{verbatim}
+#gc true;;
+<<(gc 85 0 0 0 0 0 101 10 cons 23424 symbol 2348 string 7771 vector 2279
+   float 1012 fix 1024 heap (34) code (207))>>
+ : obj
+Runtime: 3.50s 
+
+#remove_comments "./aux/comments" "./aux/foo7";;
+..................................................
+() : void
+Runtime: 3.11s 
+
+#gc_info ();;
+<<(gc 85 0 0 0 0 0 101 10 cons 23424 symbol 2348 string 7771 vector 2279
+   float 1012 fix 1024 heap (8) code (207))>>
+ : obj
+\end{verbatim}
+For this version, no GC is needed during computation, but it uses a little
+ heap space more than preceding one \ldots but code is considerably
+simplified and clearer, while performances are maintained at a high level of
+efficiency \ldots
+
+\subsection{Ninth version}
+This one is your own ! If it is more efficient than the preceding one
+please report it, everybody will benefit from your programming effort !
+
+\subsection{Conclusion}
+With a careful glance at our I/O routines (or using the \verb"automat"
+package), we have speeded up the computation more than one hundred times.
+So please don't report on the ``extremely slow'' performances of CAML I/Os
+without trying to rewrite your program with efficient primitives \ldots
+
+
+

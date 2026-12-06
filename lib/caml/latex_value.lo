@@ -1,0 +1,79 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "latex_value.lo.tmp")
+(ml_loader '(
+102
+(mov (@ 103) a2)
+(jmp xcons)
+103
+(push a1)
+(mov '"{" a1)
+(mov (eval (mlsys "print_as_null")) a2)
+(jcall ml_appl)
+(pop a1)
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov '"}" a1)
+(mov (eval (mlsys "print_as_null")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"pr_braces" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("pr_braces"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("->" "a" "b")
+("->" "a" ("unit"))
+))
+(ml_loader '(
+102
+(mov (@ 103) a2)
+(jmp xcons)
+103
+(push a1)
+(mov (eval (mlsys "print_value")) a2)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"latex_print_value" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("latex_print_value"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("gtype")
+("->" ("obj") ("unit"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(return)
+(end)
+) ())
+(run)
+(file_loaded "latex_value.lo.tmp")

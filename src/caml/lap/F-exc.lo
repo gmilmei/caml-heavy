@@ -1,0 +1,269 @@
+;************************************************************************
+
+;			Projet     Formel
+
+;			      CAML
+
+;************************************************************************
+
+;            			Inria
+;			Domaine de Voluceau
+;			78150  Rocquencourt
+;				France
+
+;**************************************************************************
+
+; F-exc.ll	CAML exceptions in lap and other lap routines.
+;		Ascander Suarez
+;               Michel Mauny
+;		Bernard Serpette
+;               Pierre Weis
+
+; Exception numbers as in the CAML system
+(defvar ml_break_exception 'break)
+(defvar ml_toplevel_exception 'toplevel)
+(defvar ml_system_exception 'system)
+(defvar ml_bottom_exception 'bottom)
+(defvar ml_compilation_exception 'compilation)
+(defvar ml_io_failure_exception 'io_failure)
+
+; Static exception buckets used in lisp files
+(defvar ml_break_bucket ml_break_exception)
+(defvar ml_toplevel_bucket ml_toplevel_exception)
+(defvar ml_compilation_bucket
+ (cons ml_compilation_exception "Ill construction of a recursive value"))
+
+; De'finition of ml_protect (should be in the initial lisp core image)
+;; protect e ==
+;; try suppress_interrupts();e
+;; with
+;;    _ -> set_up_interrupts();
+;;         if broken () then flush_breaks();raise break else reraise
+;;
+;;
+
+(defvar ml_brokens 0)
+(defvar ml_nb_protect 0)
+
+(loader '((fentry ml_reset_interrupts subr0)
+          (entry  ml_reset_interrupts subr0)
+          (jcall #:llcp:with-interrupts)
+          (adjstk '4)
+          (return) ))
+
+
+(loader '((fentry #:ml_itsoft:nointerrupts:user-interrupt subr0)
+          (entry #:ml_itsoft:nointerrupts:user-interrupt subr0)
+          (plus '1 (cvalq ml_brokens))
+          ;; Le break 4 coups.
+          (cnblt (cvalq ml_brokens) '4 100)
+          (push (@ 105))
+          (push '"Emergency break !!!!!")
+          (mov '1 a4)
+          (jmp print)
+105       (mov '0 (cvalq ml_brokens))
+          (push (@ 100))
+          (jcall #:llcp:with-interrupts)
+          (mov (cvalq ml_break_bucket) a1)
+          (jmp raise)
+100       (return)
+          (end) ))
+
+(loader '((fentry ml_protect subr2)
+          (entry ml_protect subr2)
+          (plus '1 (cvalq ml_nb_protect))
+          (push a1)
+          (push a2)
+          (push (cvalq #:sys-package:itsoft))
+          (mov '#:ml_itsoft:nointerrupts (cvalq #:sys-package:itsoft))
+          (mov (@ 300) a2)
+          (mov (@ 100) a3)
+          (push (@ 200))
+          (jmp tryc)
+          ;; Le code prote'ge au-dessus du try.
+100       (mov (& 7) a2)
+          (mov (& 8) a1)
+          (bri a2)
+          ;; Pas de raise.
+200       (mov (& 0) (cvalq #:sys-package:itsoft))
+          (diff '1 (cvalq ml_nb_protect))
+          (cnbne (cvalq ml_nb_protect) '0 201)
+          (cnbeq (cvalq ml_brokens) '0 201)
+          (mov '0 (cvalq ml_brokens))
+          (mov (cvalq ml_break_bucket) a1)
+          (jmp raise)
+201       (adjstk '3)
+          (return)
+          ;; On me fait un raise.
+300       (mov (& 1) (cvalq #:sys-package:itsoft))
+          (diff '1 (cvalq ml_nb_protect))
+          (cnbne (cvalq ml_nb_protect) '0 301)
+          (mov '0 (cvalq ml_brokens))
+301       (adjstk '4)
+          (jmp raise)
+          (end) ))
+
+#+lazy (loader '((fentry cdrunf subr1) (fentry unf subr1) (return) (end)))
+
+(synonymq checkstk identity)
+
+(loader '((fentry try subr0)
+	  (entry try subr0)
+	  (push a2)
+	  (push a3)
+	  (push bp)
+	  (push tp)
+	  (stack tp)
+	  (push (@ 100))
+	  (bri a4)
+
+	  (fentry tryc subr0)
+	  (entry tryc subr0)
+	  (push nil)
+	  (push a2)
+	  (push bp)
+	  (push tp)
+	  (stack tp)
+	  (push (@ 100))
+	  (bri a3)
+
+      100 (pop tp)
+	  (adjstk '3)
+	  (return)
+
+	  (fentry tryn subr3)
+	  (entry tryn subr3)
+	  (push a2)
+	  (push a1)
+	  (push bp)
+	  (push tp)
+	  (stack tp)
+	  (push (@ 100))
+	  (bri a3)
+
+	  (fentry raise subr1)
+	  (entry raise subr1)
+	  (sstack tp)
+	  (pop tp)
+	  (pop bp)
+
+	  (btnil (& 1) 200)	; This code expands ml_appl in line
+	  (pop a2)
+          (jmp xcons)
+      200 (pop (& 0))
+          (return)
+
+
+          (fentry ml_appl subr2)
+	  (entry ml_appl subr2)
+	  (btnil (car a2) 300)
+	  (push (car a2))
+	  (mov (cdr a2) a2)
+	  (jmp xcons)
+      300 #+lazy (push (cdr a2)) #+lazy (jmp unf)
+          #-lazy (bri (cdr a2))
+	  (fentry ml_iappl subr2)
+	  (entry ml_iappl subr2)
+	  (btnil (car a1) 400)
+	  (push (car a1))
+	  (mov (cdr a1) a1)
+	  (jmp cons)
+      400 #+lazy (push (cdr a1)) #-lazy (mov (cdr a1) a3)
+	  (mov a2 a1)
+          #+lazy (jmp unf) #-lazy (bri a3)
+	 ))
+
+(loader '((fentry mark_bstack subr0); marks bottom of the stack
+	  (entry mark_bstack subr0)
+	  (pop a4)
+	  (stack a1)
+	  (mov a1 (cvalq %bstack))
+	  (bri a4)
+	  ))
+
+(loader '((fentry newblock subr3)	; (newblock val nb code)
+	  (entry newblock subr3)
+	  (push bp)			; old Block Pointer
+	  (stack bp)			; new Block Pointer
+	  (bra 102)			; a2 contient le compte (>= 0)
+      101 (push '())
+      102 (sobgez a2 101)		; >> (adjstk a2)
+	  (push (|@| endblock))		; To the end of block
+	  (bri a3)
+
+	  (fentry endblock subr0)
+	  (entry endblock subr0)
+	  (sstack bp)		; Local 1,...,n-1 gets out
+	  (pop bp)		; old Block Pointer
+	  (return)
+	 ))
+
+; call0: symplified call to a lisp subr0
+(loader '((fentry call0 subr1)
+	  (entry call0 subr1)
+	  (mov (fval a1) a4)
+	  (mov nil a1)
+	  (bri a4)
+	  ))
+
+; CAML application from Lisp world:
+; 	result is () when application fails
+; 		  (<result of CAML application>) when succeeds.
+
+(loader '((fentry CAML_apply subr2)
+	  (entry CAML_apply subr2)
+	  (push (@ 101))
+	  (push nil)
+	  (push bp)
+	  (push tp)
+	  (stack tp)
+	  (push (@ 100))
+	  (jcall ml_iappl)
+	  (mov nil a2) (jmp cons)
+      100 (pop tp)
+	  (adjstk '3)
+	  (return)
+      101 (mov nil a1)
+	  (return)
+	  (end)
+	  ))
+
+;(de app (f x)
+;     (let ((res (ap f x)))
+;	  (if res (car res) (exit CAML_exception))))
+
+
+; CAML application from Lisp world:
+; 	result is result of CAML application when application succeeds
+; 		  raising a Lisp exception: "CAML_exception" together with
+; the failure packet when fails.
+; Use it only inside of a "(tag CAML_exception ...)" !!!
+
+(loader '((fentry CAML_app subr2)
+	  (entry CAML_app subr2)
+	  (push nil)
+	  (push (@ 101))
+	  (push bp)
+	  (push tp)
+	  (stack tp)
+	  (jcall ml_iappl)
+      100 			; in case of success
+          (pop tp)
+	  (adjstk '3)
+	  (return)
+      101			; in case of failure
+          (mov 'CAML_exception a2)
+	  (jmp #:llcp:exit)
+	  (end))
+    ())
+
+(loader '((end)))
+
+(synonymq is-true-int fixp)
+(synonymq is-true-cons consp)
+
+
+(synonymq caml_app CAML_app)
+
+(setq #:system:read-case-flag t)
+

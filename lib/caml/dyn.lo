@@ -1,0 +1,267 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "dyn.lo.tmp")
+(ml_iappl load_import_signature
+ '(#[() () ()]
+))
+(ml_loader '(
+102
+(push a1)
+(mov (eval (mlsys "do_in_system")) a2)
+(mov (eval (mlquote 103 '(()))) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall ml_appl)
+(mov (eval (mlsys "eval_syntax")) a2)
+(jmp ml_appl)
+104
+(mov (eval (mlsys "parse_string")) a2)
+(jcall ml_appl)
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'ML 106)
+105
+(mov (cdr a1) a1)
+(return)
+106
+(mov '"eval_string: not an expression" a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 103 '(()))) a1)
+(mov (@ 104) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+107
+(mov '"eval_string" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("eval_string"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("string")
+("dyn")
+))
+(ml_loader '(
+102
+(mov (cdr a1) a2)
+(mov (car a2) a4)
+(mov (cdr a1) a2)
+(mov (cdr a2) a3)
+(mov (car a1) a1)
+(mov '() a2)
+(jcall cons)
+(mov a3 a2)
+(jcall xcons)
+(mov (eval (systyp "->")) a2)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+(mov (eval (mlsys "unify_gty")) a2)
+(jcall ml_appl)
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(btnil a2 111)
+103
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+104
+(mov (car a1) a2)
+(pop a1)
+(cnbne a2 (eval (systyp "->")) 108)
+105
+(push a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+106
+(mov (cdr a1) a1)
+(bfcons a1 110)
+107
+(mov (cdr a1) a2)
+(pop a1)
+(bfcons a2 109)
+108
+(mov '"dynamic_typing_appl failed abnormally" a1)
+(mov (eval (mlsys "system_error")) a2)
+(jmp ml_appl)
+111
+(mov '"dynamic_typing_appl" a1)
+(jmp raise)
+110
+(pop a1)
+(bra 108)
+109
+(jcall c1adddr)
+(return)
+(eval (mlentry))
+(mov '32767 a1)
+101
+(mov (@ 102) a2)
+(jcall xcons)
+112
+(mov '"dynamic_typing_appl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("dynamic_typing_appl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("gtype") ("gtype"))
+("gtype")
+))
+(ml_loader '(
+102
+(mov a1 a2)
+(jcall xcons)
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(bfcons a1 122)
+103
+(mov (car a1) a2)
+(pop a1)
+(cnbne a2 (eval (systyp "->")) 107)
+104
+(push a1)
+(jcall c1dadr)
+(bfcons a1 122)
+105
+(mov (cdr a1) a1)
+(bfcons a1 122)
+106
+(mov (cdr a1) a2)
+(pop a1)
+(bfcons a2 108)
+107
+(mov (car a1) a3)
+(mov '(1 2) a1)
+(mov (eval (systyp "->")) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov (eval (mlval "%C_dynamic_typing")) a2)
+(jcall xcons)
+(jmp raise)
+122
+(pop a1)
+(bra 107)
+108
+(mov a1 a3)
+(jcall c12adadr)
+(jcall c1ddadr)
+(mov (car a1) a1)
+(jcall xcons)
+(mov a1 a4)
+(mov a3 a1)
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+109
+(mov (@ 110) a2)
+(jmp xcons)
+110
+(mov a1 a2)
+(mov (cdr a1) a1)
+(jcall xcons)
+111
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+112
+(push a1)
+(mov (@ 113) a2)
+(mov (@ 118) a3)
+(jcall tryn)
+(mov a1 (& bp -1))
+(pop a1)
+119
+(push (& bp -1))
+(push a1)
+(mov (eval (mlquote 120 '(()))) a2)
+(jcall c1adaar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+121
+(return)
+118
+(jcall c12ddaar)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jcall xcons)
+(mov (eval (mlval "dynamic_typing_appl")) a2)
+(jmp ml_appl)
+113
+(push a1)
+(mov (cdr a1) a1)
+(bfstrg a1 117)
+114
+(mov '"dynamic_typing_appl" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(btnil a2 116)
+115
+(jcall c12daar)
+(jcall c1a5r)
+(jcall xcons)
+(mov (eval (mlval "%C_dynamic_typing")) a2)
+(jcall xcons)
+(jmp raise)
+117
+(pop a1)
+(bra 116)
+116
+(mov (cdr a1) a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 120 '(()))) a1)
+(mov (@ 121) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+123
+(mov '"dyn_apply" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("dyn_apply"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("dyn")
+("->" ("dyn") ("dyn"))
+))
+(ml_iappl end_module
+ '((MLvalue_spec ("eval_string" . "a") ("dyn_apply" . "a"))
+))
+(file_loaded "dyn.lo.tmp")

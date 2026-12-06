@@ -1,0 +1,5022 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "../lo/ml.lo")
+(ml_iappl load_global_types
+ '(#["ml" 0 () (0 2) #[() ("mlconst" "mlvar" "mlxtended" "mlglobal" "mloverloaded" "mlit" "mldelay" "mlreplace" "mlrecord_access" "mlrecord_laccess" "mlrecord" "mlvect_of_list" "mlmutable" "mlprotect" "mlinline" "mlcycle" "mldynamic" "mltry" "mlcond" "mlseq" "mlloop" "mlwhile" "mlforce" "mlfreeze" "mlpair" "mllist" "mlin" "mlmatch" "mlblock" "mlapp" "mlapply" "mlcon" "mlprimitive" "mlquote" "mlimmediate" "mldelayed") (("mlcontinue" . 2)) (("mlconst" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("mlconst") ("ml")) ("mlvar" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("binding_tag")) ("ml")) ("mlxtended" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("*" ("binding_tag") ("mltype"))) ("ml")) ("mlglobal" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("binding_tag")) ("ml")) ("mloverloaded" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("gtype")) ("ml")) ("mlit" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("binding_tag") ("ml")) ("mldelay" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ref" ("ml")) ("ml")) ("mlreplace" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("occurrence_binding") ("ml")) ("ml")) ("mlrecord_access" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("int") ("ml")) ("ml")) ("mlrecord_laccess" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("int") ("ml")) ("ml")) ("mlrecord" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("*" ("int") ("ml")) ("list" ("*" ("int") ("ml")))) ("ml")) ("mlvect_of_list" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ml") ("ml")) ("mlmutable" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ml") ("ml")) ("mlprotect" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ml") ("ml")) ("mlinline" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ml") ("ml")) ("mlcycle" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("ref" ("option" ("instruction")))) ("ml")) ("mldynamic" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("mltype")) ("ml")) ("mltry" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("ml")) ("ml")) ("mlcond" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("*" ("ml") ("ml"))) ("ml")) ("mlseq" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("ml")) ("ml")) ("mlloop" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("*" ("ml") ("*" ("ml") ("ml")))) ("ml")) ("mlwhile" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("ml")) ("ml")) ("mlforce" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ml") ("ml")) ("mlfreeze" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("bool") ("ml")) ("ml")) ("mlpair" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("ml")) ("ml")) ("mllist" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("ml")) ("ml")) ("mlin" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ref" ("bool")) ("*" ("mldecl") ("ml"))) ("ml")) ("mlmatch" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("bool") ("mlmatch_body")) ("ml")) ("mlblock" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("int") ("ml")) ("ml")) ("mlapp" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("ml")) ("ml")) ("mlapply" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("*" ("ml") ("list" ("ml")))) ("ml")) ("mlcon" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("bool") ("*" ("string") ("binding_tag"))) ("ml")) ("mlprimitive" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("binding_tag")) ("ml")) ("mlquote" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("obj") ("ml")) ("mlimmediate" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("bool") ("ml")) ("ml")) ("mlcontinue" #[1 (Superfluous_constructor 2) Passive ()] "->" ("string") ("ml")) ("mldelayed" #[1 (Ordinary_constructor () . 1) Passive ()] "->" ("ml") ("ml")))]]
+#["mldecl" 0 () (0 1) #[("mlempty") ("mllet" "mlrec" "mllocal" "mlforward" "mloverload" "mlrecforward") () (("mllet" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("mlmatch_body") ("mldecl")) ("mlrec" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("mlmatch_body") ("mldecl")) ("mllocal" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("mldecl") ("mldecl")) ("mldecl")) ("mlforward" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("*" ("string") ("mltype"))) ("mldecl")) ("mloverload" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("*" ("string") ("list" ("*" ("string") ("*" ("ml") ("mltype")))))) ("mldecl")) ("mlrecforward" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("*" ("string") ("mltype"))) ("mldecl")) ("mlempty" #[1 Constant_constructor Passive ()] "mldecl"))]]
+#["mlconstruct" 0 () (0 2) #[() () (("mlconstruct0" . 2) ("mlconstruct" . 0)) (("mlconstruct" #[1 (Superfluous_constructor 0) Passive ()] "->" ("*" ("string") ("mltype")) ("mlconstruct")) ("mlconstruct0" #[1 (Superfluous_constructor 2) Passive ()] "->" ("string") ("mlconstruct")))]]
+#["mlmatch_action" 0 () (0) #[() ("mlaction" "mlcontinue_action" "mlguard_action") () (("mlaction" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ml") ("mlmatch_action")) ("mlcontinue_action" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("ml")) ("mlmatch_action")) ("mlguard_action" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ml") ("mlmatch_action")) ("mlmatch_action")))]]
+#["mlmatch_body" 0 () (0) #[() () (("mlmatch_body" . 0)) (("mlmatch_body" #[1 (Superfluous_constructor 0) Passive ()] "->" ("*" ("ML") ("*" ("mllabelled") ("list" ("*" ("mlpat") ("mlmatch_action"))))) ("mlmatch_body")))]]
+#["mllabelled" 0 () (2 1) #[("mlnolabel") () (("mllabelled" . 2)) (("mlnolabel" #[1 Constant_constructor Passive ()] "mllabelled") ("mllabelled" #[1 (Superfluous_constructor 2) Passive ()] "->" ("string") ("mllabelled")))]]
+#["mlpat" 0 () (0 2) #[() ("constpat" "atompat" "pairpat" "rangepat" "recordpat" "delaypat" "synpat" "occpat" "lazypat" "mutablepat" "orpat" "dynpat") (("varpat" . 2)) (("constpat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("mlconst") ("mlpat")) ("atompat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("*" ("list" ("string")) ("*" ("binding_tag") ("bool")))) ("mlpat")) ("varpat" #[1 (Superfluous_constructor 2) Passive ()] "->" ("string") ("mlpat")) ("pairpat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("mlpat") ("mlpat")) ("mlpat")) ("rangepat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("mlpat") ("*" ("list" ("memory_tag")) ("list" ("memory_tag")))) ("mlpat")) ("recordpat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("mlpat")) ("mlpat")) ("delaypat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ref" ("mlpat")) ("mlpat")) ("synpat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("mlpat") ("*" ("mlpat") ("mlpat"))) ("mlpat")) ("occpat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("mlpat") ("ref" ("int"))) ("mlpat")) ("lazypat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("mlpat") ("mlpat")) ("mutablepat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("mlpat") ("mlpat")) ("orpat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("mlpat") ("list" ("mlpat"))) ("mlpat")) ("dynpat" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("gtype") ("mlpat")) ("mlpat")))]]
+))
+(ml_iappl load_global_valtype
+ '("constpat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("mlconst")
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("atompat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("*" ("list" ("string")) ("*" ("binding_tag") ("bool"))))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("varpat"
+#[1 (Superfluous_constructor 2) Passive ()]
+"->"
+("string")
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("pairpat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("mlpat") ("mlpat"))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("rangepat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("mlpat") ("*" ("list" ("memory_tag")) ("list" ("memory_tag"))))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("recordpat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("mlpat"))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("delaypat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ref" ("mlpat"))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("synpat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("mlpat") ("*" ("mlpat") ("mlpat")))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("occpat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("mlpat") ("ref" ("int")))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("lazypat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("mlpat")
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("mutablepat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("mlpat")
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("orpat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("mlpat") ("list" ("mlpat")))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("dynpat"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("gtype") ("mlpat"))
+("mlpat")
+))
+(ml_iappl load_global_valtype
+ '("mlnolabel"
+#[1 Constant_constructor Passive ()]
+"mllabelled"
+))
+(ml_iappl load_global_valtype
+ '("mllabelled"
+#[1 (Superfluous_constructor 2) Passive ()]
+"->"
+("string")
+("mllabelled")
+))
+(ml_iappl load_global_valtype
+ '("mlmatch_body"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("*" ("ML") ("*" ("mllabelled") ("list" ("*" ("mlpat") ("mlmatch_action")))))
+("mlmatch_body")
+))
+(ml_iappl load_global_valtype
+ '("mlaction"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ml")
+("mlmatch_action")
+))
+(ml_iappl load_global_valtype
+ '("mlcontinue_action"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("ml"))
+("mlmatch_action")
+))
+(ml_iappl load_global_valtype
+ '("mlguard_action"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("mlmatch_action"))
+("mlmatch_action")
+))
+(ml_iappl load_global_valtype
+ '("mlconstruct"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("*" ("string") ("mltype"))
+("mlconstruct")
+))
+(ml_iappl load_global_valtype
+ '("mlconstruct0"
+#[1 (Superfluous_constructor 2) Passive ()]
+"->"
+("string")
+("mlconstruct")
+))
+(ml_iappl load_global_valtype
+ '("mllet"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("mlmatch_body")
+("mldecl")
+))
+(ml_iappl load_global_valtype
+ '("mlrec"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("mlmatch_body")
+("mldecl")
+))
+(ml_iappl load_global_valtype
+ '("mllocal"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("mldecl") ("mldecl"))
+("mldecl")
+))
+(ml_iappl load_global_valtype
+ '("mlforward"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("*" ("string") ("mltype")))
+("mldecl")
+))
+(ml_iappl load_global_valtype
+ '("mloverload"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("*" ("string") ("list" ("*" ("string") ("*" ("ml") ("mltype"))))))
+("mldecl")
+))
+(ml_iappl load_global_valtype
+ '("mlrecforward"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("*" ("string") ("mltype")))
+("mldecl")
+))
+(ml_iappl load_global_valtype
+ '("mlempty"
+#[1 Constant_constructor Passive ()]
+"mldecl"
+))
+(ml_iappl load_global_valtype
+ '("mlconst"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("mlconst")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlvar"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("binding_tag"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlxtended"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("*" ("binding_tag") ("mltype")))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlglobal"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("binding_tag"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mloverloaded"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("gtype"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlit"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("binding_tag")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mldelay"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ref" ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlreplace"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("occurrence_binding") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlrecord_access"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("int") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlrecord_laccess"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("int") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlrecord"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("*" ("int") ("ml")) ("list" ("*" ("int") ("ml"))))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlvect_of_list"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ml")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlmutable"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ml")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlprotect"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ml")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlinline"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ml")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlcycle"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("ref" ("option" ("instruction"))))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mldynamic"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("mltype"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mltry"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlcond"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("*" ("ml") ("ml")))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlseq"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlloop"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("*" ("ml") ("*" ("ml") ("ml"))))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlwhile"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlforce"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ml")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlfreeze"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("bool") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlpair"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mllist"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlin"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ref" ("bool")) ("*" ("mldecl") ("ml")))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlmatch"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("bool") ("mlmatch_body"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlblock"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("int") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlapp"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlapply"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ml") ("*" ("ml") ("list" ("ml"))))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlcon"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("bool") ("*" ("string") ("binding_tag")))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlprimitive"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("binding_tag"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlquote"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("obj")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlimmediate"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("bool") ("ml"))
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mlcontinue"
+#[1 (Superfluous_constructor 2) Passive ()]
+"->"
+("string")
+("ml")
+))
+(ml_iappl load_global_valtype
+ '("mldelayed"
+#[1 (Ordinary_constructor () . 1) Passive ()]
+"->"
+("ml")
+("ml")
+))
+(ml_loader '(
+(eval (mlentry))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov '(("_" . "*") constpat . mlnull) a1)
+102
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov (car a1) a1)
+(mov '"wildpat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"lazywildpat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"nullpat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("wildpat"
+(Value 1 Ordinary_value . Unknown_value)
+"mlpat"
+))
+(ml_iappl load_global_valtype
+ '("lazywildpat"
+(Value 1 Ordinary_value . Unknown_value)
+"mlpat"
+))
+(ml_iappl load_global_valtype
+ '("nullpat"
+(Value 1 Ordinary_value . Unknown_value)
+"mlpat"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"vars_in_pat" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"vars_in_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("vars_in_pat"
+(Value 1 . Forward_value)
+"->"
+("mlpat")
+("->" ("list" ("string")) ("list" ("string")))
+))
+(ml_loader '(
+102
+(push a1)
+(bfcons a1 134)
+103
+(mov (car a1) a1)
+(cabne a1 'pairpat 106)
+104
+(pop a1)
+105
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jmp ml_appl)
+134
+(mov '"_" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 133)
+135
+(push a1)
+(mov '"*" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 133)
+136
+(mov (@ 137) a2)
+(jmp xcons)
+137
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jmp xcons)
+106
+(cabne a1 'rangepat 109)
+107
+(pop a1)
+108
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jmp ml_appl)
+109
+(cabne a1 'synpat 116)
+110
+(mov (& 0) a1)
+(jcall c1dddr)
+(bfcons a1 113)
+111
+(pop a1)
+112
+(push a1)
+(jcall c1addr)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jmp ml_appl)
+116
+(cabne a1 'occpat 120)
+117
+(pop a1)
+118
+(mov (@ 119) a2)
+(jmp xcons)
+120
+(cabne a1 'lazypat 124)
+121
+(pop a1)
+122
+(mov (@ 123) a2)
+(jmp xcons)
+124
+(cabeq a1 'mutablepat 121)
+125
+(cabne a1 'recordpat 128)
+126
+(pop a1)
+127
+(push a1)
+(mov (eval (mlval "list_it")) a2)
+(mov (eval (mlval "vars_in_pat")) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+128
+(cabne a1 'delaypat 131)
+129
+(pop a1)
+130
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jmp ml_appl)
+131
+(cabeq a1 'dynpat 129)
+132
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'orpat 108)
+133
+(mov (eval (mlval "Id")) a1)
+(return)
+123
+(push a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+119
+(push a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall c1adar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+113
+(mov '"_" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(btnil a2 115)
+114
+(jcall c1addr)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jmp ml_appl)
+115
+(push a1)
+(jcall c1dddr)
+(mov '"*" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 114)
+(bra 112)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+138
+(mov '"vars_in_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("vars_in_pat"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("mlpat")
+("->" ("list" ("string")) ("list" ("string")))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"vars_in_action_pat" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"vars_in_action_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("vars_in_action_pat"
+(Value 1 . Forward_value)
+"->"
+("mlpat")
+("->" ("*" ("list" ("string")) ("list" ("string"))) ("*" ("list" ("string")) ("list" ("string"))))
+))
+(ml_loader '(
+102
+(push a1)
+(bfcons a1 140)
+103
+(mov (car a1) a1)
+(cabne a1 'pairpat 106)
+104
+(pop a1)
+105
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jmp ml_appl)
+140
+(mov '"_" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 115)
+141
+(push a1)
+(mov '"*" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 115)
+142
+(mov (@ 143) a2)
+(jmp xcons)
+143
+(mov a1 a3)
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a3) a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+106
+(cabne a1 'rangepat 109)
+107
+(pop a1)
+108
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jmp ml_appl)
+109
+(cabne a1 'atompat 116)
+110
+(mov (& 0) a1)
+(jcall c12ddddr)
+(pop a1)
+(btnil a2 115)
+111
+(mov (@ 112) a2)
+(jmp xcons)
+116
+(cabne a1 'synpat 123)
+117
+(mov (& 0) a1)
+(jcall c1dddr)
+(bfcons a1 120)
+118
+(pop a1)
+119
+(push a1)
+(jcall c1addr)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jmp ml_appl)
+123
+(cabne a1 'occpat 127)
+124
+(pop a1)
+125
+(mov (@ 126) a2)
+(jmp xcons)
+127
+(cabne a1 'lazypat 131)
+128
+(pop a1)
+129
+(mov (@ 130) a2)
+(jmp xcons)
+131
+(cabeq a1 'mutablepat 128)
+132
+(cabne a1 'recordpat 135)
+133
+(pop a1)
+134
+(push a1)
+(mov (eval (mlval "list_it")) a2)
+(mov (eval (mlval "vars_in_action_pat")) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+135
+(cabne a1 'delaypat 138)
+136
+(pop a1)
+137
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jmp ml_appl)
+138
+(cabeq a1 'dynpat 136)
+139
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'orpat 108)
+(bra 115)
+130
+(push a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+126
+(push a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jcall c1adar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+120
+(mov '"_" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(btnil a2 122)
+121
+(jcall c1addr)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(jmp ml_appl)
+122
+(push a1)
+(jcall c1dddr)
+(mov '"*" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 121)
+(bra 119)
+115
+(mov (eval (mlval "Id")) a1)
+(return)
+112
+(push a1)
+(jcall c1dddar)
+(mov (car a1) a1)
+(mov (eval (mlval "is_generative_tag")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 114)
+113
+(mov (cdr a1) a2)
+(push (car a2))
+(push a1)
+(jcall c1adar)
+(mov (eval (mlval "name_of_constructor_value")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(pop a2)
+(jmp xcons)
+114
+(mov (cdr a1) a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+144
+(mov '"vars_in_action_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("vars_in_action_pat"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("mlpat")
+("->" ("*" ("list" ("string")) ("list" ("string"))) ("*" ("list" ("string")) ("list" ("string"))))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"pat_has_vars" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"pat_has_vars" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("pat_has_vars"
+(Value 1 . Forward_value)
+"->"
+("mlpat")
+("bool")
+))
+(ml_loader '(
+102
+(push a1)
+(bfcons a1 133)
+103
+(mov (car a1) a1)
+(cabne a1 'pairpat 108)
+104
+(pop a1)
+105
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 107)
+106
+(mov 't a1)
+(return)
+133
+(mov '"_" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 132)
+134
+(push a1)
+(mov '"*" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 132)
+135
+(mov 't a1)
+(return)
+108
+(cabne a1 'rangepat 111)
+109
+(pop a1)
+110
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jmp ml_appl)
+111
+(cabne a1 'synpat 119)
+112
+(mov (& 0) a1)
+(jcall c1dddr)
+(bfcons a1 116)
+113
+(pop a1)
+114
+(push a1)
+(jcall c1addr)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 106)
+115
+(jcall c1dddr)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jmp ml_appl)
+119
+(cabeq a1 'occpat 109)
+120
+(cabne a1 'lazypat 123)
+121
+(pop a1)
+122
+(mov (cdr a1) a1)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jmp ml_appl)
+123
+(cabeq a1 'mutablepat 121)
+124
+(cabne a1 'recordpat 127)
+125
+(pop a1)
+126
+(push a1)
+(mov (eval (mlval "exists")) a2)
+(mov (eval (mlval "pat_has_vars")) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+127
+(cabne a1 'delaypat 130)
+128
+(pop a1)
+129
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jmp ml_appl)
+130
+(cabeq a1 'dynpat 128)
+131
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'orpat 110)
+132
+(mov '() a1)
+(return)
+116
+(mov '"_" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(btnil a2 118)
+117
+(jcall c1addr)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jmp ml_appl)
+118
+(push a1)
+(jcall c1dddr)
+(mov '"*" a2)
+(jcall eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 117)
+(bra 114)
+107
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "pat_has_vars")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+136
+(mov '"pat_has_vars" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("pat_has_vars"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("mlpat")
+("bool")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"mutable_vars_in_pat" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"mutable_vars_in_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("mutable_vars_in_pat"
+(Value 1 . Forward_value)
+"->"
+("mlpat")
+("->" ("list" ("string")) ("list" ("string")))
+))
+(ml_loader '(
+102
+(bfcons a1 127)
+103
+(push a1)
+(mov (car a1) a1)
+(cabne a1 'mutablepat 106)
+104
+(pop a1)
+105
+(mov (cdr a1) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jmp ml_appl)
+106
+(cabne a1 'pairpat 109)
+107
+(pop a1)
+108
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "mutable_vars_in_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "mutable_vars_in_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jmp ml_appl)
+109
+(cabne a1 'rangepat 112)
+110
+(pop a1)
+111
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "mutable_vars_in_pat")) a2)
+(jmp ml_appl)
+112
+(cabne a1 'synpat 115)
+113
+(pop a1)
+114
+(push a1)
+(jcall c1addr)
+(mov (eval (mlval "mutable_vars_in_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "mutable_vars_in_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jmp ml_appl)
+115
+(cabeq a1 'occpat 110)
+116
+(cabne a1 'lazypat 119)
+117
+(pop a1)
+118
+(mov (cdr a1) a1)
+(mov (eval (mlval "mutable_vars_in_pat")) a2)
+(jmp ml_appl)
+119
+(cabne a1 'recordpat 122)
+120
+(pop a1)
+121
+(push a1)
+(mov (eval (mlval "list_it")) a2)
+(mov (eval (mlval "mutable_vars_in_pat")) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+122
+(cabne a1 'delaypat 125)
+123
+(pop a1)
+124
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "mutable_vars_in_pat")) a2)
+(jmp ml_appl)
+125
+(cabeq a1 'dynpat 123)
+126
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'orpat 111)
+127
+(mov (eval (mlval "Id")) a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+128
+(mov '"mutable_vars_in_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("mutable_vars_in_pat"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("mlpat")
+("->" ("list" ("string")) ("list" ("string")))
+))
+(ml_loader '(
+102
+(mov (@ 103) a2)
+(jmp xcons)
+103
+(mov a1 a3)
+(mov a1 a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a4)
+(mov a1 a2)
+(mov (cdr a2) a3)
+(mov (@ 104) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a4 a1)
+133
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(jmp ml_appl)
+104
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 131)
+105
+(mov (car a1) a1)
+(cabne a1 'pairpat 110)
+106
+(pop a1)
+107
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1addr)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 109)
+108
+(mov 't a1)
+(return)
+131
+(pop a1)
+132
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov (cdr a2) a3)
+(mov (cdr a1) a2)
+(mov a3 a1)
+(jmp ml_eqstring)
+110
+(cabne a1 'rangepat 113)
+111
+(pop a1)
+112
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1addr)
+(jmp ml_appl)
+113
+(cabne a1 'synpat 117)
+114
+(pop a1)
+115
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1adddr)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 108)
+116
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1ddddr)
+(jmp ml_appl)
+117
+(cabeq a1 'occpat 111)
+118
+(cabne a1 'lazypat 121)
+119
+(pop a1)
+120
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+121
+(cabeq a1 'mutablepat 119)
+122
+(cabne a1 'recordpat 125)
+123
+(pop a1)
+124
+(push a1)
+(mov (eval (mlval "exists")) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+125
+(cabne a1 'delaypat 128)
+126
+(pop a1)
+127
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1dddr)
+(jmp ml_appl)
+128
+(cabeq a1 'dynpat 126)
+129
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'orpat 112)
+130
+(mov '() a1)
+(return)
+109
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1dddr)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+134
+(mov '"is_var_in_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_var_in_pat"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("mlpat")
+("->" ("string") ("bool"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '263 a1)
+101
+(mov '"free_vars_vect_length" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("free_vars_vect_length"
+(Value 1 Ordinary_value . Unknown_value)
+"int"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov (eval (mlval "free_vars_vect_length")) a1)
+(mov '() a2)
+(jcall ml_ld_vector)
+101
+(mov '"free_vars_vect" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("free_vars_vect"
+(Value 1 Ordinary_value . Unknown_value)
+"vect"
+("list" ("*" ("ml") ("list" ("string"))))
+))
+(ml_loader '(
+111
+(mov (eval (mlquote 112 '(()))) a1)
+(mov (eval (mlval "free_vars_vect")) a2)
+(jmp ml_modify_vect)
+113
+(mov '() a1)
+(return)
+107
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+108
+(push a1)
+(mov (car a1) a1)
+(jcall hash_univ)
+(rem (eval (mlval "free_vars_vect_length")) a1)
+(mov a1 (& bp -1))
+(pop a1)
+109
+(push (eval (mlval "free_vars_vect")))
+(push (& bp -1))
+(push a1)
+(mov (eval (mlval "exceptq")) a2)
+(jcall ml_appl)
+(mov a1 a3)
+(adjstk '1)
+(mov (eval (mlval "free_vars_vect")) a1)
+(mov (& bp -1) a2)
+(hpxmov a1 a2 a1)
+(mov a3 a2)
+(jcall ml_appl)
+(pop a2)
+(pop a3)
+(hpmovx a1 a3 a2)
+(mov '() a1)
+(return)
+103
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+104
+(push a1)
+(mov (car a1) a1)
+(jcall hash_univ)
+(rem (eval (mlval "free_vars_vect_length")) a1)
+(mov a1 (& bp -1))
+(pop a1)
+105
+(push (eval (mlval "free_vars_vect")))
+(mov (& bp -1) a4)
+(mov a1 a3)
+(mov (eval (mlval "free_vars_vect")) a1)
+(mov (& bp -1) a2)
+(hpxmov a1 a2 a1)
+(mov a3 a2)
+(jcall xcons)
+(mov a4 a2)
+(pop a3)
+(hpmovx a1 a3 a2)
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 110 '(()))) a1)
+(mov (@ 111) (cdr a1))
+(mov (eval (mlquote 112 '(()))) a1)
+(mov (@ 113) (cdr a1))
+(mov (eval (mlquote 106 '(()))) a1)
+(mov (@ 107) (cdr a1))
+(mov (eval (mlquote 102 '(()))) a1)
+(mov (@ 103) (cdr a1))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov (eval (mlquote 102 '(()))) a2)
+(mov (eval (mlquote 106 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 110 '(()))) a1)
+(jcall xcons)
+114
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov (car a1) a1)
+(mov '"add_free_vars" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"remove_free_vars" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"reset_free_vars" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("add_free_vars"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("ml") ("list" ("string")))
+("unit")
+))
+(ml_iappl load_global_valtype
+ '("remove_free_vars"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("ml") ("list" ("string")))
+("unit")
+))
+(ml_iappl load_global_valtype
+ '("reset_free_vars"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("unit")
+))
+(ml_loader '(
+102
+(mov '() a1)
+(mov (eval (mlval "reset_free_vars")) a2)
+(jcall ml_appl)
+(mov 't a1)
+(mov 'ref a2)
+(jcall xcons)
+103
+(mov a1 a3)
+(mov a1 a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(push a1)
+(push (cdr a1))
+(push a1)
+(push a1)
+(push a1)
+(push a1)
+(push a1)
+(mov a1 a3)
+(mov (@ 104) a2)
+(jcall xcons)
+(mov a1 a4)
+(mov a3 a1)
+(mov (@ 144) a2)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+(mov a1 a3)
+(pop a1)
+(mov (@ 147) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a3)
+(pop a1)
+(mov (@ 152) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a3)
+(pop a1)
+(mov (@ 155) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a3)
+(pop a1)
+(mov (@ 216) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a3)
+(pop a1)
+(mov (@ 233) a2)
+(jcall xcons)
+(mov a3 a2)
+(pop a3)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(pop a1)
+238
+(mov (@ 239) a2)
+(jmp xcons)
+239
+(mov a1 a3)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov 't (cdr a2))
+(mov a3 a1)
+(jcall c12aadar)
+(jcall c2aaaar)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+233
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+234
+(push a1)
+(jcall c12aadar)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+235
+(push a1)
+(jcall c12daar)
+(pop a1)
+(btnil a2 237)
+236
+(mov (cdr a1) a2)
+(mov (& bp -1) a1)
+(jcall xcons)
+(mov (eval (mlval "add_free_vars")) a2)
+(jcall ml_appl)
+237
+(mov (& bp -1) a1)
+(return)
+216
+(push a1)
+(push (eval (mlval "free_vars_vect")))
+(mov (cdr a1) a1)
+(jcall hash_univ)
+(rem (eval (mlval "free_vars_vect_length")) a1)
+(mov a1 a2)
+(pop a1)
+(hpxmov a1 a2 a1)
+(pop a2)
+(jcall xcons)
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 231)
+217
+(mov (cdr a1) a1)
+(bfcons a1 229)
+218
+(mov (cdr a1) a2)
+(pop a1)
+(bfcons a2 224)
+219
+(mov (@ 220) a2)
+(mov (@ 223) a3)
+(jmp tryn)
+231
+(pop a1)
+232
+(jcall c12ddaar)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+229
+(pop a1)
+230
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1aadr)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cabeq a2 a3 225)
+(bra 228)
+224
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1aadr)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cabne a2 a3 226)
+225
+(jcall c1dadr)
+(return)
+226
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1aaddr)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cabne a2 a3 228)
+227
+(jcall c1daddr)
+(return)
+228
+(jcall c12ddaar)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+223
+(push a1)
+(mov (eval (mlval "assq")) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+220
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfstrg a2 222)
+221
+(jcall c12daaar)
+(mov (cdr a2) a2)
+(jcall c1daar)
+(jmp ml_appl)
+222
+(mov (cdr a1) a1)
+(jmp raise)
+155
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 109)
+156
+(mov (car a1) a1)
+(cabne a1 'mlcond 159)
+157
+(pop a1)
+158
+(push a1)
+(push (eval (mlval "union")))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1addr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(push (eval (mlval "union")))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1adddr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1ddddr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(pop a2)
+(jmp ml_appl)
+159
+(cabne a1 'mlseq 162)
+160
+(pop a1)
+161
+(push a1)
+(push (eval (mlval "union")))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1addr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1dddr)
+(jcall ml_appl)
+(pop a2)
+(jmp ml_appl)
+162
+(cabne a1 'mlloop 165)
+163
+(pop a1)
+164
+(push a1)
+(push (eval (mlval "union")))
+(push a1)
+(push (eval (mlval "union")))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1addr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1adddr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(push (eval (mlval "union")))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1ddddr)
+(mov (car a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1ddddr)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(pop a2)
+(jmp ml_appl)
+165
+(cabeq a1 'mlwhile 160)
+166
+(cabeq a1 'mlpair 160)
+167
+(cabne a1 'mllist 170)
+168
+(pop a1)
+169
+(push a1)
+(push a1)
+(push (eval (mlval "list_it")))
+(jcall c1aadar)
+(jcall c1aaaar)
+(mov (eval (mlval "union")) a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jmp ml_appl)
+170
+(cabeq a1 'mlapp 160)
+171
+(cabne a1 'mlapply 174)
+172
+(pop a1)
+173
+(push a1)
+(push a1)
+(push (eval (mlval "list_it")))
+(jcall c1aadar)
+(jcall c1aaaar)
+(mov (eval (mlval "union")) a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dddr)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1addr)
+(jcall ml_appl)
+(pop a2)
+(jmp ml_appl)
+174
+(cabne a1 'mlin 193)
+175
+(pop a1)
+176
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+177
+(push a1)
+(mov a1 a2)
+(jcall c1adddr)
+(jcall xcons)
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 192)
+178
+(mov (car a1) a1)
+(cabne a1 'mllet 187)
+179
+(pop a1)
+180
+(push a1)
+(push a1)
+(push a1)
+(push (eval (mlval "list_it")))
+(mov (eval (mlquote 181 '(()))) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddddr)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(push a1)
+(push (eval (mlval "list_it")))
+(jcall c1adaar)
+(jcall c1daar)
+(mov (eval (mlval "union")) a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(mov (eval (mlquote 183 '(()))) a1)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddddr)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+185
+(mov a1 (& bp -1))
+(pop a1)
+186
+(push a1)
+(mov (eval (mlval "union")) a2)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(push (eval (mlval "subtract")))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1ddddr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jmp ml_appl)
+193
+(cabne a1 'mlmatch 196)
+194
+(pop a1)
+195
+(push a1)
+(jcall c12aadar)
+(jcall c2daar)
+(jcall c1ddddr)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jmp ml_appl)
+196
+(cabeq a1 'mltry 160)
+197
+(cabne a1 'mlrecord 201)
+198
+(pop a1)
+199
+(push a1)
+(push a1)
+(mov (eval (mlval "list_it")) a3)
+(mov (@ 200) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jmp ml_appl)
+201
+(cabne a1 'mlreplace 208)
+202
+(mov (& 0) a1)
+(jcall c1addr)
+(bfcons a1 206)
+203
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Car_occ 205)
+204
+(jcall c12addr)
+(push (cdr a2))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1dddr)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+208
+(cabne a1 'mlcycle 215)
+209
+(pop a1)
+210
+(mov '3 a2)
+(mov (@ 211) a3)
+(jmp newblock)
+215
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mlinline 125)
+(bra 110)
+211
+(mov a1 a2)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) (& bp -1))
+(mov a2 a1)
+212
+(mov a1 a3)
+(mov (cdr a1) a1)
+(mov '() a2)
+(jcall cons)
+(mov a1 (& bp -2))
+(mov a3 a1)
+213
+(push a1)
+(mov (& bp -2) a1)
+(mov (eval (mlval "add_free_vars")) a2)
+(jcall ml_appl)
+(pop a1)
+(mov a1 a3)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov '() (cdr a2))
+(mov a3 a1)
+(push a1)
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1addr)
+(jcall ml_appl)
+(mov a1 (& bp -3))
+(pop a1)
+214
+(push a1)
+(mov (& bp -2) a1)
+(mov (eval (mlval "remove_free_vars")) a2)
+(jcall ml_appl)
+(pop a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov (& bp -1) (cdr a2))
+(mov (& bp -3) a1)
+(return)
+206
+(pop a1)
+207
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(push (car a2))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1dddr)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+205
+(jcall c12daddr)
+(push (car a2))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1dddr)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+200
+(jcall c12adaar)
+(jcall c2a5r)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov (eval (mlval "union")) a2)
+(jmp ml_appl)
+192
+(pop a1)
+(bra 191)
+187
+(mov a1 a2)
+(pop a1)
+(cabne a2 'mlrec 191)
+188
+(push a1)
+(push a1)
+(push a1)
+(push (eval (mlval "list_it")))
+(mov (eval (mlquote 189 '(()))) a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddddr)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(push a1)
+(mov (eval (mlval "list_it")) a3)
+(mov (@ 190) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddddr)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(bra 185)
+191
+(mov '(()) a1)
+(bra 185)
+190
+(push a1)
+(push (eval (mlval "subtract")))
+(jcall c12daaar)
+(jcall c2daaar)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (eval (mlval "union")) a2)
+(jmp ml_appl)
+184
+(mov (cdr a1) a1)
+(return)
+182
+(mov (car a1) a1)
+(return)
+152
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(cabeq a1 'mlaction 124)
+153
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mlcontinue_action 122)
+154
+(push a1)
+(push (eval (mlval "union")))
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1addr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12aadar)
+(mov (car a2) a2)
+(mov (cdr a2) a2)
+(jcall c1dddr)
+(jcall ml_appl)
+(pop a2)
+(jmp ml_appl)
+147
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 151)
+148
+(mov (cdr a1) a2)
+(pop a1)
+(bfcons a2 150)
+149
+(push a1)
+(mov (eval (mlval "list_it")) a2)
+(jcall c1aadar)
+(jcall c1daaar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+151
+(pop a1)
+(bra 149)
+150
+(jcall c12aadar)
+(jcall c2daaar)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jmp ml_appl)
+144
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+145
+(push a1)
+(push a1)
+(mov (eval (mlval "vars_in_action_pat")) a2)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '(()) a1)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+146
+(push a1)
+(mov (eval (mlval "union")) a2)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(push (eval (mlval "subtract")))
+(jcall c12aadar)
+(mov (car a2) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (eval (mlval "union")) a2)
+(jmp ml_appl)
+104
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 142)
+105
+(mov (car a1) a1)
+(cabne a1 'mlvar 108)
+106
+(pop a1)
+107
+(jcall c1addr)
+(mov '() a2)
+(jmp cons)
+142
+(pop a1)
+143
+(mov (cdr a1) a1)
+(mov '() a2)
+(jmp cons)
+108
+(cabne a1 'mlconst 111)
+109
+(pop a1)
+110
+(mov '() a1)
+(return)
+111
+(cabeq a1 'mlglobal 109)
+112
+(cabne a1 'mlcon 117)
+113
+(mov (& 0) a1)
+(jcall c12addr)
+(pop a1)
+(btnil a2 116)
+114
+(push a1)
+(jcall c1ddddr)
+(mov (eval (mlval "is_generative_tag")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 110)
+115
+(jcall c1adddr)
+(mov (eval (mlval "name_of_constructor_value")) a2)
+(jcall ml_appl)
+(mov '() a2)
+(jmp cons)
+117
+(cabeq a1 'mlprimitive 109)
+118
+(cabeq a1 'mlquote 109)
+119
+(cabeq a1 'mlimmediate 109)
+120
+(cabne a1 'mlblock 123)
+121
+(pop a1)
+122
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1dddr)
+(jmp ml_appl)
+123
+(cabne a1 'mlprotect 126)
+124
+(pop a1)
+125
+(jcall c12aadar)
+(jcall c2aaaar)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+126
+(cabeq a1 'mlmutable 124)
+127
+(cabeq a1 'mlrecord_access 121)
+128
+(cabeq a1 'mlrecord_laccess 121)
+129
+(cabeq a1 'mlforce 124)
+130
+(cabeq a1 'mlfreeze 121)
+131
+(cabne a1 'mldynamic 134)
+132
+(pop a1)
+133
+(jcall c12aadar)
+(jcall c2aaaar)
+(jcall c1addr)
+(jmp ml_appl)
+134
+(cabeq a1 'mlvect_of_list 124)
+135
+(cabeq a1 'mldelay 121)
+136
+(cabne a1 'mldelayed 139)
+137
+(pop a1)
+138
+(jcall c12aadar)
+(jcall c2aaar)
+(push (car a2))
+(mov (cdr a1) a1)
+(jcall cdrunf)
+(pop a2)
+(jmp ml_appl)
+139
+(cabeq a1 'mlit 109)
+140
+(cabeq a1 'mlxtended 109)
+141
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mloverloaded 110)
+(bra 116)
+116
+(jcall c12dadar)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 189 '(()))) a1)
+(mov (@ 182) (cdr a1))
+(mov (eval (mlquote 183 '(()))) a1)
+(mov (@ 184) (cdr a1))
+(mov (eval (mlquote 181 '(()))) a1)
+(mov (@ 182) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+240
+(mov '"free_vars" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("free_vars"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("->" ("ml") ("list" ("string")))
+))
+(ml_loader '(
+102
+(bfcons a1 108)
+103
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Primitive 108)
+104
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(bffix a2 108)
+105
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(mov '-1 a1)
+(mov a2 a3)
+(cabeq a1 a3 106)
+(mov 't a1)
+(bra 107)
+106
+(mov '() a1)
+107
+(return)
+108
+(mov 't a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+109
+(mov '"is_not_in_lined" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_not_in_lined"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"is_useless_hand_part" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"is_useless_hand_part" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_useless_hand_part"
+(Value 1 . Forward_value)
+"->"
+("ml")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 122)
+103
+(push a1)
+(mov (car a1) a1)
+(cabne a1 'mlvar 106)
+104
+(pop a1)
+105
+(mov 't a1)
+(return)
+106
+(cabeq a1 'mlconst 104)
+107
+(cabeq a1 'mlglobal 104)
+108
+(cabeq a1 'mlit 104)
+109
+(cabeq a1 'mlcon 104)
+110
+(cabne a1 'mlprimitive 113)
+111
+(pop a1)
+112
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "is_not_in_lined")) a2)
+(jmp ml_appl)
+113
+(cabeq a1 'mlquote 104)
+114
+(cabne a1 'mldelay 117)
+115
+(pop a1)
+116
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "is_useless_hand_part")) a2)
+(jmp ml_appl)
+117
+(cabne a1 'mldelayed 120)
+118
+(pop a1)
+119
+(jcall cdrunf)
+(mov (eval (mlval "is_useless_hand_part")) a2)
+(jmp ml_appl)
+120
+(cabeq a1 'mlxtended 104)
+121
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mloverloaded 105)
+122
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+123
+(mov '"is_useless_hand_part" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_useless_hand_part"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("ml")
+("bool")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"immediate_constant" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"immediate_constant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("immediate_constant"
+(Value 1 . Forward_value)
+"->"
+("ml")
+("obj")
+))
+(ml_loader '(
+102
+(bfcons a1 116)
+103
+(push a1)
+(mov (car a1) a1)
+(cabne a1 'mlconst 122)
+104
+(mov (& 0) a1)
+(mov (cdr a1) a1)
+(bfsymb a1 107)
+105
+(pop a1)
+106
+(mov '() a1)
+(return)
+122
+(cabeq a1 'mlquote 118)
+123
+(cabne a1 'mlcon 134)
+124
+(mov (& 0) a1)
+(jcall c1dddr)
+(bfcons a1 126)
+125
+(pop a1)
+(bra 116)
+134
+(cabne a1 'mlapp 145)
+135
+(mov (& 0) a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(bfcons a1 125)
+136
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mlcon 116)
+137
+(push a1)
+(jcall c1ddadr)
+(mov (cdr a1) a1)
+(btcons a1 125)
+138
+(hpxmov a1 '1 a1)
+(bfcons a1 125)
+139
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Superfluous_constructor 141)
+140
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "immediate_constant")) a2)
+(jmp ml_appl)
+145
+(cabne a1 'mllist 148)
+146
+(pop a1)
+147
+(push a1)
+(mov (eval (mlval "map")) a2)
+(mov (eval (mlval "immediate_constant")) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+148
+(cabne a1 'mlvect_of_list 152)
+149
+(mov (& 0) a1)
+(mov (cdr a1) a1)
+(bfcons a1 125)
+150
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mllist 116)
+151
+(push a1)
+(mov (eval (mlval "map")) a2)
+(mov (eval (mlval "immediate_constant")) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(jmp ml_vect_of_list)
+152
+(cabne a1 'mlrecord 169)
+153
+(mov (& 0) a1)
+(jcall c12aadr)
+(pop a1)
+(cnbne a2 '0 163)
+154
+(push a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(bfcons a1 161)
+155
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cnbne a2 '1 157)
+156
+(push a1)
+(jcall c12dddr)
+(pop a1)
+(bfcons a2 160)
+157
+(push a1)
+(mov (cdr a1) a1)
+(mov (eval (mlsys "list_length")) a2)
+(jcall ml_appl)
+(mov '() a2)
+(jcall ml_ld_vector)
+(pop a2)
+(jcall xcons)
+158
+(push a1)
+(push a1)
+(mov (eval (mlval "do_list")) a3)
+(mov (@ 159) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(pop a1)
+(mov (cdr a1) a1)
+(return)
+169
+(cabne a1 'mlpair 172)
+170
+(pop a1)
+171
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "immediate_constant")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "immediate_constant")) a2)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+172
+(cabne a1 'mldelay 174)
+173
+(pop a1)
+(bra 140)
+174
+(cabne a1 'mldelayed 177)
+175
+(pop a1)
+176
+(jcall cdrunf)
+(mov (eval (mlval "immediate_constant")) a2)
+(jmp ml_appl)
+177
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mlmutable 116)
+(bra 116)
+163
+(push a1)
+(jcall c12aadr)
+(pop a1)
+(cnbne a2 '1 157)
+164
+(push a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(bfcons a1 168)
+165
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cnbne a2 '0 157)
+166
+(push a1)
+(jcall c12dddr)
+(pop a1)
+(btcons a2 157)
+167
+(jcall c12daddr)
+(jcall c1dadr)
+(jcall xcons)
+(mov 'mlpair a2)
+(jcall xcons)
+(mov (eval (mlval "immediate_constant")) a2)
+(jmp ml_appl)
+168
+(pop a1)
+(bra 157)
+161
+(pop a1)
+162
+(jcall c1dadr)
+(mov (eval (mlval "immediate_constant")) a2)
+(jmp ml_appl)
+160
+(jcall c12dadr)
+(jcall c1daddr)
+(jcall xcons)
+(mov 'mlpair a2)
+(jcall xcons)
+(mov (eval (mlval "immediate_constant")) a2)
+(jmp ml_appl)
+159
+(mov (car a1) a2)
+(push (cdr a2))
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "immediate_constant")) a2)
+(jcall ml_appl)
+(pop a2)
+(pop a3)
+(hpmovx a1 a3 a2)
+(return)
+141
+(push a1)
+(jcall c1ddadr)
+(mov (cdr a1) a1)
+(hpxmov a1 '1 a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(bfnil a2 116)
+142
+(push a1)
+(jcall c1ddadr)
+(mov (cdr a1) a1)
+(hpxmov a1 '2 a1)
+(btcons a1 125)
+143
+(mov a1 a2)
+(pop a1)
+(cabne a2 'Passive 116)
+144
+(push a1)
+(jcall c1ddadr)
+(mov (car a1) a1)
+(jcall ml_atom_of_string)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "immediate_constant")) a2)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+126
+(hpxmov a1 '1 a1)
+(bfsymb a1 130)
+127
+(mov (& 0) a1)
+(jcall c1dddr)
+(hpxmov a1 '2 a1)
+(btcons a1 125)
+128
+(mov a1 a2)
+(pop a1)
+(cabne a2 'Passive 116)
+129
+(jcall c1addr)
+(jmp ml_atom_of_string)
+130
+(mov a1 a2)
+(pop a1)
+(bffix a2 116)
+131
+(push a1)
+(jcall c1dddr)
+(hpxmov a1 '2 a1)
+(btcons a1 125)
+132
+(mov a1 a2)
+(pop a1)
+(cabne a2 'Passive 116)
+133
+(jcall c1dddr)
+(hpxmov a1 '1 a1)
+(return)
+107
+(bfcons a1 117)
+108
+(mov (car a1) a1)
+(cabne a1 'mlbool 111)
+109
+(pop a1)
+110
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(return)
+117
+(bffix a1 120)
+118
+(pop a1)
+119
+(mov (cdr a1) a1)
+(return)
+120
+(btvect a1 118)
+121
+(mov a1 a2)
+(pop a1)
+(btfloat a2 119)
+(bra 119)
+111
+(cabeq a1 'mlnum 109)
+112
+(cabeq a1 'mlnat 109)
+113
+(cabeq a1 'mlbig_int 109)
+114
+(cabeq a1 'mlchar 109)
+115
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mlatom 110)
+116
+(mov '"immediate_constant" a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+178
+(mov '"immediate_constant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("immediate_constant"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("ml")
+("obj")
+))
+(ml_loader '(
+102
+(mov (@ 103) a2)
+(jmp xcons)
+103
+(mov a1 a3)
+(mov a1 a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a4)
+(mov a1 a2)
+(mov (cdr a2) a3)
+(mov (@ 104) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a4 a1)
+153
+(push a1)
+(push (cdr a1))
+(push a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(jcall c1adar)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddar)
+(jmp ml_appl)
+104
+(mov a1 a3)
+(mov a1 a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(push (cdr a1))
+(mov a1 a3)
+(mov (@ 105) a2)
+(jcall xcons)
+(mov a1 a4)
+(mov a3 a1)
+(mov (@ 144) a2)
+(jcall xcons)
+(mov a4 a2)
+(pop a3)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a3 a1)
+152
+(mov (car a1) a1)
+(return)
+144
+(mov (@ 145) a2)
+(jmp xcons)
+145
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(cabne a1 'mlaction 148)
+146
+(pop a1)
+147
+(push a1)
+(jcall c12aaaar)
+(mov (cdr a2) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+148
+(mov a1 a2)
+(pop a1)
+(cabne a2 'mlcontinue_action 150)
+149
+(push a1)
+(jcall c12aaaar)
+(mov (cdr a2) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dddr)
+(jmp ml_appl)
+150
+(push a1)
+(push a1)
+(jcall c12ddaar)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dddr)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 122)
+151
+(push a1)
+(mov (eval (mlval "intersect")) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12a6r)
+(jcall c1addr)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov (eval (mlval "null")) a2)
+(jmp ml_appl)
+105
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 121)
+106
+(mov (car a1) a1)
+(cabne a1 'mlpair 111)
+107
+(pop a1)
+108
+(push a1)
+(jcall c12adar)
+(jcall c1addr)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 110)
+109
+(jcall c12adar)
+(jcall c1dddr)
+(jmp ml_appl)
+111
+(cabne a1 'mllist 114)
+112
+(pop a1)
+113
+(push a1)
+(mov (eval (mlval "for_all")) a2)
+(jcall c1adar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+114
+(cabne a1 'mlprimitive 117)
+115
+(pop a1)
+116
+(mov 't a1)
+(return)
+117
+(cabne a1 'mlprotect 120)
+118
+(pop a1)
+119
+(jcall c12adar)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+120
+(cabne a1 'mlforce 123)
+121
+(pop a1)
+122
+(mov '() a1)
+(return)
+123
+(cabeq a1 'mlfreeze 115)
+124
+(cabeq a1 'mlmatch 115)
+125
+(cabne a1 'mlin 136)
+126
+(pop a1)
+127
+(push a1)
+(jcall c12adar)
+(jcall c1ddddr)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 122)
+128
+(push a1)
+(push a1)
+(push (eval (mlval "intersect")))
+(jcall c12aaaar)
+(push (car a2))
+(mov a1 a3)
+(mov 't a1)
+(mov 'ref a2)
+(jcall xcons)
+(mov a1 a4)
+(mov (cdr a3) a1)
+(jcall c1addr)
+(mov '(mlconst . mlnull) a2)
+(jcall cons)
+(mov a4 a2)
+(jcall xcons)
+(mov 'mlin a2)
+(jcall xcons)
+(pop a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1daar)
+(jcall ml_appl)
+(mov (eval (mlval "null")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 116)
+129
+(mov a1 a3)
+(mov (@ 130) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+131
+(mov a1 a2)
+(jcall c1dddar)
+(mov (car a1) a1)
+(jcall xcons)
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 115)
+132
+(mov (car a1) a1)
+(cabne a1 'mllet 135)
+133
+(pop a1)
+134
+(push a1)
+(mov (eval (mlval "for_all")) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddddr)
+(jmp ml_appl)
+136
+(cabne a1 'mldelay 139)
+137
+(pop a1)
+138
+(jcall c12adar)
+(jcall c1dddr)
+(jmp ml_appl)
+139
+(cabne a1 'mldelayed 142)
+140
+(pop a1)
+141
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(push (car a2))
+(mov (cdr a1) a1)
+(jcall cdrunf)
+(pop a2)
+(jmp ml_appl)
+142
+(cabeq a1 'mlmutable 118)
+143
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mlseq 138)
+(bra 122)
+135
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'mlrec 134)
+(bra 122)
+130
+(push a1)
+(jcall c12daar)
+(push (cdr a2))
+(push a1)
+(mov (eval (mlval "vars_in_pat")) a2)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1daaar)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+110
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+154
+(mov '"is_safe_recursive" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_safe_recursive"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("->" ("ml") ("list" ("string")))
+("->" ("*" ("mlpat") ("ml")) ("bool"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"flat_decl" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"flat_decl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("flat_decl"
+(Value 1 . Forward_value)
+"->"
+("*" ("mlpat") ("ml"))
+("list" ("*" ("mlpat") ("mlmatch_action")))
+))
+(ml_loader '(
+102
+(push a1)
+(mov (car a1) a1)
+(bfcons a1 110)
+103
+(mov (car a1) a1)
+(cabne a1 'constpat 111)
+104
+(mov (& 0) a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+105
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mlconst 109)
+106
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_equal)
+(mov a1 a2)
+(pop a1)
+(btnil a2 108)
+107
+(mov '() a1)
+(return)
+111
+(cabne a1 'pairpat 115)
+112
+(mov (& 0) a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+113
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mlpair 109)
+114
+(push a1)
+(jcall c12adar)
+(jcall c1addr)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12ddar)
+(jcall c1dddr)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jmp ml_appl)
+115
+(cabne a1 'rangepat 148)
+116
+(mov (& 0) a1)
+(jcall c1adar)
+(bfcons a1 110)
+117
+(mov (car a1) a1)
+(cabne a1 'pairpat 121)
+118
+(mov (& 0) a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+119
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mlpair 109)
+120
+(push a1)
+(jcall c12dadar)
+(mov (car a2) a2)
+(jcall c1addr)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12dadar)
+(mov (cdr a2) a2)
+(jcall c1dddr)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jmp ml_appl)
+148
+(mov a1 a2)
+(pop a1)
+(cabne a2 'atompat 109)
+149
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+150
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mlcon 109)
+151
+(push a1)
+(jcall c1ddddr)
+(btcons a1 110)
+152
+(hpxmov a1 '1 a1)
+(bfsymb a1 155)
+153
+(pop a1)
+154
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (car a2) a3)
+(jcall c12adddr)
+(mov a3 a1)
+(jcall ml_eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 131)
+(bra 109)
+155
+(mov a1 a2)
+(pop a1)
+(btfix a2 154)
+(bra 109)
+121
+(cabne a1 'atompat 132)
+122
+(mov (& 0) a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+123
+(mov (car a1) a1)
+(cabne a1 'mlcon 129)
+124
+(mov (& 0) a1)
+(jcall c1ddddr)
+(btcons a1 110)
+125
+(hpxmov a1 '1 a1)
+(bfsymb a1 128)
+126
+(pop a1)
+127
+(push a1)
+(jcall c12dadar)
+(mov (car a2) a3)
+(jcall c12adddr)
+(mov a3 a1)
+(jcall ml_eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 107)
+(bra 109)
+132
+(mov a1 a2)
+(pop a1)
+(cabne a2 'rangepat 109)
+133
+(push a1)
+(jcall c1dadar)
+(mov (car a1) a1)
+(bfcons a1 110)
+134
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'pairpat 109)
+135
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 110)
+136
+(mov (car a1) a1)
+(cabne a1 'mllist 139)
+137
+(mov (& 0) a1)
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(pop a1)
+(bfcons a2 109)
+138
+(push a1)
+(jcall c12dadar)
+(jcall c2adar)
+(jcall c1addr)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12dadar)
+(mov (car a2) a2)
+(mov (cdr a2) a2)
+(mov (cdr a2) a3)
+(jcall c1dddr)
+(mov 'mllist a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jmp ml_appl)
+139
+(mov a1 a2)
+(pop a1)
+(cabne a2 'mlapp 109)
+140
+(push a1)
+(jcall c1addr)
+(bfcons a1 110)
+141
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mlcon 109)
+142
+(push a1)
+(jcall c1daddr)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(btcons a1 110)
+143
+(hpxmov a1 '1 a1)
+(bfcons a1 110)
+144
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Superfluous_constructor 109)
+145
+(push a1)
+(jcall c1dddr)
+(bfcons a1 110)
+146
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'mlpair 109)
+147
+(push a1)
+(jcall c12dadar)
+(jcall c2adar)
+(jcall c1ddddr)
+(mov (car a1) a1)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12dadar)
+(jcall c2ddar)
+(jcall c1ddddr)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "flat_decl")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jmp ml_appl)
+129
+(mov a1 a2)
+(pop a1)
+(cabne a2 'mllist 109)
+130
+(push a1)
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(pop a1)
+(btcons a2 109)
+131
+(mov '() a1)
+(return)
+128
+(mov a1 a2)
+(pop a1)
+(btfix a2 127)
+(bra 109)
+110
+(pop a1)
+(bra 109)
+109
+(mov a1 a2)
+(mov (car a2) a3)
+(mov (cdr a1) a1)
+(mov 'mlaction a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov '() a2)
+(jmp cons)
+108
+(mov a1 a2)
+(mov (car a2) a3)
+(mov (cdr a1) a1)
+(mov 'mlaction a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov '() a2)
+(jmp cons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+156
+(mov '"flat_decl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("flat_decl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("mlpat") ("ml"))
+("list" ("*" ("mlpat") ("mlmatch_action")))
+))
+(ml_loader '(
+102
+(bfcons a1 110)
+103
+(mov a1 a4)
+(mov a1 a2)
+(jcall xcons)
+(mov a1 a3)
+(mov (@ 104) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a3 a1)
+(mov a4 a2)
+(jcall xcons)
+109
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(jmp ml_appl)
+110
+(mov '(mlconst . mlnull) a1)
+(mov (eval (mlval "wildpat")) a2)
+(jmp xcons)
+104
+(push a1)
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(pop a1)
+(bfcons a2 108)
+105
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+106
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+107
+(mov a1 a3)
+(mov (& bp -1) a2)
+(mov (car a2) a2)
+(jcall c1aadr)
+(jcall xcons)
+(mov 'pairpat a2)
+(jcall xcons)
+(mov '((0)) a2)
+(jcall cons)
+(mov 'rangepat a2)
+(jcall xcons)
+(mov a1 a4)
+(mov a3 a1)
+(mov (& bp -1) a2)
+(mov (cdr a2) a2)
+(jcall c1dadr)
+(jcall xcons)
+(mov 'mlpair a2)
+(jcall xcons)
+(mov a4 a2)
+(jmp xcons)
+108
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (eval (mlval "rev")) a2)
+(jcall cons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+111
+(mov '"ml_binarize" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("ml_binarize"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("*" ("mlpat") ("ml")))
+("*" ("mlpat") ("ml"))
+))
+(ml_loader '(
+110
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bffix a2 112)
+111
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov '() a2)
+(jcall xcons)
+(mov 'mlimmediate a2)
+(jmp xcons)
+112
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov 't a2)
+(jcall xcons)
+(mov 'mlimmediate a2)
+(jmp xcons)
+101
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bffix a2 103)
+102
+(mov (cdr a1) a1)
+(mov 'mlconst a2)
+(jmp xcons)
+103
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+104
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "inv_global_type")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+105
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(mov (eval (mlval "user_first_stamp")) a1)
+(mov (cdr a1) a1)
+(mov a2 a3)
+(cnble a1 a3 108)
+106
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov 'mlsystyp a2)
+(jcall xcons)
+107
+(mov 'mlconst a2)
+(jcall xcons)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(mov (eval (mlval "map")) a2)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov 'mllist a2)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov 'mlpair a2)
+(jmp xcons)
+108
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov 'mltyp a2)
+(jcall xcons)
+(bra 107)
+(eval (mlentry))
+(mov a1 a2)
+(jcall xcons)
+(mov a1 a3)
+(mov (@ 101) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a3 a1)
+109
+(mov (@ 110) a2)
+(jcall xcons)
+113
+(mov '"mml_for_gtype" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("mml_for_gtype"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("gtype")
+("ml")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"clean_pat" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"clean_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("clean_pat"
+(Value 1 . Forward_value)
+"->"
+("mlpat")
+("mlpat")
+))
+(ml_loader '(
+102
+(bfcons a1 114)
+103
+(push a1)
+(mov (car a1) a1)
+(cabne a1 'delaypat 106)
+104
+(pop a1)
+105
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "clean_pat")) a2)
+(jmp ml_appl)
+106
+(cabne a1 'synpat 109)
+107
+(pop a1)
+108
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "clean_pat")) a2)
+(jmp ml_appl)
+109
+(cabne a1 'mutablepat 112)
+110
+(pop a1)
+111
+(mov (cdr a1) a1)
+(mov (eval (mlval "clean_pat")) a2)
+(jmp ml_appl)
+112
+(cabeq a1 'lazypat 110)
+113
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'occpat 108)
+114
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+115
+(mov '"clean_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("clean_pat"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("mlpat")
+("mlpat")
+))
+(ml_loader '(
+145
+(mov (@ 146) a2)
+(mov (@ 150) a3)
+(jmp tryn)
+150
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+146
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfsymb a2 149)
+147
+(push a1)
+(mov (cdr a1) a2)
+(jcall c1aaar)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cabne a2 a3 149)
+148
+(mov '() a1)
+(return)
+149
+(mov (cdr a1) a1)
+(jmp raise)
+102
+(push a1)
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(mov (eval (mlval "clean_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "clean_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(bfcons a2 143)
+103
+(push a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(bfcons a1 111)
+104
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'constpat 122)
+105
+(push a1)
+(jcall c1aadr)
+(cabne a1 'constpat 110)
+106
+(pop a1)
+107
+(push a1)
+(jcall c12dadr)
+(jcall c1dddr)
+(jcall ml_equal)
+(mov a1 a2)
+(pop a1)
+(btnil a2 109)
+108
+(mov 't a1)
+(return)
+143
+(mov 't a1)
+(return)
+122
+(push a1)
+(jcall c1aadr)
+(cabeq a1 'constpat 111)
+123
+(cabne a1 'atompat 126)
+124
+(mov (& 0) a1)
+(jcall c12addr)
+(pop a1)
+(cabne a2 'atompat 112)
+125
+(push a1)
+(jcall c12dadr)
+(mov (car a2) a3)
+(jcall c12adddr)
+(mov a3 a1)
+(jcall ml_eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 108)
+(bra 112)
+126
+(cabne a1 'pairpat 131)
+127
+(mov (& 0) a1)
+(jcall c12addr)
+(pop a1)
+(cabne a2 'pairpat 112)
+128
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov (cdr a2) a3)
+(jcall c12adadr)
+(jcall c1ddadr)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 130)
+129
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov (cdr a2) a3)
+(jcall c12adddr)
+(jcall c1ddddr)
+(jcall xcons)
+(mov a3 a2)
+(jmp ml_appl)
+131
+(cabne a1 'rangepat 135)
+132
+(mov (& 0) a1)
+(jcall c12addr)
+(pop a1)
+(cabne a2 'rangepat 112)
+133
+(push a1)
+(jcall c12ddadr)
+(mov (car a2) a2)
+(jcall c1ddddr)
+(mov (car a1) a1)
+(jcall ml_equal)
+(mov a1 a2)
+(pop a1)
+(btnil a2 112)
+134
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov (cdr a2) a3)
+(jcall c12adadr)
+(jcall c1adddr)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 108)
+(bra 112)
+135
+(cabne a1 'recordpat 138)
+136
+(mov (& 0) a1)
+(jcall c12addr)
+(pop a1)
+(cabne a2 'recordpat 112)
+137
+(push a1)
+(mov (eval (mlval "for_all")) a2)
+(jcall c1daar)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12dadr)
+(jcall c1dddr)
+(jcall xcons)
+(mov (eval (mlval "combine")) a2)
+(jcall ml_appl)
+(pop a2)
+(jmp ml_appl)
+138
+(cabeq a1 'orpat 117)
+139
+(mov a1 a2)
+(pop a1)
+(cabne a2 'dynpat 121)
+140
+(push a1)
+(jcall c12addr)
+(pop a1)
+(cabne a2 'dynpat 112)
+141
+(push a1)
+(jcall c12adddr)
+(jcall c1adadr)
+(jcall xcons)
+(mov (eval (mlval "ge_gtype")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 130)
+142
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov (cdr a2) a3)
+(jcall c12ddadr)
+(jcall c1ddddr)
+(jcall xcons)
+(mov a3 a2)
+(jmp ml_appl)
+130
+(mov '() a1)
+(return)
+110
+(cabne a1 'atompat 113)
+111
+(pop a1)
+112
+(jcall c1aaar)
+(jmp raise)
+113
+(cabeq a1 'pairpat 111)
+114
+(cabeq a1 'rangepat 111)
+115
+(cabeq a1 'recordpat 111)
+116
+(cabne a1 'orpat 120)
+117
+(pop a1)
+118
+(push a1)
+(mov (eval (mlval "exists")) a3)
+(mov (@ 119) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dadr)
+(jmp ml_appl)
+120
+(mov a1 a2)
+(pop a1)
+(cabeq a2 'dynpat 112)
+121
+(mov '"ge_pat" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+119
+(jcall c12aaar)
+(mov (cdr a2) a3)
+(mov (cdr a1) a2)
+(jcall c1ddar)
+(jcall xcons)
+(mov a3 a2)
+(jmp ml_appl)
+109
+(jcall c1aaar)
+(jmp raise)
+(eval (mlentry))
+(mov '"no" a1)
+(jcall ml_safe_atom)
+101
+(mov a1 a3)
+(mov a1 a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a4)
+(mov a1 a2)
+(mov (cdr a2) a3)
+(mov (@ 102) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a4 a1)
+144
+(mov (@ 145) a2)
+(jcall xcons)
+151
+(mov '"ge_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("ge_pat"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("mlpat") ("mlpat"))
+("bool")
+))
+(ml_iappl load_global_types
+ '(#["exc" 0 () (0 1 2 3 4 5) (CExtension_variant . #[("pat_unification") () () (("pat_unification" #[1 Constant_constructor Generative ()] "exc"))])]
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"pat_unification" a1)
+(jcall ml_safe_atom)
+101
+(mov '"%C_pat_unification" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("%C_pat_unification"
+(Value 1 Ordinary_value . Unknown_value)
+. "a"
+))
+(ml_iappl load_global_valtype
+ '("pat_unification"
+#[1 Constant_constructor Generative ()]
+"exc"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"unify_pat" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"unify_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("unify_pat"
+(Value 1 . Forward_value)
+"->"
+("*" ("mlpat") ("mlpat"))
+("mlpat")
+))
+(ml_loader '(
+102
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(bfcons a2 182)
+103
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfcons a2 181)
+104
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'delaypat 106)
+105
+(jcall c12ddar)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jmp ml_appl)
+182
+(mov a1 a2)
+(mov (cdr a2) a3)
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov 'synpat a2)
+(jmp xcons)
+181
+(mov a1 a2)
+(mov (car a2) a3)
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov 'synpat a2)
+(jmp xcons)
+106
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(cabne a1 'delaypat 109)
+107
+(pop a1)
+108
+(jcall c12dddr)
+(mov (car a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jmp ml_appl)
+109
+(mov a1 a2)
+(pop a1)
+(cabne a2 'synpat 111)
+110
+(push a1)
+(jcall c12addr)
+(mov (car a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov a1 a3)
+(pop a1)
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov 'synpat a2)
+(jmp xcons)
+111
+(push a1)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(cabne a1 'synpat 114)
+112
+(pop a1)
+113
+(push a1)
+(jcall c12adar)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov a1 a3)
+(pop a1)
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov 'synpat a2)
+(jmp xcons)
+114
+(mov a1 a2)
+(pop a1)
+(cabne a2 'occpat 116)
+115
+(push a1)
+(jcall c12adar)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddar)
+(jcall xcons)
+(mov 'occpat a2)
+(jmp xcons)
+116
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'occpat 118)
+117
+(push a1)
+(jcall c12addr)
+(mov (car a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dddr)
+(jcall xcons)
+(mov 'occpat a2)
+(jmp xcons)
+118
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'lazypat 120)
+119
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov 'lazypat a2)
+(jmp xcons)
+120
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'lazypat 122)
+121
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov (car a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov 'lazypat a2)
+(jmp xcons)
+122
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'mutablepat 124)
+123
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov 'mutablepat a2)
+(jmp xcons)
+124
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'mutablepat 126)
+125
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov (car a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov 'mutablepat a2)
+(jmp xcons)
+126
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'orpat 147)
+127
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+128
+(push a1)
+(push a1)
+(mov (eval (mlval "list_it")) a3)
+(mov (@ 129) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+142
+(mov (& bp -1) a1)
+(bfcons a1 146)
+143
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfcons a2 145)
+144
+(mov 'orpat a2)
+(jmp xcons)
+147
+(push a1)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(cabne a1 'orpat 155)
+148
+(pop a1)
+149
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+150
+(push a1)
+(push a1)
+(mov (eval (mlval "list_it")) a3)
+(mov (@ 151) a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(bra 142)
+155
+(cabne a1 'constpat 159)
+156
+(mov (& 0) a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'constpat 146)
+157
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_equal)
+(mov a1 a2)
+(pop a1)
+(btnil a2 146)
+158
+(mov (cdr a1) a1)
+(return)
+159
+(cabne a1 'atompat 162)
+160
+(mov (& 0) a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'atompat 146)
+161
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (car a2) a3)
+(jcall c12addr)
+(mov a3 a1)
+(jcall ml_eqstring)
+(mov a1 a2)
+(pop a1)
+(bfnil a2 158)
+(bra 146)
+162
+(cabne a1 'pairpat 165)
+163
+(mov (& 0) a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'pairpat 146)
+164
+(push a1)
+(jcall c12adar)
+(jcall c1addr)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(jcall c12ddar)
+(jcall c1dddr)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov 'pairpat a2)
+(jmp xcons)
+165
+(cabne a1 'rangepat 173)
+166
+(mov (& 0) a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'rangepat 146)
+167
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+168
+(push a1)
+(jcall c12adar)
+(jcall c1addr)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(push a1)
+(mov (eval (mlval "intersect")) a2)
+(jcall c1addar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1adddr)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+169
+(mov (& bp -1) a1)
+(cabne a1 '() 171)
+170
+(mov (eval (mlval "%C_pat_unification")) a1)
+(jmp raise)
+173
+(mov a1 a2)
+(pop a1)
+(cabne a2 'recordpat 176)
+174
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'recordpat 146)
+175
+(push a1)
+(mov (eval (mlval "map")) a2)
+(mov (eval (mlval "unify_pat")) a1)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "combine")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall ml_appl)
+(mov 'recordpat a2)
+(jmp xcons)
+176
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cabne a2 'dynpat 146)
+177
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+178
+(push a1)
+(jcall c12addr)
+(jcall c1adar)
+(jcall xcons)
+(mov (eval (mlval "unify_gty")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+179
+(push a1)
+(mov (& bp -1) a2)
+(mov (car a2) a2)
+(pop a1)
+(btnil a2 146)
+180
+(mov (& bp -1) a2)
+(push (cdr a2))
+(jcall c12ddar)
+(jcall c1dddr)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov 'dynpat a2)
+(jmp xcons)
+171
+(mov (& bp -1) a1)
+172
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push a1)
+(mov (eval (mlval "union")) a2)
+(jcall c1dddar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddddr)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov 'rangepat a2)
+(jmp xcons)
+151
+(mov (@ 152) a2)
+(jmp xcons)
+152
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+153
+(mov (@ 132) a2)
+(mov (@ 154) a3)
+(jmp tryn)
+154
+(push a1)
+(jcall c12aaar)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+(bra 137)
+146
+(mov (eval (mlval "%C_pat_unification")) a1)
+(jmp raise)
+145
+(mov (car a1) a1)
+(return)
+129
+(mov (@ 130) a2)
+(jmp xcons)
+130
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+131
+(mov (@ 132) a2)
+(mov (@ 136) a3)
+(jmp tryn)
+136
+(push a1)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1daar)
+(jcall xcons)
+(mov (eval (mlval "unify_pat")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+137
+(mov a1 a2)
+(mov (& bp -1) a1)
+(jcall xcons)
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 141)
+138
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'orpat 140)
+139
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jmp ml_appl)
+141
+(pop a1)
+(bra 140)
+140
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+132
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfsymb a2 135)
+133
+(push a1)
+(mov (cdr a1) a2)
+(mov (eval (mlval "%C_pat_unification")) a1)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cabne a2 a3 135)
+134
+(push a1)
+(mov '"discarded pattern in multiple pattern" a1)
+(mov (eval (mlval "warning")) a2)
+(jcall ml_appl)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(return)
+135
+(mov (cdr a1) a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+183
+(mov '"unify_pat" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("unify_pat"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("mlpat") ("mlpat"))
+("mlpat")
+))
+(file_loaded "../lo/ml.lo")

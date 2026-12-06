@@ -1,0 +1,325 @@
+\chapter{Lexical conventions of CAML}
+\label{lexemes}
+\paragraph\ 
+
+\noindent
+\begin{bf}
+Beware:
+\end{bf}
+
+\noindent
+\verb"--" All Caml lexical units are sequences of {\em up to 256 characters}.
+
+
+\section{Idents}
+\paragraph\ 
+
+Identifiers are names used to denote values, types and
+exceptions.
+Identifiers belong to the lexical class \syncat{Ident}.
+
+ Identifiers are sequences of letters and digits,
+and the characters ``\verb"_"'' and  ``\verb"'"'',
+starting with a letter. Lower and upper case letters are distinct.
+Like all lexical units, an identifier can not be longer than 256 characters.
+
+Thus \verb"x'2", \verb"don't_be_silly" and
+\verb"substitute_double_'_by_single_'" are perfectly legal identifiers.
+
+ Some identifiers may be legal as well, but not available to the user
+ since they are reserved keywords, as for example \kwd{let} or \kwd{match}.
+
+\noindent
+\begin{bf}
+Beware:
+\end{bf}
+
+\noindent
+\verb"--" The empty list \kwd{[]} symbol is also an identifier.
+
+\noindent
+\verb"--" Type variables are identifiers preceded by a quote character
+ ``\verb"'"'', e.g.: \verb"'a".
+
+\section{Infixes}
+\paragraph\ 
+
+Infixes are special identifiers which may appear only at some predefined
+place in the syntax of CAML phrases, namely {\em between} two syntactic
+elements (like \kwd{+} in \verb"1 + 2").
+
+ \syncat{Infix} is a dynamic lexical unit, the user can add or delete infixes,
+using pragmas or directives \kwd{infix} and \kwd{uninfix} which set on or off
+the infix status of an identifier.
+
+\begin{caml}
+#infix UNION;;
+#pragma infix "UNION";;
+\end{caml}
+\index{infix}
+\index{\verb"#infix"}
+\index{uninfix}
+\index{\verb"#uninfix"}
+
+The action of these commands is taken into account in the phrase
+following their execution.  Each \kwd{Infix} becomes an \kwd{Ident} when
+preceded by the keyword \kwd{prefix}, as for example in
+ ``\verb~prefix o~''.
+
+Finally, the following keywords can also be used as identifiers
+using the keyword \kwd{prefix}: \kwd{*}, \kwd{/},
+\kwd{+}, \kwd{-}, \kwd{::}, \kwd{@}, \kwd{\tt{\^{}}}
+\kwd{not}, \kwd{\&}, \kwd{or}, \kwd{:=},
+\kwd{->} \kwd{<=}, \kwd{=}, \kwd{>=}, \kwd{<}, \kwd{<>}, \kwd{==},
+\kwd{>}, \kwd{!}.
+
+The list of the identifiers (or symbol) currently having an infix status
+ is given by the function:
+\begin{caml_primitive}
+caml_infixes
+\end{caml_primitive}
+\begin{caml_example}
+caml_infixes();;
+\end{caml_example}
+
+\section{Booleans}
+\paragraph\ 
+
+The lexical class \syncat{Bool} has two elements: the two sequences
+ of characters \verb"true" and \verb"false", which
+are by the way keywords of the language.
+
+\section{Numbers}
+\paragraph\ 
+
+\noindent
+\begin{bf}
+Beware:
+\end{bf}
+
+\noindent
+\verb"--" Spaces {\em are not} allowed inside any numerical lexical units.
+
+\subsection{Integers}
+\paragraph\ 
+
+The lexical class \syncat{Int} is the set of decimal representation of
+ ``small'' integers
+which must belong to the range \verb"-32767", \verb"+32767", as opposed
+to ``big nums'' which can be almost arbitrary large.
+
+ Integers start with a sharp character \kwd{\#}
+optionally followed by \kwd{+} or \kwd{-},
+followed by a sequence of digits:
+
+\syncat{Int} {\affect}  \kwd{\#} $[$ \syncat{sign} $]$ \syncat{digits}
+
+\syncat{sign} {\affect}  \kwd{-} {\gramor} \kwd{+}
+
+\syncat{digits} {\affect}  \syncat{d}\upplus
+
+\syncat{d} {\affect}  0 {\gramor} 1 {\gramor} 2 {\gramor} 3 {\gramor} 4 {\gramor} 5 {\gramor} 6 {\gramor} 7 {\gramor} 8 {\gramor} 9
+
+\begin{caml_example}
+#-1;;
+(* #32768 is out of range *)
+#32768;;
+\end{caml_example}
+
+\subsection{Floating numbers}
+\paragraph\ 
+
+The lexical class \syncat{Float} is the set of decimal representation of  ``floating point'' numbers.
+
+They start with a sharp character \kwd{\#}
+optionally followed by \kwd{+} or \kwd{-},
+followed by a sequence of digits, followed by a dot \kwd{.} and a non empty
+sequence of digits, optionally followed by an exponant.
+
+An exponant is an \kwd{e} character optionally followed by \kwd{+} or
+\kwd{-} and followed by a non empty sequence of digits.
+\paragraph\ 
+
+\syncat{Float} {\affect} \kwd{\#} $[$ \syncat{sign} $]$ \syncat{digits} \kwd{.} \syncat{digits} $[$ \syncat{exponant} $]$
+
+\syncat{exponant} {\affect} \kwd{e} $[$ \syncat{sign} $]$ \syncat{digits}
+
+\syncat{sign} {\affect} \kwd{-} {\gramor} \kwd{+}
+
+\syncat{digits} {\affect} \syncat{d}\upplus
+
+For example:
+\begin{caml_example}
+#+1.1;;
+#-1.2e-1;;
+\end{caml_example}
+
+\subsection{Nums}
+\paragraph\ 
+
+The lexical class \syncat{Num}: these are the deciaml representation
+ of numbers which are arbitrarily long
+ sequences of digits (up to 256 characters).
+
+\syncat{Num} {\affect} \syncat{digits} $[$ \kwd{.} \syncat{digits} $[$ \syncat{exponant} $]$ $]$
+
+\syncat{exponant} {\affect} \kwd{e} $[$\syncat{sign}$]$ \syncat{digits}
+
+\syncat{sign} {\affect} \kwd{-} {\gramor} \kwd{+}
+
+\syncat{digits} {\affect} \syncat{d}\upplus
+
+
+\begin{caml_example}
+1;;
+111111111111111111111111111111;;
+1.2e-3;;
+(* In the following + is parsed as the binary
+   operation over numbers, hence the syntax error *)
++1.2e-3;;
+\end{caml_example}
+
+Notice that the rational numbers do not belong to a special lexical class: they are just
+parsed as a division of two numbers and printed alike:
+
+\begin{caml_example}
+1/2;;
+\end{caml_example}
+
+\section{Strings}
+\paragraph\ 
+
+The lexical class \syncat{String}: strings are sequences of ASCII characters enclosed
+between double quote symbols \kwd{"}\index{\verb|"|},
+for example  \verb~"Voici une chaine"~.
+
+Inside strings,  the character ``\verb"\"'', named the {\em escape}
+character, has a special meaning:  the sequence
+\index{\verb"\\"}\index{\verb"\n"}\index{\verb"\r"}\index{\verb"\t"}
+\index{\verb"\b"}\index{\verb"\f"}
+\begin{itemize}
+\item ``\verb~\\~''  is interpreted as the back-slash character.
+\item ``\verb~\"~''  is interpreted as the doublequote character.
+\item ``\verb~\n~''  is interpreted as the line-feed character\index{line-feed}.
+\item ``\verb~\r~''  is interpreted as an end  of line\index{end of line}.
+\item ``\verb~\t~''  is interpreted as the tab character\index{tab}.
+\item ``\verb~\f~''  is interpreted as the form-feed character\index{form-feed}.
+\item ``\verb~\r~''  is interpreted as a carriage return\index{carriage return}.
+\item ``\verb~\b~''  is interpreted as a back space\index{backspace}.
+\item ``\verb~\c~''   where c is a line-feed character is ignored: this is
+used to continue a string which may then spread onto several lines. In
+addition all spaces after the line-feed are ignored.
+\item ``\verb~\c~''   where c is another character is finally interpreted as c.
+\end{itemize}
+Notice that the CAML system expands some of these special escapes when
+printing:
+\begin{caml_example}
+"\"";;
+"This chain : - has no line-feed in it \
+              - nor extra spaces!";;
+"\a";;
+\end{caml_example}
+
+\section{Comments}
+\index{Comments}
+\index{\verb"(*"}
+\index{\verb"*)"}
+\index{\verb"%"}
+\paragraph\ 
+
+\subsection{Nested comments}
+\paragraph\ 
+
+Roughly speaking, comments are arbitrary sequences of characters enclosed by the two 
+specialised parentheses \lxm{(*} and \lxm{*)}.
+
+As a matter of fact comments may be nested, and you may then put comments
+inside comments. This ensure the possibility to ignore as a comment
+an already commented CAML program.
+
+\noindent
+\begin{bf}
+Beware:
+\end{bf}
+
+\noindent
+\verb"--" inside comments lexical analysis is performed: thus strings are
+properly skipped, even in:
+\begin{caml_example}
+(****************** Obsolete Code
+
+(* This is a comment inside a comment *)
+let caml_ends_comments =
+    "a string may contain *), comments are continued";; 
+
+(* although the preceding string contained "*)",
+   this string was correctly skipped *)
+
+(* (* The sequence of character *) is also skipped
+   inside concrete syntax quotations *)
+let caml_mult_operator = <:CAML:Expr<(prefix *)>>;; 
+
+End of obsolete Code ****************************)
+
+1;;
+\end{caml_example}
+
+\verb"--" Nevertheless, there exists some very particular CAML programs
+ which are not treated as a comment when enclosed between comments.
+ For instance:
+
+\begin{caml_example}
+let multiply = (prefix *);;
+\end{caml_example}
+
+is a perfectly correct CAML program which belongs to this class, since
+\verb"*)" would fool the lexical analyser which would consider it as an end
+of comments.
+
+\begin{caml_example}
+(**** Obsolete
+ let multiply = (prefix *);;****)
+1;;
+\end{caml_example}
+
+Another class of programs of this nasty family can be written using
+ user's defined grammars which could enclose between their particular
+ strings the fatal sequences of characters \verb"(*" or \verb"*)" or
+ between their particular comments the sequence \verb">>".
+
+\verb"--" Another point to notice is that comments {\em must always end}:
+they are never implicitely closed, even at the end of a file:
+
+\begin{caml_example}
+(*
+1;;
+\end{caml_example}
+
+\subsection{Simple comments}
+\paragraph\ 
+
+These are arbitrary sequence of characters starting and ending
+with the character \verb"%":
+
+\begin{caml_example}
+% In CAML the string delimitor is " %
+1;;
+\end{caml_example}
+
+Inside this kind of comments no analysis is done at all, hence the
+\verb|"| is skipped properly. The major drawback of these comments is the
+impossibility to add (or remove) comments around an entire program, without
+some rewriting of the program. Hence these comments should be limited to very
+particular uses, such as the example above \ldots
+
+\section{Lexical conventions in grammars}
+\index{Lexical conventions in grammars}
+\paragraph\ 
+
+Grammars can inherit automatically any of the lexical classes of CAML. It
+suffices to cite the name of a class in the left-hand part of a grammar rule
+to get it available in the parser.
+
+In addition, one may change the delimitors of the class \syncat{String}, and
+define particular comments which will be an alias of the CAML ``simple''
+comments, by precising a single character to start and end comments.

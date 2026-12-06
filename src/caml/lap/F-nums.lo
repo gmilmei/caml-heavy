@@ -1,0 +1,11 @@
+(loader '((fentry ml_= subr2)
+          (entry ml_= subr2)
+          (mov (cvalq ml_eq_num_args) a4)
+          (mov a1 (car a4))
+          (mov a2 (cdr a4))
+          (mov a4 a1)
+          (mov (eval (mlsys "sys_eq_num")) a2)
+          (mov (cdr a2) a2)
+          (bri a2)
+          (end)))
+ 

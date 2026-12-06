@@ -1,0 +1,6308 @@
+\chapter{Basic values and basic data types}
+\index{Concrete data types}
+\index{Data types}
+\index{Types}
+\index{Basic data types}
+
+\begin{bf}
+Convention:
+\end{bf}
+
+In this manual, the symbol $\clubsuit$ in the left margin of the page,
+ will indicate a function (or set of functions) provided by the 
+CAML system. These functions are listed in the index, and separately
+with their type in the glossary.
+
+\section{Types and values}
+\paragraph\ 
+Since CAML is strongly typed (i.e. every legal phrase has a type), the 
+description of the values of the language is very close to the one
+ of the types.
+
+In CAML values are built using very few concepts:
+\begin{itemize}
+\item {\bf Built-in} values, such as strings or integers.
+\item {\bf Definable} data types : these are means to define new values which
+are elements of new types, introduced by a {\em type declaration}.
+Definable data types fall into two distinct categories:
+ \begin{enumerate}
+   \item {\bf Sums}, from the mathematical notion of ``disjoint union'':
+the disjoint union of two sets A and B is the set C
+(classically named A + B) of all the elements belonging
+ either to A or to B, marked with a tag indicating whether they come from
+A or B.
+   \item {\bf Products}, from the mathematical notion of ``cartesian product'':
+the cartesian product of two sets A and B is the set C  (classically
+named A $\times$ B) of all the pairs whose first
+component is an element of A and second component an element of B.
+ \end{enumerate}
+\end{itemize}
+
+As for values, types may be either
+
+\begin{enumerate}
+\item {\bf Built-in} types (such as \verb"string" or
+\verb"int").
+\item {\bf Defined} types (such as \verb"list").
+\end{enumerate}
+
+In short:
+\begin{itemize}
+\item Values are built using predefined constants or {\bf constructors}
+\item Types are similarly built using predefined {\em type} constants or
+{\em type} constructors.
+\item New type constants and constructors are declared and these declarations
+introduce new {\em value} constructors associated with the new type.
+\end{itemize}
+
+\subsection{Value Constructors}
+\index{Constructors}
+\paragraph\ 
+
+Sum type declarations introduce new values, bound to identifiers of a special kind:
+the {\em constructors} (the word ``constructor'' being intended to be a shorthand
+for ``constructor of values'').
+
+ These constructors may be {\bf constants} or {\bf injections} from a given
+type to the type being defined,
+and in the latter case they possess a functional type (one calls them 
+``functional'' constructors).
+
+Let us give some examples of types predefined in CAML:
+\begin{itemize}
+ \item The classical type of boolean values contains only two constants 
+\verb"true" and \verb"false": thus it may be defined as
+\begin{verbatim}
+type bool = true | false;;
+\end{verbatim}
+  This phrase declares the two new constant values \verb"true"
+ and \verb"false",
+ which are the two constant constructors of the new defined type \verb"bool".
+The meaning of the above type declaration is exactly that every value
+belonging to the type \verb"bool" must be either \verb"true" or \verb"false".
+Thus the symbol \kwd{|} may be read as \verb"or".
+
+In the mathematical sense, we have \verb"bool = {true} + {false}":
+ the set \verb"bool" is the disjoint union
+of the two singleton sets \verb"{true}" and \verb"{false}".
+
+ \item An enumerated set may be defined with a type declaration, listing all
+the elements of the set, and thus introducing these elements in the language
+as new constant constructors.
+
+ \item The predefined type \verb"unit" which possesses only one element
+denoted by ``\verb"()"'' could be defined as:
+\begin{verbatim}
+type unit = ();;
+\end{verbatim}
+which defines its single element as a new constant value of the language.
+
+ \item Integer values may be seen as an infinite enumerated set: it is
+the infinite sum of the singleton sets
+\verb"{0}", \verb"{1}", \verb"{2}", \verb"{3}", \ldots, as suggested by
+ \begin{verbatim}
+  type int = 0 | 1 | 2 | 3 | .... | -1 | -2 | ....;;
+ \end{verbatim}
+  This declares an infinite number of constant constructors, i.e.
+ exactly all integer values (but, since it is impossible to declare
+ infinitely many constants in practice, the type \verb"int" must be predefined).
+
+  \item In the same vein, string values may also be seen as an infinite sum of singleton sets
+(all the sets \verb"{s}" where \verb"s" ranges on all the legal strings of
+the language (every finite sequence of characters enclosed by doublequotes
+\verb|""|)).
+
+  \item Let us write a ``real'' type definition:
+\begin{verbatim}
+type variable = Variable of string;;
+\end{verbatim}
+In this case we define a new type ``\verb"variable"'', together with
+ a new functional constructor ``\verb"Variable"'',
+ which injects string values into the new type \verb"variable":
+\verb|Variable "x"| belongs to the type \verb"variable".
+
+This is used to distinguish between data types which are semantically
+ identical (i.e. contain the same set of values, as the type \verb"variable" 
+and the predefined type \verb"string") but must not be identified
+ for the sake of clarity (and safety) of the programs manipulating
+ values of such isomorphic types.
+
+ \item Basic cartesian product is defined in CAML: elements of
+type \verb"t1 * t2" are pairs of values of type \verb"t1" and \verb"t2":
+\begin{verbatim}
+#(1,true);;
+(1,true) : (num * bool)
+\end{verbatim}
+\end{itemize}
+
+
+\subsection{Type constructors}
+\index{Type constructors}
+\paragraph\ 
+ Types are built using constructors as well, which may be either constant 
+(as predefined types \verb"string" or \verb"num") or functional.
+ For example \verb"list" is such a functional type constructor,
+since from type argument \verb"string" it builds the type \verb"string list"
+and from type argument \verb"bool" the type \verb"bool list".
+Do not be confused by the fact that the constructor \verb"list" is postfixed.
+It constructs types in the same way as the constructor \verb"Variable"
+from our previous type definition
+builds values:
+\verb"bool list" is strictly analogous to \verb|Variable "foo"|, except that
+a type is built instead of a value.
+
+The predefined type constructor ``\verb"*"'' has two type variables as
+arguments, since it builds (the type of) the cartesian product of two types.
+
+Type constructors may have as many arguments as desired.
+
+\section{Sum Types}
+\index{Sum Types}
+
+\subsection{Simple examples}
+\paragraph\ 
+
+First we define the type of string lists: a list may be either empty
+(then we denote it with the constant constructor \verb"Empty") or a pair of
+its first element in front of another list (then we denote it with the
+functional constructor \verb"Add"):
+\begin{verbatim}
+#type string_list = Empty | Add of (string * string_list);;
+Type string_list defined
+     Empty : string_list
+   | Add : (string * string_list -> string_list)
+\end{verbatim}
+
+\begin{verbatim}
+#let l = Empty;;
+Value l = Empty : string_list
+
+#Add ("toto",Add ("tata",l));;
+(Add ("toto",(Add ("tata",Empty)))) : string_list
+\end{verbatim}
+
+The drawback of the type \verb"string_list" is that we cannot reuse it for 
+another kind of list: we ought to define another
+type to get list of integers, or list of whatever.
+In fact, it is possible to define a {\em polymorphic} type list which will
+ provide us with completely general list constructors.
+
+ When a 
+functional {\em type} constructor is defined it takes as argument a {\em type}
+ variable.
+Such a type variable is denoted by an identifier (element of the lexical class
+ \syncat{Ident}) preceded by a \kwd{'} symbol to distinguish it from ordinary
+constant type names. For instance the empty list will have type \verb"t list"
+for every type \verb"t", which will be written \verb"'t list".
+
+\begin{verbatim}
+#type 't List = Empty | Add of 't * 't List;;
+Type List defined
+     Empty : 'a List
+   | Add : ('a * 'a List -> 'a List)
+\end{verbatim}
+
+Now we have:
+\begin{verbatim}
+#Empty;;
+Empty : 'a List
+
+#Add (1,Empty);;
+(Add (1,Empty)) : num List
+
+#Add ("oui",Empty);;
+(Add ("oui",Empty)) : string List
+\end{verbatim}
+
+\subsection{Pattern matching}
+\index{Pattern matching}
+\paragraph\ 
+
+Constructors have the important property that they allow {\em pattern matching} on
+values of their types. Pattern matching is a kind of switch among
+ different cases
+according to an argument value. For instance using the (implicit) constructor
+\verb"1", you may write the following function which will decide whether its
+argument is in fact the constructor \verb"1":
+\begin{verbatim}
+#let is_one = function 1 -> true | x -> false;;
+Value is_one = <fun> : (num -> bool)
+\end{verbatim}
+
+Cases of matches are clauses \syncat{pattern} \kwd{->} \syncat{expression}.
+\begin{itemize}
+\item The value of
+\syncat{expression} is returned if the corresponding clause is selected.
+\item If
+\syncat{pattern} is reduced to a variable (such as \verb"x" in the 
+preceding example) then every value of the type matches the corresponding
+pattern.
+\item Patterns of clauses are tried in the order of presentation. Thus
+permutation of clauses generally affects the semantics:
+\verb"is_one" is equivalent to
+\begin{verbatim}
+#let is_one x = if x = 1 then true else false;;
+Value is_one = <fun> : (num -> bool)
+\end{verbatim}
+but if we change the order of the clauses:
+\index{Unused match case}
+\begin{verbatim}
+#let is_one = function x -> false | 1 -> true;;
+Warning: 1 unused match case in this phrase
+Value is_one = <fun> : (num -> bool)
+\end{verbatim}
+the function will always return \verb"false" since every value of type
+\verb"num" matches the first pattern \verb"x". 
+ Thus the second clause will never be tried, hence the system warning.
+
+\item Moreover pattern matching is {\em specific} to constructors and variables. You {\em cannot match with computed values as patterns}.
+\end{itemize}
+Consider:
+\begin{verbatim}
+#let int_one = 1;;
+Value int_one = 1 : num
+
+#let is_one = function int_one -> true | x -> false;;
+Warning: 1 unused match case in this phrase
+Value is_one = <fun> : ('a -> bool)
+\end{verbatim}
+This function will allways return \verb"true", since \verb"int_one" is not a
+declared constructor (either explicitly in a type definition, or implicitly
+as one of the basic constant values of the language). It is then understood by the
+system as a variable, distinct from the global one with the same name
+which is bound to the value 1,
+and again all values of type \verb"num"
+match the first clause.
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" To prevent such mistakes it is a good habit to use
+capitalized identifiers for constructors and labels, and lower case identifiers
+for variables.
+
+In addition to constructors and variables, the
+special symbol \kwd{\_} (\verb"wildcard") may appear in patterns: it stands for ``whatever''.
+The function \verb"is_one" may then be rewritten with such a wildcard:
+\begin{verbatim}
+#let is_one = function 1 -> true | _ -> false;;
+Value is_one = <fun> : (num -> bool)
+\end{verbatim}
+
+The last purpose of patterns is to effect bindings of values or part of
+values, needed in the right hand-side of the clause. For instance to compute
+the sum of all the elements of a list:
+\begin{verbatim}
+#let rec sum = function
+#  Empty -> 0
+#| Add (x,l) -> x + (sum l);;
+Value sum = <fun> : (num List -> num)
+\end{verbatim}
+There we have bound simultaneously the head and the tail of the list argument to
+\verb"x" and \verb"l" in the left hand-side of the clause. Notice that these
+bindings are done recursively with the proper values:
+\begin{verbatim}
+#sum (Add (1,Add (2, Add (3,Empty))));;
+6 : num
+\end{verbatim}
+
+ This binding effect of pattern matching together with proper use of
+``wildcard'' clauses is very powerful and elegant.
+
+\begin{verbatim}
+#let is_not_empty = function
+#    Add (_,_) -> true
+#  | _ -> false;;
+Value is_not_empty = <fun> : ('a List -> bool)
+\end{verbatim}
+
+ Moreover patterns may overlap (a pattern may be an
+{\em instance} of another one) and in such a case ambiguities are solved using
+order of presentation: if a given value matches 2 clauses the first one
+ is chosen. For instance:
+
+\begin{verbatim}
+#let rec sum = function
+#  Empty -> 0
+#| Add (x,Empty) -> x
+#| Add (0,l) -> sum l
+#| Add (x,(Add (0,l))) -> sum (Add (x,l))
+#| Add (x,l) -> x + (sum l);;
+Value sum = <fun> : (num List -> num)
+\end{verbatim}
+the value \verb"Add(0,Add (0,Empty))" matches the 3 last clauses.
+
+These implicit rules can simplify the number of necessary clauses. Consider the
+ following function which appends lists. We can write it as follows:
+\begin{verbatim}
+#let rec append_lists = function
+#  Empty,Empty -> Empty
+#| Empty,L -> L
+#| L,Empty -> L
+#| Add (x,l),L1 -> Add (x, append_lists (l,L1));;
+Value append_lists = <fun> : ('a List * 'a List -> 'a List)
+\end{verbatim}
+
+We can discard the first clause and still get the same function:
+\begin{verbatim}
+#let rec append_lists = function
+#  Empty,L -> L
+#| L,Empty -> L
+#| Add (x,l),L1 -> Add (x, append_lists (l,L1));;
+Value append_lists = <fun> : ('a List * 'a List -> 'a List)
+\end{verbatim}
+
+the value \verb"Empty,Empty" matches the 2 first clauses, and the first one
+will be applied. In our example this is not very important,
+ but you must be careful about the semantics of pattern matching, when
+clauses overlap.
+
+\index{Partial match}
+\subsection*{Partial matches}
+\paragraph\ 
+So far the set of clauses we used were always {\em exhaustive}: every value
+of the source type matched at least one clause.
+
+In fact pattern matching can be not completely exhaustive as in:
+\begin{verbatim}
+#let is_agreement = function "yes" -> true | "no" -> false;;
+Warning: 1 partial match in this phrase
+Value is_agreement = <fun> : (string -> bool)
+\end{verbatim}
+Since there are more than 2 constant constructors in the type \verb"string"
+the match may fail:
+\begin{verbatim}
+#is_agreement "ok";;
+
+Pattern matching Failed
+\end{verbatim}
+
+When encountering this kind of pattern matching,
+ the compiler adds a safeguard to prevent runtime failures, namely
+an extra clause
+\begin{verbatim}
+| _ -> raise match_failure
+\end{verbatim}
+ This exception is then 
+trapped by the toplevel of the language which reports the above message
+(about exceptions see the section \ref{exceptions}).
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"-- " Remember that it is a nasty programming habit to allow partial
+ matches into your programs.
+ Do your best to avoid them since they often lead to unexpected
+errors.
+
+\subsection*{Complex patterns}
+\paragraph\ 
+
+A pattern may be as complex as desired including as many constant constructors,
+wildcards and variables as necessary.
+\index{\verb"as"}
+\index{\verb"aliases in patterns"}
+\index{\verb"synonyms in patterns"}
+Bindings may occur in any sub-pattern of a
+pattern using the syntactic construction \verb"as", which names a part of 
+a pattern for further use in the right-hand part of the clause.
+\begin{verbatim}
+#let rec remove_but_one = function
+#  Add(x,(Add (y,l) as L)) -> remove_but_one L
+#| L -> L;;
+Value remove_but_one = <fun> : ('a List -> 'a List)
+\end{verbatim}
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"-- " All patterns in CAML must be \verb"linear", that is to say {\em no
+variable can appear more than once in a pattern}:
+\begin{verbatim}
+#let egal = function (x,x) -> true | _ -> false;;
+
+line 1: multiple definition of variable x in x,x
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+\subsection{Disjoint union}
+\paragraph\ 
+
+The general type of disjoint union of two types
+ can be defined in CAML as a polymorphic type definition:
+
+\begin{verbatim}
+type 't1 + 't2  = Inl of 't1 | Inr of 't2
+;;
+\end{verbatim}
+
+You may notice that \verb"+", as a type constructor, gets two parameters
+(or more exactly a pair of parameters).
+
+With \verb"Inl" you inject a value into the left summand of the type
+and similarly for \verb"Inr" into the right summand.
+\begin{verbatim}
+#let x = Inl 1;;
+Value x = (Inl 1) : (num + 'a)
+\end{verbatim}
+There is no typechecking constraint on the right summand, thus it remains
+ polymorphic. If it is not desired,
+it is possible to add an explicit type constraint to get an instance of the
+ above type for \verb"x":
+\begin{verbatim}
+#let (x':num + bool) = Inl 1;;
+Value x' = (Inl 1) : (num + bool)
+
+#let (y:num + bool) = Inr false;;
+Value y = (Inr false) : (num + bool)
+
+#let boolean_value_of = function
+#    Inl 1 -> true | Inl _ -> false | Inr b -> b;;
+Value boolean_value_of = <fun> : ((num + bool) -> bool)
+
+#boolean_value_of x';;
+true : bool
+
+#boolean_value_of y;;
+false : bool
+
+#boolean_value_of x;;
+true : bool
+\end{verbatim}
+
+\section{Products}
+\index{Products}
+\index{records}
+\paragraph\ 
+
+Product type declarations are similar to sum type declarations, but one defines
+ the format of a record of values with labelled fields. Instead of 
+constructors one declares new labels\footnote{which have not to be different from all other record's labels.} to name the fields of the record:
+\begin{verbatim}
+#type car = {Weight:num; Speed:num; Brand:string};;
+Type car defined
+     .Weight : (car -> num)
+   ; .Speed : (car -> num)
+   ; .Brand : (car -> string)
+\end{verbatim}
+This defines a new type of records with 3 fields, which must contain
+respectively a \verb"num" for the labels \verb"Weight" and \verb"Speed", and a
+string for the label \verb"Brand".
+ Then we can build values of type \verb"car" by just
+filling in the fields of the record with any value compatible with the
+declared type of the field:
+ 
+\begin{verbatim}
+#let R25 = {Weight=1200; Speed=220; Brand="Renault"};;
+Value R25 = {Weight=1200; Speed=220; Brand="Renault"} : car
+
+#let BX16 = {Weight=1050; Speed=200; Brand="Citroen"};;
+Value BX16 = {Weight=1050; Speed=200; Brand="Citroen"} :
+      car
+\end{verbatim}
+
+As for sum types, accessing is done via pattern matching:
+\begin{verbatim}
+#let weight_of_car = function
+#    {Weight = w; Speed = _; Brand = _} -> w;;
+Value weight_of_car = <fun> : (car -> num)
+
+#weight_of_car R25;;
+1200 : num
+\end{verbatim}
+
+The semantics of variables and wildcards in pattern matching is 
+identical to those for sum types,
+but for products there is in addition a special ellipsis
+ for non ``interesting'' fields:
+an underscore just following a field delimitor \kwd{;}, that is
+``\verb"; _"'' means ``whatever may be the other fields and  their contents''
+ (more precisely this \verb"_"
+stands for {\em 0 or more} fields).
+\index{Ellipsis in records}
+\index{Wildcard in records}
+ The preceding example may be rewritten as:
+\begin{verbatim}
+#let weight_of_car = function {Weight=w; _} -> w;;
+Value weight_of_car = <fun> : (car -> num)
+
+#weight_of_car R25;;
+1200 : num
+\end{verbatim}
+
+\index{Dot notation}
+\index{\verb"."}
+Another way to access the content of a field is provided with the \kwd{.}
+notation:
+\verb"r.field_name" returns the content of the field \verb"field_name" into
+ the record \verb"r".
+
+\begin{verbatim}
+#R25.Speed > BX16.Speed;;
+true : bool
+\end{verbatim}
+
+Finally notice that pattern matching with sum and product types may be mixed arbitrarily.
+\begin{verbatim}
+#type loading = {Weight : num; Goods : string};;
+Type loading defined
+     .Weight : (loading -> num)
+   ; .Goods : (loading -> string)
+
+#type vehicle = Car of car | Lorry of car*loading;;
+Type vehicle defined
+     Car : (car -> vehicle)
+   | Lorry : (car * loading -> vehicle)
+
+#let weight_of_vehicle = function
+#  Car {Weight=w;_} -> w
+#| Lorry ({Weight=w;_},{Weight=w';_}) -> w+w';;
+Value weight_of_vehicle = <fun> : (vehicle -> num)
+\end{verbatim}
+
+\subsection*{Cartesian product}
+\paragraph\ 
+This is the common binary product type: the cartesian product t1 $\times$ t2
+ of two types t1 and t2. That is, the type of all the pairs which may be
+ built with elements of t1 and t2. It is a polymorphic product type
+ definition with two type variables:
+\begin{verbatim}
+#type ('t1,'t2) pair = {Fst:'t1; Snd:'t2};;
+Type pair defined
+     .Fst : (('a,'b) pair -> 'a)
+   ; .Snd : (('b,'a) pair -> 'a)
+
+#{Fst = 1; Snd = "oui"};;
+{Fst=1; Snd="oui"} : (num,string) pair
+\end{verbatim}
+
+\section{Type abbreviations}
+\index{Type abbreviations}
+\paragraph\ 
+
+These are mainly used to make type information easier to read and enter.
+They are introduced with an \kwd{==} symbol between a type and its
+ abbreviated version:
+\begin{verbatim}
+#type single == unit;;
+Type single abbreviates unit
+\end{verbatim}
+Then you get:
+
+\begin{verbatim}
+#();;
+() : single
+\end{verbatim}
+
+An abbreviation may be ``active'' or ``inactive'':
+\index{\verb"echo_abbrev"}
+\glossary{\verb"echo_abbrev : (string -> bool -> single)"}
+\index{\verb"echo_abbrevs"}
+\glossary{\verb"echo_abbrevs : (bool -> single)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+echo_abbrev : (string -> bool -> single)
+echo_abbrevs : (bool -> single)
+\end{verbatim}
+With \verb|echo_abbrev "single" false| you disable the reduction of the
+type abbreviation named \verb"single", and you revert to normal reduction
+mode with \verb|echo_abbrev "single" true|.
+\begin{verbatim}
+#echo_abbrev "single" false;;
+() : unit
+\end{verbatim}
+
+With \verb"echo_abbrevs" you can switch globally (i.e. for all
+ abbreviations) the reduction process.
+
+\section{Exception handling}
+\index{Exceptions}
+\paragraph\ 
+\label{exceptions}
+Apart from values and types, the basic notions of {\em exceptions}
+and exceptional values
+ are used to control the way computation runs. One can think of
+ exceptional values as signals which are sent, and which may be received by
+ functions. Sending is performed by the \kwd{raise} construct and
+receiving by the \kwd{try} \ldots \kwd{with} construct.
+
+Exceptions are typechecked, and thus have to be declared:
+\begin{verbatim}
+#exception Failure of string;;
+Exception Failure of string defined
+\end{verbatim}
+Now the exception \verb"Failure" can be raised:
+\begin{verbatim}
+#raise (Failure "uncaught");;
+Global exception Failure was raised with value
+  "uncaught" : string
+
+User's exception never trapped
+\end{verbatim}
+and trapped:
+\begin{verbatim}
+#try raise (Failure "uncaught")
+#with Failure "uncaught" -> 1;;
+1 : num
+\end{verbatim}
+The \kwd{with} part of a \kwd{try} \ldots \kwd{with} is just an ordinary
+match on exceptional values.
+
+Now two functions may interact through exception handling:
+\begin{verbatim}
+#let divide_primitive (x,y) =
+#    if y = 0 then raise (Failure "overflow")
+#    else x/y;;
+Value divide_primitive = <fun> : (num * num -> num)
+
+#let divide_without_overflow (x,y) =
+#    try divide_primitive (x,y) with
+#     (Failure "overflow") -> 0
+#;;
+Value divide_without_overflow = <fun> : (num * num -> num)
+
+#divide_without_overflow (1,0);;
+0 : num
+\end{verbatim}
+
+This exception mechanism\footnote{This mechanism is (almost completely) independant from the underlying operating system.} is as fast ordinary procedure call, it even can be 
+faster.
+When returning from a recursive function with an exceptional value,
+ all the recursive calls are discarded at once.
+
+\section{Mutable and lazy values}
+\index{Mutable objects}
+\index{References}
+\paragraph\ 
+
+When declaring a type, some constructors or labels can be qualified as 
+\kwd{mutable} or \kwd{lazy}:
+\begin{itemize}
+\item[-] \kwd{mutable} means that the argument of the constructor (or the
+content of the field of the label) may be dynamically (and {\em physically})
+updated: the corresponding value is still a constant (i.e. bound to the same
+address in the computer memory) but its ``value'' may change (i.e. the
+content of the address may be updated).
+\item[-] \kwd{lazy} means that  the argument of the constructor (or the
+content of the field of the label) will not be computed {\em at once}, but
+if and only if this argument is absolutely necessary for further
+computation. In this case it will be effectively computed, but {\em only
+once}, and the address bound to the argument will be physically updated with
+the computed value.
+\end{itemize}
+
+Mutable values are used mainly to maintain a global state which changes
+dynamically when the program runs. Global variables bound to mutable values
+allow as well information passing between as many function as desired:
+every function may read (and write) the global variables to get
+(and give) information about
+the current state of the computation. This may be simulated with extra argument
+parameters and results, but at the price of useless effort
+ to maintain and read the programs.
+
+Lazy values mainly enable potentially ``infinite'' data
+structures. Values of that kind cannot be completely evaluated and hence
+they are progressively computed (``expanded'' in a ``lazy'' way) as long as
+the computation needs it.
+
+Another advantage of lazy values is the automatic avoidance of useless
+computations (not needed for the final result). This implies that so-called
+``side-effects'' must be avoided in lazy values, because they may never be
+evaluated at all or at least in a surprising order.
+
+\section{Mutable values in sums}
+
+\subsection{References}
+\index{\verb"ref"}
+\paragraph\ 
+
+We first define the basic type of mutable values:
+
+\begin{verbatim}
+type 't ref = mutable ref of 't
+;;
+\end{verbatim}
+Now we may define a counter using a reference:
+\begin{verbatim}
+#let counter = ref 1;;
+Value counter = (ref 1) : num ref
+\end{verbatim}
+
+\subsection{Occurrences}
+\index{Occurrences}
+\paragraph\ 
+We present the basic mechanism to update mutable values. Other ways to update
+values will be presented afterwards.
+
+To update mutable values one has to name the precise place where the value
+has to be ``changed''.
+ This is done by special annotations of patterns using the
+keyword \kwd{at}, followed by an identifier naming the occurrence. For instance
+\begin{verbatim}
+match ... with ref (y at occ) -> ...
+\end{verbatim}
+designates \verb"y" as being at occurrence named \verb"occ", and then it is
+possible to update \verb"y" in the right-hand side of the match.
+
+The physical replacement of a value at a designated occurrence \verb"occ"
+has the following syntax:
+\begin{verbatim}
+at occ <- new_value
+\end{verbatim}
+and the semantics is that \verb"new_value" is inserted at the place
+ designated
+by the occurrence \verb"occ".
+
+The construct \verb"at occ <- new_value", may be read
+``at occ put new\_value'', or ``occ receives new\_value''.
+
+ The value of the whole construct is the
+updated value (i.e. \verb"new_value").
+
+\begin{verbatim}
+#match counter with ref (_ at occ) ->
+#at occ <- 2;;
+2 : num
+
+#counter;;
+(ref 2) : num ref
+\end{verbatim}
+
+
+\subsection{Primitives for references}
+\paragraph\ 
+References are a very commmon instance of mutable values. Thus, we provide
+specialised functions to update references and to find their contents:
+\index{\verb"prefix !"}
+\glossary{\verb"prefix ! : ('a ref -> 'a)"}
+\index{\verb"prefix :="}
+\glossary{\verb"prefix := : ('a ref * 'a -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix ! : ('a ref -> 'a)
+prefix := : ('a ref * 'a -> 'a)
+\end{verbatim}
+
+\kwd{prefix} allows the distinction between an ``infix''
+ identifier and its ``prefix'' form. This is explained in section \ref{infixes}.
+\begin{itemize}
+\item \verb"prefix !" (read as ``prefix'' ``deref'') returns the content of a
+reference. It is defined as:
+\begin{verbatim}
+let prefix ! (ref x) = x;;
+\end{verbatim}
+\item \verb"prefix :=" is used to assign a value to a reference. It may be defined as
+\begin{verbatim}
+let x_ref := x =
+    match x_ref with ref _ at occ -> at occ <- x;;
+\end{verbatim}
+
+Or more concisely by
+\begin{verbatim}
+let (ref _ at occ) := x =
+ at occ <- x;;
+\end{verbatim}
+\end{itemize}
+
+\subsection{Using references}
+
+\subsubsection*{Symbol generation}
+\paragraph\ 
+We define a generator of symbols in the spirit of the well-known Lisp
+``gensym''\footnote{Except that in Lisp, gensym returns new, unbound {\em identifiers}, not strings.}. We define simultaneously the symbol generator and the function
+ which resets it: \verb"reset_gen_sym".
+
+ We use a local reference counter which is shared between
+\verb"gen_sym" and \verb"reset_gen_sym", incremented each time \verb"gen_sym"
+ is called and reset to 0 when necessary by \verb"reset_gen_sym".
+\begin{verbatim}
+#let gen_sym,reset_gen_sym =
+# let sym_counter = ref 0 in
+# (function () -> "symbol"^
+#                 (string_of_num (sym_counter:=!sym_counter+1))),
+# (function () -> sym_counter:=0);;
+Value gen_sym = <fun> : (unit -> string)
+Value reset_gen_sym = <fun> : (unit -> num)
+
+#gen_sym();;
+"symbol1" : string
+
+#gen_sym();;
+"symbol2" : string
+
+#reset_gen_sym();;
+0 : num
+
+#gen_sym();;
+"symbol1" : string
+\end{verbatim}
+
+\subsubsection*{For loop}
+\index{for loop}
+\paragraph\ 
+Combined with exception handling, references allow us to define a ``for'' loop.
+We define first a specific exception to be raised when a next step is
+required:
+\begin{verbatim}
+#exception next of num ref;;
+Exception next of num ref defined
+\end{verbatim}
+
+Then the iterator itself:
+\begin{verbatim}
+#let for (index,start,stop,step) =
+# index:=start;
+# let rec loop body =
+#  if !index > stop then ()
+#  else
+#  (try body index
+#   with next j ->
+#    (* Test physical identity of the two references index and j *)
+#    if j==index
+#    (* This is our index: increment it and continue *)
+#     then (index:=!index+step;loop body)
+#    (* This is not our index: exception is propagated *)
+#     else raise next j)
+# in loop;;
+Value for = <fun> :
+      (num ref * num * num * num -> (num ref -> unit) ->
+       unit)
+\end{verbatim}
+
+Then we can use two interleaved loops, with two indexes \verb"i" \verb"j":
+\begin{verbatim}
+#for (ref 0,1,2,1)
+# (fun i ->
+#   (for (ref 0,1,4,2)
+#     (fun j ->
+#       print_string"i = ";print_num !i;print_space();
+#       print_string"j = ";print_num !j;print_newline();
+#       raise next j));
+#   raise next i);;
+i = 1 j = 1
+i = 1 j = 3
+i = 2 j = 1
+i = 2 j = 3
+() : unit
+\end{verbatim}
+
+\subsubsection*{Recursivity and physical modifications}
+
+Using mutables you may easily create cyclic structures, even functional ones:
+\begin{verbatim}
+#(* Creation of a dummy closure for fib *)
+#let fib_dummy = ref (I : num -> num);;
+Value fib_dummy = (ref <fun>) : (num -> num) ref
+
+#(* The body of fib refers to fib_dummy *)
+#let fib_body =
+# function 1 -> 1 | 2 -> 1 | n -> !fib_dummy(n-1)+!fib_dummy(n-2);;
+Value fib_body = <fun> : (num -> num)
+
+#(* Which is updated to fib_body to create a cyclic closure *)
+#fib_dummy:=fib_body;;
+<fun> : (num -> num)
+
+#(* Now fib is defined to be the cyclic closure *)
+#let fib = !fib_dummy;;
+Value fib = <fun> : (num -> num)
+
+#fib 20;;
+6765 : num
+\end{verbatim}
+
+Furthermore, we can avoid all these global declarations and simply write
+a recursive delcaration with no \verb"let rec":
+\begin{verbatim}
+#let fib = let fib=ref I in fib:=
+# function 1 -> 1 | 2 -> 1 | n -> !fib(n-1)+!fib(n-2);;
+Value fib = <fun> : (num -> num)
+
+#fib 20;;
+6765 : num
+\end{verbatim}
+
+\subsection*{Forward and autoload}
+\index{Forward declarations}
+\index{Autoload declarations}
+\index{forward}
+\index{autoload}
+This kind of dummy declarations is extended to 2 toplevel constructs:
+\begin{itemize}
+\item \kwd{forward} \syncat{Ident} \kwd{:} \syncat{Type} declares a
+ {\em function} of the given type, which has no associated value. The given
+ type must be unifiable to a functional one. For instance:  
+\begin{verbatim}
+#(* Declaring a forward function *)
+#forward foo : num -> num;;
+Forward foo : (num -> num)
+
+#(* Binding this forward to a value, whose type must be
+#   more general than the declared type *)
+#let foo x = x;;
+Value foo = <fun> : (num -> num)
+
+#foo 1;;
+1 : num
+\end{verbatim}
+This construct may be used to built cyclic closures as well:
+\begin{verbatim}
+#forward fib : num -> num;;
+Forward fib : (num -> num)
+
+#let fib = function
+#           1 -> 1 | 2 -> 1 | n -> fib(n-1) + fib(n-2);;
+Value fib = <fun> : (num -> num)
+
+#fib 20;;
+6765 : num
+\end{verbatim}
+There is no loss of efficiency with this kind of declarations, compared
+with a classical ``\verb"let rec"''\footnote{At least in the present implementation.}.
+\item \kwd{autoload} \syncat{Ident} \kwd{:} \syncat{Type} \kwd{from}
+\syncat{file\_name} declares a
+ {\em function} of the given type, which has no associated value. This value
+will be found in the \syncat{file\_name} compiled code file:
+at the first call to the function, the file is loaded
+and the corresponding value bound to the function.
+\end{itemize}
+These two constructs are extended to simultaneous declarations, using the
+keyword \kwd{and} between successive function names.
+
+\section{Mutable values in products}
+\paragraph\ 
+
+We start with a basic example: mutable pairs, and then a full example with
+queues.
+
+\subsection{Mutable pairs}
+\index{Pairs (mutable)}
+\paragraph\ 
+
+Mutable pairs are records of two mutable fields, let us name them \verb"Car"
+and \verb"Cdr"\footnote{Which are the acronyms of Content of Address part of the Register and Content of Decrement part of the Register. Pourquoi pas ?}:
+\begin{verbatim}
+#type ('a,'b) mpair = {mutable Car : 'a; mutable Cdr : 'b};;
+Type mpair defined
+     .Car : (('a,'b) mpair -> 'a)
+   ; .Cdr : (('b,'a) mpair -> 'a)
+\end{verbatim}
+For mutable records, construction and accessing are as usual:
+\begin{verbatim}
+#let a_pair = {Car = 1; Cdr = "oui"};;
+Value a_pair = {Car=1; Cdr="oui"} : (num,string) mpair
+
+#a_pair.Car;;
+1 : num
+\end{verbatim}
+
+\subsection{Updating mutable values in products}
+\index{Assignment in records}
+\paragraph\ 
+
+Update is also done by pattern matching:
+\begin{verbatim}
+#match a_pair with {Car = _ at occ; _} -> at occ <- 2;;
+2 : num
+
+#a_pair;;
+{Car=2; Cdr="oui"} : (num,string) mpair
+\end{verbatim}
+
+ We have an extension of the ``dot'' notation to assign fields of
+records: r\verb"."label \verb"<-" expression will update the field named
+label with the value of expression.
+\begin{verbatim}
+#a_pair.Cdr <- "non";;
+"non" : string
+
+#a_pair;;
+{Car=2; Cdr="non"} : (num,string) mpair
+\end{verbatim}
+
+\subsection{Queues}
+\index{Queues}
+\paragraph\ 
+As an example we will define an efficient implementation of ``fifo''
+(first-in first out) stacks or queues.
+ Queues are similar to lists, except that elements are not added in front
+ but at the end of the list. For this purpose we will use mutable list cells
+ and modify physically the end of the list when adding an element.
+
+Hence we define the type of mutable list cells. Let us first define recursively
+the type of mutable cells and mutable queue bodies (list of cells)
+which may be empty or a ``cons'' of some cell:
+\begin{verbatim}
+#type 'a qbody = qnil | qcons of 'a cell
+#and 'a cell = {mutable Head : 'a ; mutable Tail : 'a qbody};;
+Warning: type qbody redefined
+Type qbody defined
+     qnil : 'a qbody
+   | qcons : ('a cell -> 'a qbody)
+Type cell defined
+     .Head : ('a cell -> 'a)
+   ; .Tail : ('a cell -> 'a qbody)
+\end{verbatim}
+
+Now we can define queues which possess an insert pointer, which is the cell
+where a new element
+can be added and a ``body'' which contains the items enqueued:
+\begin{verbatim}
+#type 'a queue =
+#     {mutable Insert_point : 'a qbody;
+#      mutable Queue_body : 'a qbody};;
+Warning: type queue redefined
+Type queue defined
+     .Insert_point : ('a queue -> 'a qbody)
+   ; .Queue_body : ('a queue -> 'a qbody)
+\end{verbatim}
+
+Now we present the function which given a cell and a queue will enqueue the cell:
+if the queue is empty then its body becomes the cell itself, and we store
+the cell in the insert point as well, since the insert point must be a pointer
+to the end of the queue. Otherwise we update the insert point with the new cell.
+This will automatically update the body of the queue, due to the physical
+sharing between the last cell of the queue and the insert point:
+\begin{verbatim}
+#let enqueue cell = function
+#   {Queue_body=qnil;_} as queue ->
+#     queue.Insert_point <- queue.Queue_body <- cell
+#
+# | {Queue_body=qcons _; Insert_point=qcons insert} as queue ->
+#     insert.Tail <- cell;
+#     queue.Insert_point <- cell
+#
+# | _ -> failwith "ill built queue";;
+Value enqueue = <fun> : ('a qbody -> 'a queue -> 'a qbody)
+\end{verbatim}
+
+The converse function successively gets the enqueued elements. It fails
+if the queue is empty, otherwise it returns the head of the queue and updates
+the queue body with the tail of the queue.
+\begin{verbatim}
+#let dequeue = function
+#   {Queue_body=qnil;_} -> failwith "empty queue"
+# | {Queue_body=qcons {Head=x;Tail=tl}; _} as queue ->
+#      queue.Queue_body <- tl;x;;
+Value dequeue = <fun> : ('a queue -> 'a)
+\end{verbatim}
+
+Now we define the allocator of cells and queues for numbers:
+\begin{verbatim}
+#let new_num_cell (x:num) = qcons {Head=x;Tail=qnil};;
+Value new_num_cell = <fun> : (num -> num qbody)
+
+#let enqueue_num x q = enqueue (new_num_cell x) q;;
+Value enqueue_num = <fun> : (num -> num queue -> num qbody)
+
+#let new_num_queue () =
+#    {Insert_point=qnil;Queue_body=(qnil:num qbody)};;
+Value new_num_queue = <fun> : (unit -> num queue)
+
+#let q = new_num_queue ();;
+Value q = {Insert_point=qnil; Queue_body=qnil} : num queue
+\end{verbatim}
+\begin{verbatim}
+#enqueue_num 1 q;enqueue_num 2 q;enqueue_num 3 q;
+#enqueue_num 4 q;enqueue_num 5 q;;
+(qcons {Head=5; Tail=qnil}) : num qbody
+
+#(* For advanced users: may be skipped at first reading *)
+#show q;;
+(&1 1 2 3 4 . &1) where  &1 = (5 . qnil)() : unit
+
+#print_num (dequeue q);print_num (dequeue q);
+#print_num (dequeue q);print_num (dequeue q);
+#print_num (dequeue q);print_num (dequeue q);;
+12345
+Evaluation Failed: empty queue
+\end{verbatim}
+
+\section{Restrictions on mutable values and exceptions}
+\index{Polymorphic references}
+\index{Cannot generalize}
+\paragraph\ 
+There is a restriction on the type of mutable values {\em built} in a program:
+ namely they can be of
+any monomorphic type, or must possess a polymorphic type with no free
+variables.
+
+For instance, the empty list is polymorphic:
+\begin{verbatim}
+#[];;
+[] : 'a list
+\end{verbatim}
+
+Thus we can use it as a list of any type:
+\begin{verbatim}
+#let l = [];;
+Value l = [] : 'a list
+
+#1::l;;
+[1] : num list
+
+#true::l;;
+[true] : bool list
+\end{verbatim}
+
+Hence we cannot define a mutable value including it:
+
+\begin{verbatim}
+#let x = ref [];;
+
+line 1: cannot generalize type 'a list
+for argument of mutable sum constructor ref
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+This is done for sake of safety since, if we could define a polymorphic
+reference containing the empty list we may then add to the list any
+element of any type, and this is not compatible with the definition of the
+type list which states that lists are indeed homogeneous:
+
+Imagine that the types of polymorphic reference were generalized:
+\begin{verbatim}
+let l = ref [] in
+l:=1::!l;;
+l:=true::!l;;
+\end{verbatim}
+At this step \verb"l" would contain a number and a boolean!
+
+This should be improved in the future using the so-called notion of ``weak''
+type variables.
+
+Notice that it is still possible to use polymorphic mutable values if there
+is no need to generalize their types:
+\begin{verbatim}
+#let l = ref [] in
+#l:=1::!l;;
+[1] : num list
+\end{verbatim}
+and that the restriction is only for the {\em construction} 
+ of mutable values.
+
+One may freely define a function with polymorphic mutable arguments, as long
+as no polymorphic mutable values are {\em built} inside the body of the 
+function and returned as part of the result:
+\begin{verbatim}
+#(* This function does not built mutable values *)
+#fun (ref x) -> x;;
+<fun> : ('a ref -> 'a)
+
+#(* This function attempts to build polymorphic mutable values *)
+#fun x -> ref x;;
+
+line 2: cannot generalize type 'a
+for argument of mutable sum constructor ref
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+Finally, remember that the generalization of types is implicit
+at the end of every toplevel phrase, and is performed
+ before each ``in part'' of a ``let'' construct in the CAML programs.
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" The same restriction exists for exceptions.
+\section{Overloading of labels}
+\index{overloading}
+\paragraph\ 
+
+Labels of records may be shared by several product types: this is a kind
+of {\em overloading} since a label may have several declared types.
+ Thus the CAML
+typechecker uses a strategy to find out to which type a label belongs 
+in a particular use of the label.
+
+The main point to keep in mind is that the system allows any overloading,
+ as soon as the proposed CAML phrases are not {\em completely} ambiguous.
+
+Consider the types \verb"foo" and \verb"bar" sharing the same labels:
+\begin{verbatim}
+#type foo = {L1 : string ; L2 : string};;
+Type foo defined
+     .L1 : (foo -> string)
+   ; .L2 : (foo -> string)
+
+#type bar = {L1 : bool; L2 : string};;
+Type bar defined
+     .L1 : (bar -> bool)
+   ; .L2 : (bar -> string)
+\end{verbatim}
+
+Then the following are clearly not ambiguous:
+\begin{verbatim}
+#let x = {L1="poi"; L2="sdcs"};;
+Value x = {L1="poi"; L2="sdcs"} : foo
+
+#let y = {L1 = true; L2="poi"};;
+Value y = {L1=true; L2="poi"} : bar
+\end{verbatim}
+
+Nor is the following function (although it is a bit harder to prove this fact):
+\begin{verbatim}
+#fun {L1=x;L2=y} -> x=y;;
+<fun> : (foo -> bool)
+\end{verbatim}
+
+Nevertheless, the labels of the types \verb"bar" and \verb"foo"
+can create unresolvable ambiguities as in:
+\begin{verbatim}
+#function {L1=x; _} -> x;;
+
+line 1: ill-typed phrase,
+cannot resolve overloading ambiguity in {L1=x; _}
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+\subsection*{Open overloading}
+\index{\verb"#open overloading"}
+\paragraph\ 
+
+If you heavily use overloading over labels, you may ask the system to
+``open'' overloading. That is to say that in case of complete ambiguity it
+chooses the last defined type and continues the typechecking (emitting a
+warning).
+\begin{verbatim}
+##open overloading true;;
+Directive () : unit
+
+#function{L1=x; _} -> x;;
+Warning: Overloading solved by default ...
+<fun> : (bar -> bool)
+\end{verbatim}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"-- " This option should not be exercised in common programming situations, since
+this may lead to very complex typechecking problems,
+ where more than one type may be acceptable for the same phrase!
+
+Consider the following legal type definition:
+\begin{verbatim}
+#type rec0 = {lab:num;label:rec0}
+#and  rec1 = {lab:num;label:rec2}
+#and  rec2 = {lab:num;label:rec1};;
+Type rec0 defined
+     .lab : (rec0 -> num)
+   ; .label : (rec0 -> rec0)
+Type rec1 defined
+     .lab : (rec1 -> num)
+   ; .label : (rec1 -> rec2)
+Type rec2 defined
+     .lab : (rec2 -> num)
+   ; .label : (rec2 -> rec1)
+\end{verbatim}
+
+The types \verb"rec0", \verb"rec1" and \verb"rec2" share exactly
+the same labels, and in each type, the label \verb"lab" contains values of type
+\verb"num".
+
+Now consider the following legal phrase:
+\begin{verbatim}
+#let rec x = {lab=1;label={lab=2;label=x}};;
+Warning: Overloading solved by default ...
+Warning: unsafe recursive declaration
+Value x =
+      {lab=1;
+       label=
+        ......................... ...
+
+limit_print_depth exceeded
+ : rec1
+\end{verbatim}
+It is completely ambiguous, and the default strategy of the system
+ for resolving ambiguities has found \verb"rec1"
+for the expression \verb"{lab=1;label={lab=2;label=x}}". Thus
+\verb"x" has been declared with type \verb"rec1".
+
+But now, just add a type constraint on \verb"x", constraining \verb"x" to be
+of type \verb"rec0":
+\begin{verbatim}
+#let rec (x:rec0) = {lab=1;label={lab=2;label=x}};;
+Warning: unsafe recursive declaration
+Value x =
+      {lab=1;
+       label=
+        ......................... ...
+
+limit_print_depth exceeded
+ : rec0
+\end{verbatim}
+\verb"rec0" is not an erroneous type for \verb"x"!
+
+Moreover constraining \verb"x" to be of type \verb"rec1" or \verb"rec2" is still
+ correct!
+\begin{verbatim}
+#let rec (x:rec1) = {lab=1;label={lab=2;label=x}};;
+Warning: unsafe recursive declaration
+Value x =
+      {lab=1;
+       label=
+        ......................... ...
+
+limit_print_depth exceeded
+ : rec1
+\end{verbatim}
+\begin{verbatim}
+#let rec (x:rec2) = {lab=1;label={lab=2;label=x}};;
+Warning: unsafe recursive declaration
+Value x =
+      {lab=1;
+       label=
+        ......................... ...
+
+limit_print_depth exceeded
+ : rec2
+\end{verbatim}
+
+\section {Lazy values}
+\index{Laziness}
+\paragraph\ 
+
+\subsection{Freezing values}
+\index{Freeze}
+\paragraph\ 
+
+We define the type of ``frozen'' values, by using the lazy constructor
+ \verb"Freeze":
+\begin{verbatim}
+#type 'a frozen = lazy Freeze of 'a;;
+Type frozen defined
+     Freeze : ('a -> 'a frozen)
+\end{verbatim}
+
+Now we can evaluate:
+\begin{verbatim}
+#let frozen_two = Freeze (succ 1);;
+Value frozen_two = (Freeze *) : num frozen
+\end{verbatim}
+which does not compute the application \verb"succ 1". Instead, the CAML system
+has created a ``thaw'' (an unevaluated application),
+ which is denoted by the toplevel pretty-printer with a \verb"*"
+symbol. Notice that this is useless in the case of immediate constants
+ involving
+no computation. In practice this is optimized:
+\begin{verbatim}
+#let one = Freeze 1;;
+Value one = (Freeze 1) : num frozen
+\end{verbatim}
+
+Evaluation of frozen values is done when {\em accessing} them (via pattern
+ matching in right-hand side of clauses).
+ Thus a general forcing function for elements of type
+ \verb"frozen" is:
+\begin{verbatim}
+#let Unfreeze (Freeze x) = x;;
+Value Unfreeze = <fun> : ('a frozen -> 'a)
+\end{verbatim}
+since it accesses \verb"x":
+\begin{verbatim}
+#Unfreeze frozen_two;;
+2 : num
+\end{verbatim}
+
+As soon as forced, a frozen value is updated:
+\begin{verbatim}
+#frozen_two;;
+(Freeze 2) : num frozen
+\end{verbatim}
+
+Notice that the pattern matching process does not force the evaluation of
+ thaws, if there is no need to access them:
+\begin{verbatim}
+#let Id (Freeze x as thaw) = thaw;;
+Value Id = <fun> : ('a frozen -> 'a frozen)
+
+#Id (Freeze (succ 1));;
+(Freeze *) : num frozen
+\end{verbatim}
+This is not always the case, compare with:
+\begin{verbatim}
+#let is_frozen_two = function
+#   Freeze 2 -> true
+# | _ -> false;;
+Value is_frozen_two = <fun> : (num frozen -> bool)
+
+#let y = (Freeze (succ 2));;
+Value y = (Freeze *) : num frozen
+
+#is_frozen_two y;;
+false : bool
+
+#y;;
+(Freeze 3) : num frozen
+\end{verbatim}
+
+\subsection{Lazy pairs}
+\paragraph\ 
+
+The type of lazy pairs is a bit more complex:
+\begin{verbatim}
+#type ('a,'b) lpair = {lazy Lfst: 'a; lazy Lsnd:'b};;
+Type lpair defined
+     .Lfst : (('a,'b) lpair -> 'a)
+   ; .Lsnd : (('b,'a) lpair -> 'a)
+\end{verbatim}
+
+Let us define a lazy pair:
+\begin{verbatim}
+#let lazy_pair = {Lfst=succ 1;Lsnd=succ 2};;
+Value lazy_pair = {Lfst=*; Lsnd=*} : (num,num) lpair
+\end{verbatim}
+
+and destructors for lazy pairs:
+\begin{verbatim}
+#let lfst {Lfst=x;Lsnd=_} = x
+#and lsnd {Lfst=_;Lsnd=x} = x;;
+Value lfst = <fun> : (('a,'b) lpair -> 'a)
+Value lsnd = <fun> : (('a,'b) lpair -> 'b)
+\end{verbatim}
+
+Now notice the {\em minimal} forcing done by \verb"lfst" and \verb"lsnd":
+\begin{verbatim}
+#lfst lazy_pair;;
+2 : num
+
+#lazy_pair;;
+{Lfst=2; Lsnd=*} : (num,num) lpair
+
+#lsnd lazy_pair;;
+3 : num
+
+#lazy_pair;;
+{Lfst=2; Lsnd=3} : (num,num) lpair
+\end{verbatim}
+
+Using the laziness of this type you may then recursively define a function
+ and a constant value using this function. We recursively define a lazy pair
+whose components are the function and the constant value which uses it,
+ as the lazy pair of 2 expressions. This
+builds frozen values which are forced by the toplevel when defining the two
+global identifiers:
+\begin{verbatim}
+#let rec {Lfst=fact5 ; Lsnd=fact} =
+#    {Lfst=fact 5;
+#     Lsnd=function 1 -> 1 | n -> n * fact (n-1)};;
+Value fact5 = 120 : num
+Value fact = <fun> : (num -> num)
+\end{verbatim}
+
+
+\subsection{Lazy lists or streams}
+\index{Streams}
+\paragraph\ 
+
+Now we continue with lazy lists, which will allow us to compute with
+ potentially infinite objects:
+\begin{verbatim}
+#type 'a stream = {lazy Hd : 'a ; lazy Tl : 'a stream};;
+Type stream defined
+     .Hd : ('a stream -> 'a)
+   ; .Tl : ('a stream -> 'a stream)
+\end{verbatim}
+
+We need a \verb"map" functional to apply a function on each element of a
+ stream:
+\begin{verbatim}
+#let rec map_stream f = function
+# {Hd=x;Tl=t} -> {Hd=f x;Tl = map_stream f t};;
+Value map_stream = <fun> :
+      (('a -> 'b) -> 'a stream -> 'b stream)
+\end{verbatim}
+
+
+\subsection{Potentially infinite lists}
+\paragraph\ 
+
+The stream of natural numbers begins with 0 and its tail is just the mapping
+of the successor function on itself!
+\begin{verbatim}
+#let rec (Freeze Nat) =
+#    Freeze {Hd=0;Tl = map_stream succ Nat};;
+Value Nat = {Hd=0; Tl=*} : num stream
+\end{verbatim}
+
+Notice the use of \verb"Freeze" to be sure that lazy values are built,
+which are automatically forced by the toplevel when accessing \verb"Nat"
+(while defining it).
+
+Notice that this is not magic:
+\begin{verbatim}
+#let rec (Freeze x) = (Freeze x);;
+
+Undefined
+\end{verbatim}
+
+The system reports ``undefined'' when a thaw needs its own value to be
+ completely evaluated.
+
+The {\em n}th element of a stream is computed by:
+\begin{verbatim}
+#let rec nth_stream n {Hd=h;Tl=t} =
+# if n<=1 then h
+#  else nth_stream (n-1) t;;
+Value nth_stream = <fun> : (num -> 'a stream -> 'a)
+
+#nth_stream 5 Nat;;
+4 : num
+\end{verbatim}
+
+A simple recursive function will display the beginning of a stream up to a
+ given integer rank:
+\begin{verbatim}
+#let rec display_num_stream n =
+# if n = 0 then (fun _ -> ())
+#  else
+#  (function {Hd=x;Tl=t} ->
+#    display_num x;display_string" ";display_num_stream (n-1) t);;
+Value display_num_stream = <fun> :
+      (num -> num stream -> unit)
+
+#display_num_stream 10 Nat;;
+0 1 2 3 4 5 6 7 8 9 () : unit
+\end{verbatim}
+Notice the automatic update of \verb"Nat":
+\begin{verbatim}
+#Nat;;
+{Hd=0;
+ Tl=
+  {Hd=1;
+   Tl=
+    {Hd=2;
+     Tl=
+      {Hd=3;
+       Tl=
+        {Hd=4;
+         Tl=
+          {Hd=5;
+           Tl=
+            {Hd=6;
+             Tl=
+              {Hd=7; Tl={Hd=8; Tl={Hd=9; Tl={Hd=*; Tl=*}}}}}}}}}}
+ } : num stream
+\end{verbatim}
+
+To compute the stream of even numbers, we just have to add \verb"Nat" to
+\verb"Nat", i.e. to apply the function \verb"add" to each pair of elements
+of \verb"Nat" and of another instance of \verb"Nat" in turn.
+
+Thus we need a functional to apply a function with two arguments on two
+ streams:
+\begin{verbatim}
+#let rec map_stream2 f = function
+#  {Hd=x1;Tl=t1} ->
+# function {Hd=x2;Tl=t2} ->
+#  {Hd=f x1 x2;Tl = map_stream2 f t1 t2};;
+Value map_stream2 = <fun> :
+      (('a -> 'b -> 'c) -> 'a stream -> 'b stream ->
+       'c stream)
+\end{verbatim}
+\begin{verbatim}
+#nth_stream 20 (map_stream2 add Nat Nat);;
+38 : num
+\end{verbatim}
+
+Now we define the stream of Fibonacci numbers: it starts with the value 1
+ then 1 again, and afterwards the {\em n}th number is obtained by addition of the 
+{\em n}th-1 and {\em n}th-2 numbers of the stream:
+\begin{verbatim}
+#let rec (Freeze Fib) =
+#    Freeze {Hd=1; Tl={Hd=1; Tl=map_stream2 add Fib Fib.Tl}};;
+Value Fib = {Hd=1; Tl=*} : num stream
+
+#display_num_stream 10 Fib;;
+1 1 2 3 5 8 13 21 34 55 () : unit
+\end{verbatim}
+
+In the same spirit it is possible to define the stream of prime numbers.
+
+We use the well known sieve of Erathostenes:
+\begin{verbatim}
+#let rec sieve p = sieve_rec where rec sieve_rec = function
+# {Hd=x;Tl=t} -> if x mod p = 0 then sieve_rec t
+#                 else {Hd=x;Tl=sieve_rec t};;
+Value sieve = <fun> : (num -> num stream -> num stream)
+\end{verbatim}
+
+Now the function \verb"primes" which will recursively sift the tail of the
+stream of natural numbers:
+\begin{verbatim}
+#let rec primes = function
+# {Hd=x;Tl = t} -> {Hd=x;Tl= primes (sieve x t)};;
+Value primes = <fun> : (num stream -> num stream)
+\end{verbatim}
+
+Now we just need to sift natural numbers starting from 2:
+\begin{verbatim}
+#let rec (Freeze Nat_from_2) =
+#    Freeze {Hd=2;Tl = map_stream succ Nat_from_2};;
+Value Nat_from_2 = {Hd=2; Tl=*} : num stream
+
+#let Primes = primes Nat_from_2;;
+Value Primes = {Hd=*; Tl=*} : num stream
+\end{verbatim}
+
+We have ``obtained'' the whole set of prime numbers! (it just remains
+ to be expanded as needed!)
+\begin{verbatim}
+#display_num_stream 10 Primes;;
+2 3 5 7 11 13 17 19 23 29 () : unit
+\end{verbatim}
+
+\subsection{Formal series}
+\index{Formal series}
+\paragraph\ 
+
+Our aim is to define the function \verb"sinus" and \verb"cosinus" as the
+streams of the coefficients of their serial developments.
+
+First we define the negation of a stream:
+\begin{verbatim}
+#let sf_uminus = map_stream (fun x -> (-x));;
+Value sf_uminus = <fun> : (num stream -> num stream)
+\end{verbatim}
+
+and an integrating function for series:
+
+\begin{verbatim}
+#(* Formal series integration fonction *)
+#let integrate l =
+#    (intrec 0 l)
+#    where rec intrec n {Hd=x;Tl=l} =
+#        {Hd=(x/(n+1));Tl=(intrec (n+1) l)}
+#;;
+Value integrate = <fun> : (num stream -> num stream)
+\end{verbatim}
+
+We define the stream $(-1)^n$:
+\begin{verbatim}
+#let rec (Freeze l) = Freeze {Hd=1;Tl=(sf_uminus l)};;
+Value l = {Hd=1; Tl=*} : num stream
+
+#display_num_stream 10 l;;
+1 -1 1 -1 1 -1 1 -1 1 -1 () : unit
+\end{verbatim}
+
+and then we integrate it to get:
+\begin{verbatim}
+#let log1 = {Hd=0;Tl=integrate l};;
+Value log1 = {Hd=0; Tl=*} : num stream
+
+#display_num_stream 10 log1;;
+0 1 -1/2 1/3 -1/4 1/5 -1/6 1/7 -1/8 1/9 () : unit
+\end{verbatim}
+
+and the recursive definition of \verb"sinus" and \verb"cosinus" as the integrals of each other, just giving the first element of the series:
+\begin{verbatim}
+#let rec (Freeze {Lfst=cosinus;Lsnd=sinus}) =
+#        Freeze {Lfst={Hd=1;Tl=integrate (sf_uminus sinus)};
+#                Lsnd={Hd=0;Tl=integrate (cosinus)}};;
+Value cosinus = {Hd=1; Tl=*} : num stream
+Value sinus = {Hd=0; Tl=*} : num stream
+\end{verbatim}
+To get the first elements of a stream as a list:
+\begin{verbatim}
+#let rec stream_to_list S =
+#    function 0 -> []
+#           | n -> S.Hd::stream_to_list S.Tl (n-1);;
+Value stream_to_list = <fun> :
+      ('a stream -> num -> 'a list)
+\end{verbatim}
+and finally the first elements of \verb"sinus" and \verb"cosinus":
+\begin{verbatim}
+#stream_to_list sinus 5;;
+[0; 1; 0; -1/6; 0] : num list
+
+#stream_to_list cosinus 5;;
+[1; 0; -1/2; 0; 1/24] : num list
+
+#sinus;;
+{Hd=0;
+ Tl=
+  {Hd=1;
+   Tl={Hd=0; Tl={Hd=-1/6; Tl={Hd=0; Tl={Hd=*; Tl=*}}}}}} :
+ num stream
+\end{verbatim}
+
+\subsection{Forcing lazy values}
+\index{Forcing lazy values}
+\index{\verb"force"}
+\paragraph\ 
+A primitive construct is provided to (recursively) force the evaluation of a lazy value:
+\begin{verbatim}
+#let x = Freeze (succ 1);;
+Value x = (Freeze *) : num frozen
+
+#force x;;
+(Freeze 2) : num frozen
+
+#x;;
+(Freeze 2) : num frozen
+\end{verbatim}
+
+A toplevel directive is also available to force automatically the evaluation
+when printing lazy values. If you want to get this feature type in
+\verb"#eval when print true;;". Be careful with potentially infinite
+ data structures!
+
+\section{Redefining types}
+\index{Redefinition of types}
+\index{Type redefinition}
+\paragraph\ 
+
+When you redefine a type (i.e. when you define a type with the same name
+as an existing one), all its constructors or labels are removed from the 
+current global symbol table: they become ``unbound''.
+ In addition, the system emits
+ a warning. Identifiers bound to values of the old type (which is now 
+``out of scope'') do not disappear. Their type is now written suffixed
+by a question mark:
+\begin{verbatim}
+#type barfoo = Barfoo of num;;
+Type barfoo defined
+     Barfoo : (num -> barfoo)
+
+#let x = Barfoo 1;;
+Value x = (Barfoo 1) : barfoo
+
+#type barfoo = Foobar of string;;
+Warning: type barfoo redefined
+Type barfoo defined
+     Foobar : (string -> barfoo)
+
+#Barfoo;;
+
+line 1: unbound variable Barfoo
+1 error in typechecking
+
+Typecheck Failed
+
+#x;;
+(Barfoo 1) : barfoo?
+\end{verbatim}
+
+\section{Implementation issues}
+\index{Efficiency}
+
+\index{Representation of values}
+\paragraph\ 
+
+All values in CAML are implemented using values of the predefined type
+\verb"obj" (more on objects in section \ref{Objs}):
+
+\begin{verbatim}
+type obj = obj_int of int | obj_float of float |
+           obj_string of string | obj_atom of atom |
+           obj_vect of obj vect | obj_cons of obj * obj
+;;
+\end{verbatim}
+There is a function which maps a value on its representation
+\index{\verb"Repr"}
+\glossary{\verb"Repr : ('a -> obj)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+Repr : ('a -> obj)
+\end{verbatim}
+
+The representation algorithm for concrete types is fairly sophisticated: it
+tends to use as litle memory allocation as possible. In particular it employs
+the concept of ``superfluous'' constructors, which are removed from the
+internal representation of data. For instance
+\begin{verbatim}
+#Repr (Foobar "oui");;
+<:obj<"oui">> : obj
+\end{verbatim}
+the constructor \verb"Foobar" is superfluous.
+
+One can inspect the representation of values with the function \verb"info"
+which gives information about identifiers:
+\index{\verb"info"}
+\glossary{\verb"info : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+info : (string -> unit)
+\end{verbatim}
+\begin{verbatim}
+#info"barfoo";;
+barfoo is : 
+ -- a concrete type with :
+      superfluous constructor Foobar : (string -> barfoo)
+() : unit
+\end{verbatim}
+\chapter{Arithmetic and boolean operations}
+\paragraph\ 
+We now start to describe the primitives operations provided on basic types:
+ in this chapter we examine primitives for numbers and booleans.
+
+Since the CAML system is written in CAML (it is {\em bootstrapped}) the set of
+primitives available to the user is the one needed in the
+ implementation of the language.
+
+\section{Infix identifiers}
+\index{Infix identifiers}
+\label{infixes}
+You may write in CAML \verb"3+2": in this expression ``+'' is written in
+``{\em infix form}'' that is to say that
+ ``+'' appears {\em between} the arguments.
+But the addition is clearly a binary operation: thus its type is
+ \verb"(num * num) -> num".
+ In other words we should apply the addition on the \begin{em}pair\end{em}
+\verb"(3,2)", writing \verb"+ (3,2)": in this expression 
+ the  addition appears in ``{\em prefix form}''.
+ In fact CAML knows the function
+ ``\verb"prefix +"'', whose type is  \verb"(num * num) -> num".
+But since it is much more convenient and natural to write \verb"2 + 3",
+ CAML provides the user with the infix form as a syntactical commodity: 
+``\verb"x + y"'' is expanded as ``\verb"prefix + (x,y)"''.
+
+\begin{verbatim}
+#+;;
+
+line 1 Syntax error: 
+Skipping: + ;; 
+Parse Failed
+
+#prefix +;;
+<fun> : (num * num -> num)
+
+#prefix + (3,2) = 3+2;;
+true : bool
+\end{verbatim}
+
+In this chapter many primitives will have an infix form.
+
+\section{Booleans}
+\index{Booleans}
+\subsection*{Definition}
+
+The type \verb"bool" has two constant constructors, 
+\verb"true" and \verb"false".  For efficiency reasons
+the type \verb"bool" is a primitive type, but
+\verb"bool" could have been declared in CAML in the following way
+(but note that this definition would produce a syntax error, since
+ \verb"true" and \verb"false" are reserved keywords):
+\begin{verbatim}
+type bool = true | false;;
+\end{verbatim}
+
+\subsection*{Conditional}
+
+The {\em conditional} language construct \verb"if b then e1 else e2",
+evaluates the expression \verb"b" and if the result is \verb"true"
+ (resp. \verb"false"), the expression \verb"e1"  (resp. \verb"e2") is evaluated
+ and its result is the result of the whole expression.
+ Remark that the conditional is a lazy construct in the sense that only one
+ of the expressions (\verb"e1",\verb"e2") is evaluated.
+
+ The two principal logical connectors (\verb"&" and \verb"or")
+are defined in terms of the conditional.
+\begin{itemize}
+\item ``\verb"e1 & e2"'' is equivalent to ``\verb"if e1 then e2 else false"''.
+\item ``\verb"e1 or e2"'' is equivalent to ``\verb"if e1 then true else e2"''.
+\end{itemize}
+
+\index{\verb"prefix not"}
+\glossary{\verb"prefix not : (bool -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix not : (bool -> bool)
+\end{verbatim}
+\index{not}
+
+\begin{itemize}
+\item \verb"not e1" is equivalent to \verb"if e1 then false else true".
+\end{itemize}
+
+
+\index{\verb"prefix &"}
+\glossary{\verb"prefix & : (bool * bool -> bool)"}
+\index{\verb"prefix or"}
+\glossary{\verb"prefix or : (bool * bool -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix & : (bool * bool -> bool)
+prefix or : (bool * bool -> bool)
+\end{verbatim}
+\index{\verb"&"}
+\index{\verb"or"}
+Not all the infix operators have a corresponding prefix version:
+even though the symbol \verb"&" is used in infix position, as in
+\verb"(x=1)&(y=2)",
+\verb"prefix &" is {\em not equivalent} to the symbol \verb"&",
+since it is impossible to define a call-by-value
+function corresponding to \verb"&"
+ (because \verb"e & e'" evaluates to \verb"false"
+ as soon as \verb"e" does, even if the
+evaluation of \verb"e'" would fail or loop).
+
+Since \verb"e & e'" is expanded on the fly as the CAML phrase:
+\verb"if e then e' else false", clearly if \verb"e" evaluates to false
+\verb"e'" is {\em not evaluated}.
+
+Note that it is no help to define:
+\begin{verbatim}
+#let boolean_and e e' = e & e';;
+Value boolean_and = <fun> : (bool -> bool -> bool)
+\end{verbatim}
+because when the body of \verb"boolean_and" is executed \verb"e" and \verb"e'"
+ will have been completely evaluated:
+\begin{verbatim}
+#boolean_and false fail;;
+
+Evaluation Failed: fail
+
+#false & fail;;
+false : bool
+\end{verbatim}
+
+Thus prefix operator ``\verb"prefix &"'' is a real {\em function},
+ equivalent to the previous \verb"boolean_and".
+
+A similar phenomenon exists with \verb"or".
+
+\begin{verbatim}
+#prefix or (true,true);;
+true : bool
+
+#prefix or (true,fail);;
+
+Evaluation Failed: fail
+
+#true or fail;;
+true : bool
+\end{verbatim}
+
+\par\noindent
+
+It is possible to define functions to implement other logical connectives,
+as \verb"nand" or \verb"nor". Even the conditional can be expressed
+in terms of a function, but notice that the laziness of the conditional
+is not inherited by these functions:
+
+\begin{verbatim}
+#let nand x y = not (x & y)
+#and nor x y = not (x or y)
+#and cond test t f = if test then t else f;;
+Value nand = <fun> : (bool -> bool -> bool)
+Value nor = <fun> : (bool -> bool -> bool)
+Value cond = <fun> : (bool -> 'a -> 'a -> 'a)
+
+#let careful_divide x y =
+# if y = 0 then x else x quo y
+#and careful_divide2 x y =
+# cond (y = 0) x (x quo y);;
+Value careful_divide = <fun> : (num -> num -> num)
+Value careful_divide2 = <fun> : (num -> num -> num)
+
+#careful_divide 1 0;;
+1 : num
+
+#careful_divide2 1 0;;
+
+Evaluation Failed: quo
+\end{verbatim}
+
+\index{\verb"neg"}
+\glossary{\verb"neg : (('a -> bool) -> 'a -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+neg : (('a -> bool) -> 'a -> bool)
+\end{verbatim}
+\verb"neg" is the functional version of \verb"not". It can be used to negate
+a predicate:
+
+\begin{verbatim}
+let neg predicate x = not predicate x
+;;
+\end{verbatim}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" \verb"not" has a particular precedence distinct from the one of
+application. Thus the above definition is equivalent to:
+\begin{verbatim}
+let neg predicate x = not (predicate x);;
+\end{verbatim}
+You can not use the $\eta$-rule of $\lambda$-calculus to simplify it!
+
+\section{Equality}
+\index{Semantics of equality}
+\paragraph\ 
+In mathematics, equality is usually defined as identity.
+ In a computer the story
+is not so simple; since different ``computed objects'' can be created
+which are mathematically identical but physically completely different
+(i.e. stored in different memory locations). Another problem arises
+when objects share common sub-structures: we may have cycles in the 
+representation of objects and the equality test should take care of this.
+
+So we can distinguish two
+different kinds of equality: identity of computer locations (which evidently
+ensures equality of objects), and equality which tests if objects
+are isomorphic.
+
+\subsection{Identity}
+\index{Identity}\index{\verb"=="}
+\index{\verb"eq"}
+\glossary{\verb"eq : ('a * 'a -> bool)"}
+\index{\verb"prefix =="}
+\glossary{\verb"prefix == : ('a * 'a -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+eq : ('a * 'a -> bool)
+prefix == : ('a * 'a -> bool)
+\end{verbatim}
+\verb"eq" means equality of adresses where objects are stored
+(i.e. physical identity of the locations holding the representations
+in the computer memory).
+Thus \verb"eq (e1,e2)" (or equivalently \verb"e1 == e2") tests the {\em identity} (internally the same object)
+of \verb"e1" and \verb"e2".
+This primitive is very efficient since it just performs {\em one} pointer 
+comparison.
+\begin{verbatim}
+#let x = ref 1 and y = ref 1;;
+Value x = (ref 1) : num ref
+Value y = (ref 1) : num ref
+
+#eq(x,y);;
+false : bool
+
+#eq(!x,!y);;
+true : bool
+\end{verbatim}
+Be careful with identity of numbers:
+\begin{itemize}
+\item semantical equality of small integers is identity.
+\item semantical equality of floating numbers is
+ identity (up to precision problems).
+\item semantical quality of other kinds of numbers is not identity.
+\end{itemize}
+\begin{verbatim}
+#1 == 2-1;;
+true : bool
+
+#1/2 == 3/2 - 1;;
+false : bool
+
+#1.0 == 2.0 - 1.0;;
+true : bool
+\end{verbatim}
+
+\subsection{Equality}
+\index{Equality}
+\label{Equality}
+
+\subsection*{Primitives for equality}
+\index{\verb"prefix ="}
+\glossary{\verb"prefix = : ('a * 'a -> bool)"}
+\index{\verb"prefix <>"}
+\glossary{\verb"prefix <> : ('a * 'a -> bool)"}
+\index{\verb"equal"}
+\glossary{\verb"equal : ('a * 'a -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix = : ('a * 'a -> bool)
+prefix <> : ('a * 'a -> bool)
+equal : ('a * 'a -> bool)
+\end{verbatim}
+\index{\verb"="}\index{\verb"<>"}
+
+\begin{itemize}
+\item \verb"e1 = e2"  compares the two values of the same type and
+produces \verb"true" when they are {\em equal}.
+\item \verb"e1 <> e2" is equivalent to \verb"not e1=e2".
+\item \verb"equal (e1,e2)" tests the {\em equality}
+of \verb"e1" and \verb"e2", if they are {\em not functional objects}
+(in which case \verb"equal" fails with the string \verb|"equal"|).
+\verb"equal" is more sophisticated than \verb"=" since it is able to handle
+cyclic data (for which \verb"=" may loop). On the other hand,
+ \verb"equal" is less efficient than
+\verb"=", since it performs much more computation to prove that data are
+isomorphic.
+\end{itemize}
+
+All this operators are primitives in CAML.
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" All these functions are {\em undefined} when applied to frozen values.
+Before the use of one of them with such lazy values you have to force
+ the values to ensure their complete evaluation.
+\verb"-- prefix =" is in {\bf no way} the same function as \verb"equal"
+ (see above).
+
+\subsection{Semantics of equality}
+
+\subsubsection*{The primitive \verb"="}
+\index{\verb"="}
+\paragraph\ 
+The use of the well-known symbol \verb"=" suggests that \verb"prefix =" is
+ bound to the
+corresponding expected predicate. It is indeed true for values of
+non functional types. But note the following points:
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"-- prefix =" {\bf may loop} on cyclic values, because it examines 
+recursively all the components of its arguments. This is particularly the
+case for recursive functional values. See the primitive
+\verb"equal" in the following to test equality in such a case.
+\par\noindent
+\verb"-- prefix =" is in no way the mathematical extensional equality when
+used with functions.
+In this case \verb"prefix =" means identity (i.e. identity of representations
+in the computer memory).
+So, necessarily, semantically distinct functions would not be equal, since
+their representation are not physically the same. But different
+occurrences of the same textual expression may build functions which
+are extensionally  equal but not recognized as such by  \verb"prefix =":
+\begin{verbatim}
+#let f x = x+1;;
+Value f = <fun> : (num -> num)
+
+#let g x = x+1;;
+Value g = <fun> : (num -> num)
+
+#f=g;;
+false : bool
+\end{verbatim}
+
+\verb"f" and \verb"g" are the same mathematical function,
+ but \verb"prefix =" does not detect
+this because their internal representations are really different
+objects. Compare with:
+\begin{verbatim}
+#let h = f;;
+Value h = <fun> : (num -> num)
+
+#h=f;;
+true : bool
+\end{verbatim}
+
+Different evaluations of the same textual expression may build equal
+objects:
+\begin{verbatim}
+#let f = add 1
+#and g = add 1 ;;
+Value f = <fun> : (num -> num)
+Value g = <fun> : (num -> num)
+
+#eq (f,g);;
+false : bool
+
+#f=g;;
+true : bool
+\end{verbatim}
+the two distinct calls to the same curried function with the same argument
+leads to distinct objects, but \verb"prefix =" is able to prove them 
+isomorphic.
+
+\bigskip
+
+For references, equality means equality of contents:
+\begin{verbatim}
+#let x = ref 1;;
+Value x = (ref 1) : num ref
+
+#let y = ref 1;;
+Value y = (ref 1) : num ref
+
+#x=y;;
+true : bool
+
+#!x=!y;;
+true : bool
+
+#eq(x,y);;
+false : bool
+\end{verbatim}
+\verb"x" and \verb"y" are different locations even though they hold the same value.
+
+\bigskip
+
+In short,
+ non functional values are equal iff they are semantically equal,
+whereas function equality is {\em unreliable}.
+
+\begin{verbatim}
+#let f = I;;
+Value f = <fun> : ('a -> 'a)
+
+#f = I;;
+false : bool
+
+#let g = f;;
+Value g = <fun> : ('a -> 'a)
+
+#g = f;;
+true : bool
+\end{verbatim}
+
+\subsection*{The primitive \verb"equal"}
+\index{Equality}
+
+\index{\verb"equal"}
+\glossary{\verb"equal : ('a * 'a -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+equal : ('a * 'a -> bool)
+\end{verbatim}
+
+This is ``cautious'' equality since
+\verb"equal" tests equality without looping on values having cycles.
+It fails with \verb|"equal"| if you try
+to compare functions which are not identical (``\verb"eq"'')
+ and is ``\verb"eq"'' for references.
+
+\begin{verbatim}
+#let f = I;;
+Value f = <fun> : ('a -> 'a)
+
+#equal(f,I);;
+
+Evaluation Failed: equal
+
+#let g = f;;
+Value g = <fun> : ('a -> 'a)
+
+#equal(g,f);;
+true : bool
+\end{verbatim}
+\section{Numbers}
+\index{Numbers}
+Numbers consist of:
+\begin{itemize}
+\item small integers: type \verb"int".
+\item floating point representations of reals: type \verb"float".
+\item symbolic representations of large integers and rationals, internally
+represented as structures of type \verb"obj" (see chapter \ref{Objs}).
+\end{itemize}
+
+These three sorts of numbers are grouped in one predefined type of numbers:
+\verb"num". Most of the time the casual user will manipulate \verb"num"
+values without worrying about their representations.
+
+More sophisticated users will take advantage of the definition of the
+ \verb"num" type:
+
+\begin{verbatim}
+type num = Int of int | Float of float |
+           Big_num of obj vect
+;;
+\end{verbatim}
+The elements of the type  \verb"num" are completed by the
+special values, {\em infinity} (\verb"1/0" or  \verb"-1/0") and 
+{\em undefined} (\verb"0/0"). This is a
+predefined type in CAML as well as most of its operators.
+
+
+\subsection{Reading numbers}
+
+There are special conventions to input the different kinds of numbers.
+
+\subsubsection{Reading num elements}
+
+One may type in such numbers with the following syntax:
+
+\begin{verbatim}
+NUM ::=  digit+ {'.' digit+} {'e' {'+' | '-'} digit+}
+\end{verbatim}
+which stands for:
+\begin{itemize}
+\item a number is a non null sequence of digits,
+\item optionally followed by a dot and a non null sequence of digits,
+\item optionally followed by \verb"e" which is followed optionally by 
+\verb"+" or \verb"-" and a non null sequence of digits.
+\end{itemize}
+
+Rule of thumb: a number always begins and ends by a digit.
+
+\subsubsection*{Reading Rationals and Naturals}
+
+The lexical convention above applies to naturals, for which it is just:
+\begin{verbatim}
+digit+
+\end{verbatim}
+
+The notation for rationals is the common mathematical one, i.e. two integers
+separated with a \verb"/" symbol:
+
+\begin{verbatim}
+#1/2;;
+1/2 : num
+
+#1/-2;;
+-1/2 : num
+
+#(* In this case + is parsed as the binary operator *)
+#+1/2;;
+
+line 2 Syntax error: 
+Skipping: + 1 / 2 ;; 
+Parse Failed
+\end{verbatim}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" This notation is {\em not} a lexical convention: rationals do not belong to
+a special lexical class.
+
+\subsubsection*{Reading floating point numbers}
+
+Some elements of the type \verb"num" are floating
+point numbers, in a range depending on the machine which runs the CAML system
+but generally $-1\ 10^{38}\ ;\ +1\ 10^{38}$.
+
+\begin{verbatim}
+#1.0;;
+1.0 : num
+
+#1e2;;
+100.0 : num
+
+#1e-1;;
+0.09999999 : num
+
+#1.2e+2;;
+120.0 : num
+
+#1.;;
+
+line 1 Syntax error: 
+Skipping: ;; 
+Parse Failed
+
+#.1;;
+
+line 1 Syntax error: 
+Skipping: . 1 ;; 
+Parse Failed
+\end{verbatim}
+
+
+\subsubsection{Reading ``small'' Integers}
+
+Elements of type \verb"int" are ``small integers'' in the range -32767, +32767
+(more exactly the ring, since there is no notion of overflow).
+Integer values of type \verb"int" are mainly manipulated for the sake of
+efficiency, since their representation is only a 16 bit value (moreover
+ they are not allocated, hence there is no need to garbage collect them).
+
+The maximum value of a ``small'' integer is:
+
+\index{\verb"max_int"}
+\glossary{\verb"max_int : num"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+max_int : num
+\end{verbatim}
+
+\begin{verbatim}
+let max_int = 32767
+;;
+\end{verbatim}
+
+CAML is able to read small integers entered directly,
+ when you type in a number
+ preceded by a sharp character ``\verb"#"'', following the lexical convention:
+
+\begin{verbatim}
+INT ::= '#' {'-' | '+'} digit+
+\end{verbatim}
+
+\begin{verbatim}
+##32767;;
+#32767 : int
+
+##-1;;
+#-1 : int
+
+##+1;;
+#1 : int
+
+##32768;;
+
+line 1 Syntax error: 
+Skipping: 3 2 7 6 8 ;; 
+Parse Failed
+\end{verbatim}
+
+\subsubsection*{Reading numbers does some magic}
+
+When you type in a number (of type \verb"num") the constructors of the type
+\verb"num" are automatically added by the lexical analyser :
+typing-in \verb"1" is equivalent to type in \verb"Int #1" and analogously for
+\verb"1.1" and \verb"Float #1.1". For big numbers (or rationals) the 
+corresponding vector of elements of the type \verb"obj" is built and applied
+to the constructor \verb"Big_num".
+
+\subsection{Primitive operators for numbers}
+\paragraph\ 
+
+Most of the operations on numbers are ``generic'', which means that they are
+ able to handle every kind of number, with implicit coercions if 
+necessary (e.g. basic arithmetic operations \verb"+", \verb"*", \verb"-" and
+\verb"/"). Some others are specialized for one precise kind of numbers
+as is the primitive operation \verb"succ_int : int -> int".
+
+Roughly speaking, the user needs not to worry about all these subtleties
+about numbers and uses as numbers the elements of the predefined type
+\verb"num" which contains implicitly all the other kinds of numbers,
+along with all its operations which ``know'' how to handle the necessary
+ coercions.
+
+\subsubsection*{Addition}
+
+\index{\verb"prefix +"}
+\glossary{\verb"prefix + : (num * num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix + : (num * num -> num)
+\end{verbatim}
+\verb"n1+n2" gives the result of the sum of \verb"n1" and \verb"n2".
+
+\par\noindent
+Example:
+\begin{verbatim}
+#1/3 + 2/3;;
+1 : num
+\end{verbatim}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" The normalisation of rational numbers is {\em not} done by the
+addition: while computing with
+rationals, the results are {\em not normalised}.
+
+ The normalisation process only takes place {\em when printing}: thus
+the runtimes reported by the CAML system, which does not include the
+time necessary to print the results, may be much less than the real
+evaluation time.
+
+\subsubsection*{Subtraction}
+
+\index{\verb"prefix -"}
+\glossary{\verb"prefix - : (num * num -> num)"}
+\index{\verb"minus"}
+\glossary{\verb"minus : (num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix - : (num * num -> num)
+minus : (num -> num)
+\end{verbatim}
+\verb"prefix -" is the binary subtraction function. \verb"minus" is the unary
+function (unary minus) which returns the negation of its single numeric
+argument:
+ \verb"minus n" or \verb"-n" are
+ equivalent to \verb"0-n".
+
+\begin{verbatim}
+#prefix - (7,3);;
+4 : num
+
+#minus 7;;
+-7 : num
+\end{verbatim}
+
+\begin{verbatim}
+let minus n = 0-n
+;;
+\end{verbatim}
+\par\noindent
+Example:
+\begin{verbatim}
+#52131--5212+-123;;
+57220 : num
+
+#let x = 5 in -x;;
+-5 : num
+\end{verbatim}
+
+\subsubsection*{Multiplication and Division}
+\index{\verb"prefix *"}
+\glossary{\verb"prefix * : (num * num -> num)"}
+\index{\verb"prefix /"}
+\glossary{\verb"prefix / : (num * num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix * : (num * num -> num)
+prefix / : (num * num -> num)
+\end{verbatim}
+\verb"n1*n2" gives n1 times n2 as result. 
+\verb"n1/n2" gives \verb"n1" divided by \verb"n2", these are total
+functions and both are primitives.
+
+\par\noindent
+Example:
+\begin{verbatim}
+#255452*222*4545;;
+257748513480 : num
+
+#(7/3) / 2;;
+7/6 : num
+
+#5/0;;
+1/0 : num
+\end{verbatim}
+
+\subsubsection*{Absolute value}
+\index{\verb"abs"}
+\glossary{\verb"abs : (num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+abs : (num -> num)
+\end{verbatim}
+
+\verb"abs x" returns the absolute value of the number \verb"x".
+
+\begin{verbatim}
+let abs x = if x >= 0 then x else -x
+;;
+\end{verbatim}
+\subsection{Incrementing and decrementing}
+
+\subsubsection*{Incrementing and decrementing numbers}
+\index{\verb"pred"}
+\glossary{\verb"pred : (num -> num)"}
+\index{\verb"succ"}
+\glossary{\verb"succ : (num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+pred : (num -> num)
+succ : (num -> num)
+\end{verbatim}
+These are bound to the mathematical successor and predecessor functions when
+used with integers:
+\verb"pred n" (resp  \verb"succ n") is a primitive equivalent to \verb"n-1"
+(resp  \verb"n+1").
+
+\begin{verbatim}
+let pred x = x-1
+and succ x = x+1;;
+\end{verbatim}
+
+\begin{verbatim}
+#succ 1;;
+2 : num
+
+#succ 1.2e3;;
+1201.0 : num
+
+#succ (1/2);;
+3/2 : num
+
+#(* Beware of precedence *)
+#succ 1/2;;
+1 : num
+\end{verbatim}
+
+
+\subsubsection*{Incrementing and decrementing counters}
+\index{\verb"incr"}
+\glossary{\verb"incr : (num ref -> num)"}
+\index{\verb"decr"}
+\glossary{\verb"decr : (num ref -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+incr : (num ref -> num)
+decr : (num ref -> num)
+\end{verbatim}
+When one has created a reference containing a number (whose type is
+ \verb"num"), it is convenient
+to increment and decrement its value, using these two (primitive) functions
+semantically equivalent to:
+
+\begin{verbatim}
+let incr i = i:= succ !i and decr i = i:= pred !i;;
+\end{verbatim}
+
+\subsection{Curried operators}
+\index{\verb"add"}
+\glossary{\verb"add : (num -> num -> num)"}
+\index{\verb"sub"}
+\glossary{\verb"sub : (num -> num -> num)"}
+\index{\verb"mult"}
+\glossary{\verb"mult : (num -> num -> num)"}
+\index{\verb"div"}
+\glossary{\verb"div : (num -> num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+add : (num -> num -> num)
+sub : (num -> num -> num)
+mult : (num -> num -> num)
+div : (num -> num -> num)
+\end{verbatim}
+
+\verb"add", \verb"sub", \verb"mult" and \verb"div" are the curried version of
+ \verb"prefix +", \verb"prefix -", \verb"prefix *" 
+ and \verb"prefix /":
+
+\begin{verbatim}
+let add x y = x+y and sub x y = x-y and mult x y = x*y
+and div x y = x/y
+;;
+\end{verbatim}
+\begin{verbatim}
+#let add5 x = add 5 x in
+# add5 20,add5 10;;
+(25,15) : (num * num)
+\end{verbatim}
+
+\subsection{Integer results}
+Some of the operations on numbers are made to take or produce only
+integers.
+\index{\verb"prefix quo"}
+\glossary{\verb"prefix quo : (num * num -> num)"}
+\index{\verb"prefix mod"}
+\glossary{\verb"prefix mod : (num * num -> num)"}
+\index{\verb"integer"}
+\glossary{\verb"integer : (num -> num)"}
+\index{\verb"floor"}
+\glossary{\verb"floor : (num -> num)"}
+\index{\verb"round"}
+\glossary{\verb"round : (num -> num)"}
+\index{\verb"numerator"}
+\glossary{\verb"numerator : (num -> num)"}
+\index{\verb"denominator"}
+\glossary{\verb"denominator : (num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix quo : (num * num -> num)
+prefix mod : (num * num -> num)
+integer : (num -> num)
+floor : (num -> num)
+round : (num -> num)
+numerator : (num -> num)
+denominator : (num -> num)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"n1 quo n2" is the integer (part of a) division.
+\item \verb"n1 mod n2" gives the remainder of an integer division and
+for integers \verb"n1" and \verb"n2"
+is equivalent to \verb"n1 - (n1 quo n2)*n2". Both \verb"quo" and \verb"mod",
+ fail to produce a result when \verb"n2" is either \verb"0" or \verb"0/0".
+\item The function \verb"integer" produces the integer part of a number whereas
+ \verb"floor" returns the mathematical integer part
+(\verb"floor x" is the greatest integer lower or equal to x). These two
+ functions differ with no-positive numbers arguments. Both are useful, since
+if you want to compute each digit of a rational you need \verb"integer":
+\begin{verbatim}
+#integer (-1/2);;
+0 : num
+
+#floor (-1/2);;
+-1 : num
+\end{verbatim}
+\item The function \verb"round" returns the nearest integer of a number.
+\item Finally \verb"numerator" and \verb"denominator" give access to 
+ the two components of a rational.
+\end{itemize}
+
+\par\noindent
+Example:
+\begin{verbatim}
+#(7/3) quo 2;;
+1 : num
+
+#(7/3) mod 2;;
+1/3 : num
+
+#0 quo 0;;
+
+Evaluation Failed: quo
+
+#1.2 quo 1;;
+1 : num
+
+#0 mod 0;;
+
+Evaluation Failed: mod
+
+#integer (1/3);;
+0 : num
+
+#integer (-0.5);;
+0 : num
+
+#integer (-1);;
+-1 : num
+
+#numerator (30/14);;
+15 : num
+
+#denominator(30/14);;
+7 : num
+
+#denominator 5;;
+1 : num
+
+#denominator 3.14;;
+1 : num
+\end{verbatim}
+
+\begin{verbatim}
+let floor x = x quo 1
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let round x = (x quo 1)+(if x mod 1 < 1/2 then 0 else 1)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+#floor (-0.5);;
+-1 : num
+
+#floor 1.2;;
+1 : num
+
+#round 1.4;;
+1 : num
+
+#round 1.5;;
+2 : num
+\end{verbatim}
+
+\subsection{Logical operations}
+\index{\verb"land"}
+\glossary{\verb"land : (num * num -> num)"}
+\index{\verb"lor"}
+\glossary{\verb"lor : (num * num -> num)"}
+\index{\verb"lxor"}
+\glossary{\verb"lxor : (num * num -> num)"}
+\index{\verb"lshift"}
+\glossary{\verb"lshift : (num * num -> num)"}
+\index{\verb"lnot"}
+\glossary{\verb"lnot : (num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+land : (num * num -> num)
+lor : (num * num -> num)
+lxor : (num * num -> num)
+lshift : (num * num -> num)
+lnot : (num -> num)
+\end{verbatim}
+
+These are ``logical'' functions which operate on numbers {\em bitwise}.
+ These numbers must be ``small'' integers, that is 16 bits words. All these
+functions are expanded on the fly into one or a few lines of assembly code.
+Their meanings are:
+\begin{itemize}
+\item \verb"land (n1,n2)": logical ``and'' between \verb"n1" and \verb"n2".
+ For instance to find if a number is a power of 2, you may define
+\begin{verbatim}
+#let is_power2 n = n=land(n,-n);;
+Value is_power2 = <fun> : (num -> bool)
+
+#is_power2 4;;
+true : bool
+
+#is_power2 3;;
+false : bool
+\end{verbatim}
+\item \verb"lor": logical ``or''.
+\item \verb"lxor": exclusive ``or''.
+\item \verb"lshift (n1,n2)": shifts \verb"n1" of \verb"n2" positions.
+ If \verb"n2" is positive the shift is done to the left (towards the
+ most significant bits, hence it is a multiplication)
+ If \verb"n2" is negative the shift is done to the right (towards the least
+significant bits, then it is a division).
+Using lshift you may extract a bit field from an integer representation, as in:
+\begin{verbatim}
+#let extract n i = lshift (land (n, lshift (1,i)), -i);;
+Value extract = <fun> : (num -> num -> num)
+
+#map (extract 24) (interval 0 15);;
+[0; 0; 0; 1; 1; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0; 0] : num list
+
+#map (extract (-24)) (interval 0 15);;
+[0; 0; 0; 1; 0; 1; 1; 1; 1; 1; 1; 1; 1; 1; 1; 1] : num list
+\end{verbatim}
+\item \verb"lnot n": returns the logical complement of \verb"n".
+\end{itemize}
+
+
+\subsection{Floating point operations}
+
+Some of the operations on numbers are made to take or produce only
+numbers which are representations of floats. These are the classical:
+\index{\verb"sin"}
+\glossary{\verb"sin : (num -> num)"}
+\index{\verb"cos"}
+\glossary{\verb"cos : (num -> num)"}
+\index{\verb"asin"}
+\glossary{\verb"asin : (num -> num)"}
+\index{\verb"acos"}
+\glossary{\verb"acos : (num -> num)"}
+\index{\verb"atan"}
+\glossary{\verb"atan : (num -> num)"}
+\index{\verb"exp"}
+\glossary{\verb"exp : (num -> num)"}
+\index{\verb"log"}
+\glossary{\verb"log : (num -> num)"}
+\index{\verb"log10"}
+\glossary{\verb"log10 : (num -> num)"}
+\index{\verb"power"}
+\glossary{\verb"power : (num * num -> num)"}
+\index{\verb"sqrt"}
+\glossary{\verb"sqrt : (num -> num)"}
+\index{\verb"float"}
+\glossary{\verb"float : (num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+sin : (num -> num)
+cos : (num -> num)
+asin : (num -> num)
+acos : (num -> num)
+atan : (num -> num)
+exp : (num -> num)
+log : (num -> num)
+log10 : (num -> num)
+power : (num * num -> num)
+sqrt : (num -> num)
+float : (num -> num)
+\end{verbatim}
+
+\begin{itemize}
+\item The function \verb"float" produces the floating point representation
+of a number.
+\item Other primitives may be applied to numbers which are automatically
+coerced to a floating point representation if necessary.
+\end{itemize}
+
+As an example one can create a function \verb"tan" using the mathematical
+definition:
+
+\begin{verbatim}
+#let tan x = (sin x) / (cos x);;
+Value tan = <fun> : (num -> num)
+
+#tan 1;;
+1.557408 : num
+
+#atan it;;
+0.9999999 : num
+
+#let pi_over_2 = 3.14159265/2;;
+Value pi_over_2 = 1.570796 : num
+
+#(* Computation with floating point numbers approximates *)
+#tan pi_over_2;;
+13245400.0 : num
+
+#(* But sometimes consistently ! *)
+#atan it;;
+1.570796 : num
+\end{verbatim}
+
+\subsection{Small integers operations}
+
+ The normal use of arithmetic must be done with elements
+of the type \verb"num", and thus very few operations are provided for
+the type \verb"int".
+
+ One can create integers from element of type \verb"num" with
+explicit coercions:
+\index{\verb"int_of_num"}
+\glossary{\verb"int_of_num : (num -> int)"}
+\index{\verb"num_of_int"}
+\glossary{\verb"num_of_int : (int -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+int_of_num : (num -> int)
+num_of_int : (int -> num)
+\end{verbatim}
+
+\begin{verbatim}
+let int_of_num = function
+    Int n -> n
+  | B ->
+      if is_integer B
+       then match integer B with
+               Int n -> n | _ -> failwith "int_of_num"
+       else failwith "int_of_num"
+and num_of_int = Int
+;;
+\end{verbatim}
+\par\noindent
+Example:
+
+\begin{verbatim}
+#int_of_num 32767;;
+#32767 : int
+
+#int_of_num 32768;;
+
+Evaluation Failed: int_of_num
+\end{verbatim}
+
+In addition there is a coercion between strings and integers:
+\index{\verb"string_of_int"}
+\glossary{\verb"string_of_int : (int -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_of_int : (int -> string)
+\end{verbatim}
+
+\subsubsection*{Basic operations for ``small'' integers}
+Most often, small integers are used to create counters, generally initialized
+to zero. So the two specialized
+primitive operations \verb"succ_int" and \verb"pred_int" are provided.
+In addition, specialized versions of arithmetic operations are provided.
+\index{\verb"succ_int"}
+\glossary{\verb"succ_int : (int -> int)"}
+\index{\verb"pred_int"}
+\glossary{\verb"pred_int : (int -> int)"}
+\index{\verb"add_int"}
+\glossary{\verb"add_int : (int * int -> int)"}
+\index{\verb"mult_int"}
+\glossary{\verb"mult_int : (int * int -> int)"}
+\index{\verb"sub_int"}
+\glossary{\verb"sub_int : (int * int -> int)"}
+\index{\verb"quo_int"}
+\glossary{\verb"quo_int : (int * int -> int)"}
+\index{\verb"le"}
+\glossary{\verb"le : (int * int -> bool)"}
+\index{\verb"ge"}
+\glossary{\verb"ge : (int * int -> bool)"}
+\index{\verb"lt"}
+\glossary{\verb"lt : (int * int -> bool)"}
+\index{\verb"gt"}
+\glossary{\verb"gt : (int * int -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+succ_int : (int -> int)
+pred_int : (int -> int)
+add_int : (int * int -> int)
+mult_int : (int * int -> int)
+sub_int : (int * int -> int)
+quo_int : (int * int -> int)
+le : (int * int -> bool)
+ge : (int * int -> bool)
+lt : (int * int -> bool)
+gt : (int * int -> bool)
+\end{verbatim}
+
+\begin{verbatim}
+#succ_int #0;;
+#1 : int
+
+#it - 1;;
+
+ill-typed phrase, the variable it of type int
+cannot be used with type instance num in it
+1 error in typechecking
+
+Typecheck Failed
+
+#add_int(#1,#2);;
+#3 : int
+
+#add_int(#32767,#10);;
+#-32759 : int
+
+#mult_int(#32767,#2);;
+#-2 : int
+
+#ge (#1,#2);;
+false : bool
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"add_int", \verb"mult_int", \verb"sub_int" and \verb"quo_int", are the 
+four arithmetic operations on integers.
+
+\item \verb"le", \verb"ge", \verb"lt" and \verb"gt", are arithmetic comparisons
+corresponding respectively to \verb"<=", \verb">=", \verb"<" and \verb">".
+\end{itemize}
+
+Notice that the specialized versions of the
+arithmetic operations are primitives. In a sense they
+are not ``cautious'', since they do not check for overflow.
+
+ A careful (but less efficient) version may be defined as in:
+\begin{verbatim}
+#let mult_int_care (x,y) =
+# match (Int x) * (Int y)
+# with Int result -> result
+#   |      _      -> failwith "overflow"
+#;;
+Value mult_int_care = <fun> : (int * int -> int)
+
+#mult_int_care(#32767,#2);;
+
+Evaluation Failed: overflow
+\end{verbatim}
+
+\subsubsection{``int'' Counters}
+
+If a reference containing an integer is built, one can define a general
+function to increment such a reference with:
+\begin{verbatim}
+#let incr_int x = x:=succ_int !x
+#and decr_int x = x:=pred_int !x;;
+Value incr_int = <fun> : (int ref -> int)
+Value decr_int = <fun> : (int ref -> int)
+\end{verbatim}
+Recall that equality between small integers\index{equality between integers}
+ may be tested with \verb"=", or
+equivalently with \verb"eq" (since small integers are uniquely represented).
+
+\subsection{Numbers of type float}
+
+ One can create floats (numbers of type \verb"float") from elements of
+type \verb"num" with explicit coercions:
+\index{\verb"float_of_num"}
+\glossary{\verb"float_of_num : (num -> float)"}
+\index{\verb"num_of_float"}
+\glossary{\verb"num_of_float : (float -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+float_of_num : (num -> float)
+num_of_float : (float -> num)
+\end{verbatim}
+
+\begin{verbatim}
+let float_of_num n =
+ (let float_of_num_float = function
+      Float f -> f | _ -> failwith "float_of_num" in
+   float_of_num_float (float n))
+
+and num_of_float = Float
+;;
+\end{verbatim}
+
+In addition there is a coercion between strings and floats:
+\index{\verb"string_of_float"}
+\glossary{\verb"string_of_float : (float -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_of_float : (float -> string)
+\end{verbatim}
+
+\subsubsection*{Basic operations for floats}
+\index{\verb"add_float"}
+\glossary{\verb"add_float : (float * float -> float)"}
+\index{\verb"sub_float"}
+\glossary{\verb"sub_float : (float * float -> float)"}
+\index{\verb"mult_float"}
+\glossary{\verb"mult_float : (float * float -> float)"}
+\index{\verb"div_float"}
+\glossary{\verb"div_float : (float * float -> float)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+add_float : (float * float -> float)
+sub_float : (float * float -> float)
+mult_float : (float * float -> float)
+div_float : (float * float -> float)
+\end{verbatim}
+These are basic operations specialized to elements of type ``\verb"float"''.
+
+\subsection{Comparisons between numbers}
+\index{\verb">"}\index{\verb"<"}\index{\verb"<="}\index{\verb">="}
+\index{\verb"prefix >"}
+\glossary{\verb"prefix > : (num * num -> bool)"}
+\index{\verb"prefix <"}
+\glossary{\verb"prefix < : (num * num -> bool)"}
+\index{\verb"prefix <="}
+\glossary{\verb"prefix <= : (num * num -> bool)"}
+\index{\verb"prefix >="}
+\glossary{\verb"prefix >= : (num * num -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix > : (num * num -> bool)
+prefix < : (num * num -> bool)
+prefix <= : (num * num -> bool)
+prefix >= : (num * num -> bool)
+\end{verbatim}
+These are the usual predicates for numbers of type \verb"num".
+\begin{verbatim}
+#1.1 < 3/2;;
+true : bool
+\end{verbatim}
+
+\index{\verb"min"}
+\glossary{\verb"min : (num -> num -> num)"}
+\index{\verb"max"}
+\glossary{\verb"max : (num -> num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+min : (num -> num -> num)
+max : (num -> num -> num)
+\end{verbatim}
+\verb"min" and \verb"max" are bound to the expected curried functions.
+
+\begin{verbatim}
+let max x y = if x <= y then y else x
+and min x y = if x <= y then x else y
+;;
+\end{verbatim}
+\subsection{Miscellaneous operations for numbers}
+
+\subsubsection*{Discriminators}
+\index{\verb"is_float"}
+\glossary{\verb"is_float : (num -> bool)"}
+\index{\verb"is_int"}
+\glossary{\verb"is_int : (num -> bool)"}
+\index{\verb"is_integer"}
+\glossary{\verb"is_integer : (num -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+is_float : (num -> bool)
+is_int : (num -> bool)
+is_integer : (num -> bool)
+\end{verbatim}
+\begin{itemize}
+\item the function \verb"is_float" allows you to test if a value of type
+\verb"num" is in fact a floating number.
+\item one can test if a given number is a small integer using \verb"is_int",
+and if a number is an integer value with \verb"is_integer".
+\end{itemize}
+
+\begin{verbatim}
+let is_float = function Float _ -> true | _ -> false
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let is_int = function Int _ -> true | _ -> false
+;;
+\end{verbatim}
+\begin{verbatim}
+#is_int 12;;
+true : bool
+
+#is_integer 12;;
+true : bool
+
+#is_int 1234567890;;
+false : bool
+
+#is_integer 1234567890;;
+true : bool
+
+#is_int 1.0;;
+false : bool
+
+#is_integer 1.0;;
+false : bool
+
+#is_int (1 / 2);;
+false : bool
+
+#is_integer (1 / 2);;
+false : bool
+\end{verbatim}
+
+\subsubsection*{Coercion between objects and numbers}
+\index{\verb"num_of_obj"}
+\glossary{\verb"num_of_obj : (obj -> num)"}
+\index{\verb"int_of_obj"}
+\glossary{\verb"int_of_obj : (obj -> int)"}
+\index{\verb"float_of_obj"}
+\glossary{\verb"float_of_obj : (obj -> float)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+num_of_obj : (obj -> num)
+int_of_obj : (obj -> int)
+float_of_obj : (obj -> float)
+\end{verbatim}
+
+These are the usual coercions between representations of numbers
+and numbers.
+
+\begin{verbatim}
+let int_of_obj = function
+    obj_int i -> i | _ -> failwith "int_of_obj"
+and float_of_obj = function
+    obj_float f -> f | _ -> failwith "float_of_obj"
+;;
+\end{verbatim}
+\subsubsection*{Coercion between strings and numbers}
+\index{\verb"string_of_num"}
+\glossary{\verb"string_of_num : (num -> string)"}
+\index{\verb"num_of_string"}
+\glossary{\verb"num_of_string : (string -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_of_num : (num -> string)
+num_of_string : (string -> num)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"string_of_num" and \verb"num_of_string" maps element of type
+ \verb"num" onto corresponding elements of type \verb"string", such that
+the following relation holds for each \verb"n" from type \verb"num":
+\begin{verbatim}
+ num_of_string (string_of_num n) = n
+\end{verbatim}
+\end{itemize}
+
+\index{\verb"string_of_integer"}
+\glossary{\verb"string_of_integer : (int -> string)"}
+\index{\verb"string_of_floating"}
+\glossary{\verb"string_of_floating : (float -> string)"}
+\index{\verb"string_of_big_num"}
+\glossary{\verb"string_of_big_num : (obj vect -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_of_integer : (int -> string)
+string_of_floating : (float -> string)
+string_of_big_num : (obj vect -> string)
+\end{verbatim}
+\begin{itemize}
+\item \verb"string_of_integer", \verb"string_of_floating" and
+ \verb"string_of_big_num" map onto strings the elements of the type \verb"num"
+ issued respectively from the set of
+``small'' integers, floating point numbers and big integers or rational numbers.
+They are used to define \verb"num_of_string".
+\end{itemize}
+\begin{verbatim}
+#string_of_float #1.1;;
+"#1.1" : string
+
+#string_of_floating #1.1;;
+"1.1" : string
+\end{verbatim}
+
+The function \verb"string_of_num" is defined in CAML as a simple pattern 
+matching on the values of type \verb"num":
+
+\begin{verbatim}
+let string_of_num = function
+    Int i -> string_of_integer i
+  | Float f -> string_of_floating f
+  | Big_num b -> string_of_big_num b
+;;
+\end{verbatim}
+
+\index{\verb"int_of_string"}
+\index{\verb"float_of_string"}
+
+The two functions \verb"int_of_string" and \verb"float_of_string" are not
+ provided but are easy to write:
+\begin{verbatim}
+#let int_of_string = function
+#     "" -> failwith"int_of_string"
+#    | s ->
+#      if ascii_code s = ascii_code "#"
+#       then
+#        (match num_of_string (sub_string s 1 (length_string s))
+#         with Int i -> i | _ -> failwith"int_of_string")
+#       else failwith"int_of_string"
+#and float_of_string = function
+#     "" -> failwith"float_of_string"
+#    | s ->
+#      if ascii_code s = ascii_code "#"
+#       then
+#        (match num_of_string (sub_string s 1 (length_string s))
+#         with Float f -> f | _ -> failwith"float_of_string")
+#       else failwith"float_of_string"
+#;;
+Value int_of_string = <fun> : (string -> int)
+Value float_of_string = <fun> : (string -> float)
+\end{verbatim}
+\subsection{Random functions}
+\index{\verb"random"}
+\glossary{\verb"random : (int -> int)"}
+\index{\verb"init_random"}
+\glossary{\verb"init_random : (int -> int)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+random : (int -> int)
+init_random : (int -> int)
+\end{verbatim}
+
+There is a pseudo random number generator in the CAML system. It is based on the
+linear congruence method given by D.E. Knuth ("The Art of Computer
+Programming"). It provides two functions~: \verb"init_random" and
+\verb"random". The first one resets the generator to the given value, the
+second one returns a random value in the range between 0 and its argument.
+
+Both use argument of type \verb"int" which must be greater than or equal to 0
+for \verb"init_random" and strictly greater than 0 for \verb"random".
+
+\begin{verbatim}
+#print_int(random #3);print_int(random #3);print_int(random #3);;
+#0#0#2() : unit
+\end{verbatim}
+
+\chapter{General purpose functions}
+\index{General purpose functions}
+
+We describe some commonly used functions applicable to pairs,
+lists, and other CAML values.  All are definable in CAML. For each function we
+give, in addition to its type, a CAML declaration equivalent to that defining
+it in the current system. In fact, this part of the documentation is 
+automatically produced from the prelude of the system, in order to always be
+up-to-date.
+
+\section{Operations on pairs}
+
+\subsection{Infix identifiers not bound to functions}
+\paragraph\ 
+These are essentially syntactical matters.
+\subsubsection{Pair construction}
+\index{\verb"prefix ,"}\index{\verb","}
+\verb"prefix ," is obviously useless since it should be a special case of
+identity:
+\begin{verbatim}
+let prefix , (x,y) = (x,y);;
+\end{verbatim}
+
+A curried (see next section) function to build pairs is provided:
+\index{\verb"pair"}
+\glossary{\verb"pair : ('a -> 'b -> 'a * 'b)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+pair : ('a -> 'b -> 'a * 'b)
+\end{verbatim}
+This is just the curried form of ``\verb","'':
+
+\begin{verbatim}
+let pair x y = x,y
+;;
+\end{verbatim}
+
+\subsection{Destructors for pairs}
+\index{Destructors for pairs}
+\index{\verb"fst"}
+\glossary{\verb"fst : ('a * 'b -> 'a)"}
+\index{\verb"snd"}
+\glossary{\verb"snd : ('a * 'b -> 'b)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+fst : ('a * 'b -> 'a)
+snd : ('a * 'b -> 'b)
+\end{verbatim}
+\verb"fst" and \verb"snd" are polymorphic predefined operators to
+access the components of a pair.
+They may be defined in CAML with
+\begin{verbatim}
+let fst (x,_) = x
+and snd (_,y) = y;;
+\end{verbatim}
+
+\section{General combinators}
+\index{General combinators}
+
+\subsection{Curryfication}
+\index{Curryfication}
+A very important and useful feature of CAML is the possibility to ``curry'' a
+function. The idea is mainly to allow the definition of functions with several
+arguments, which can receive one argument at a time. For example consider
+the function \verb"add" defined by:
+\begin{verbatim}
+#let add x y = x + y;;
+Value add = <fun> : (num -> num -> num)
+\end{verbatim}
+This function is not exactly \verb"prefix +",
+ since \verb"prefix +" has only one
+ argument (which is actually a pair) whereas \verb"add" has two arguments.
+Thus the type of \verb"add" is \verb"num -> num -> num", i.e. \verb"add"
+ has to receive a number, and then another one before it returns their
+ sum. We say that add is the ``curried'' form of \verb"prefix +", since we have
+ broken the pair, which is the single argument of \verb"prefix +", into
+two components which are the two arguments of \verb"add".
+It is a first way to understand the ``currying'' mechanism.
+
+Another way is to get a deeper understanding of \verb"add"'s type:
+\verb"num -> num -> num" is nothing but \verb"num -> (num -> num)".
+That is to say that \verb"add" is a function of high order: given a number,
+\verb"add" leads to another function (the type of which is
+ \verb"num -> num").
+It could seem very hard to understand at first glance, but in fact it is
+something that we commonly do while reasoning: Nobody should be surprised
+if you say `` add 2 to your last result '', though this really means:
+ Use addition with
+the first argument fixed to 2, and apply this function to your last
+result, i.e. use the curried version of addition with first argument 2 and
+apply it to your last result. In CAML it would be:
+\begin{verbatim}
+(add 2) (your_last_result);;
+\end{verbatim}
+  
+There are many ways to understand currying, and in the case of
+ \verb"add", one can think of \verb"add" as a ``generic'' function, to get
+ the family of functions (with type \verb"num -> num") which add a constant
+ value. For example we can define the function \verb"add_2", which increases
+ its argument by 2, with the following:
+\begin{verbatim}
+let add_2 = add 2;;
+\end{verbatim}
+and if you need the function which increases its argument twofold:
+\begin{verbatim}
+let double = mult 2
+ where mult x y = x * y;;
+\end{verbatim}
+
+ This process is so useful that a functional ``curry'' is provided, which maps
+a function to its curried form. Uncurry reverts this process.
+\index{\verb"curry"}
+\glossary{\verb"curry : (('a * 'b -> 'c) -> 'a -> 'b -> 'c)"}
+\index{\verb"uncurry"}
+\glossary{\verb"uncurry : (('a -> 'b -> 'c) -> 'a * 'b -> 'c)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+curry : (('a * 'b -> 'c) -> 'a -> 'b -> 'c)
+uncurry : (('a -> 'b -> 'c) -> 'a * 'b -> 'c)
+\end{verbatim}
+
+\begin{verbatim}
+let curry f x y = f (x,y) and uncurry f (x,y) = f x y
+;;
+\end{verbatim}
+\begin{verbatim}
+#curry prefix + 2 3;;
+5 : num
+\end{verbatim}
+In the same way we could have defined the function \verb"double" as:
+\begin{verbatim}
+let double = mult 2
+ where mult = curry ( prefix * );;
+\end{verbatim}
+
+\subsection{Composition}
+\index{Composition}
+\index{\verb"prefix o"}
+\glossary{\verb"prefix o : (('a -> 'b) * ('c -> 'a) -> 'c -> 'b)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix o : (('a -> 'b) * ('c -> 'a) -> 'c -> 'b)
+\end{verbatim}
+\verb"prefix o (f,g)", or equivalently\index{\verb"o"}  \verb"f o g" , returns the functional
+composition\index{\verb"composition"} of \verb"f" and \verb"g".
+
+\begin{verbatim}
+let f o g = fun x -> f (g x)
+;;
+\end{verbatim}
+\par\noindent
+Example:
+\begin{verbatim}
+#let square x = x*x;;
+Value square = <fun> : (num -> num)
+
+#let double x = 2*x;;
+Value double = <fun> : (num -> num)
+
+#let quadr_square = square o double
+#and double_square = double o square;;
+Value quadr_square = <fun> : (num -> num)
+Value double_square = <fun> : (num -> num)
+
+#double_square 3;;
+18 : num
+
+#quadr_square 3;;
+36 : num
+\end{verbatim}
+\index{\verb"pairing"}
+\glossary{\verb"pairing : (('a -> 'b) * ('c -> 'd) -> 'a * 'c -> 'b * 'd)"}
+\index{\verb"distr_pair"}
+\glossary{\verb"distr_pair : (('a -> 'b) -> 'a * 'a -> 'b * 'b)"}
+\index{\verb"tee"}
+\glossary{\verb"tee : (('a -> 'b) * ('a -> 'c) -> 'a -> 'b * 'c)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+pairing : (('a -> 'b) * ('c -> 'd) -> 'a * 'c -> 'b * 'd)
+distr_pair : (('a -> 'b) -> 'a * 'a -> 'b * 'b)
+tee : (('a -> 'b) * ('a -> 'c) -> 'a -> 'b * 'c)
+\end{verbatim}
+\begin{itemize}
+\item \verb"pairing (f,g)" combines \verb"f" and \verb"g" to yield
+ the function on pairs determined by applying \verb"f" and \verb"g" to
+ the corresponding components of the pairs.
+\item \verb"distr_pair f" applies the function \verb"f" to each component
+ of a pair and returns the pair of results. Notice that the typechecking of
+CAML forces the pair argument of \verb"distr_pair" to be homogeneous (due
+to the application of \verb"f" to its components).
+\item \verb"tee (f,g)" applies the functions \verb"f" and \verb"g" to a
+common argument and returns the pair of results.
+\end{itemize}
+
+\begin{verbatim}
+let pairing (f,g) (x,y) = f x,g y
+and distr_pair f (x,y) = f x,f y and tee (f,g) x = f x,g x
+;;
+\end{verbatim}
+\subsection{Combinators, as in Curry and Feys}
+\paragraph\ 
+These are commonly used functional to build new functions from already
+existing functional values.
+\index{Combinators}
+
+\index{\verb"I"}
+\glossary{\verb"I : ('a -> 'a)"}
+\index{\verb"K"}
+\glossary{\verb"K : ('a -> 'b -> 'a)"}
+\index{\verb"CK"}
+\glossary{\verb"CK : ('a -> 'b -> 'b)"}
+\index{\verb"C"}
+\glossary{\verb"C : (('a -> 'b -> 'c) -> 'b -> 'a -> 'c)"}
+\index{\verb"W"}
+\glossary{\verb"W : (('a -> 'a -> 'b) -> 'a -> 'b)"}
+\index{\verb"B"}
+\glossary{\verb"B : (('a -> 'b) -> ('c -> 'a) -> 'c -> 'b)"}
+\index{\verb"S"}
+\glossary{\verb"S : (('a -> 'b -> 'c) -> ('a -> 'b) -> 'a -> 'c)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+I : ('a -> 'a)
+K : ('a -> 'b -> 'a)
+CK : ('a -> 'b -> 'b)
+C : (('a -> 'b -> 'c) -> 'b -> 'a -> 'c)
+W : (('a -> 'a -> 'b) -> 'a -> 'b)
+B : (('a -> 'b) -> ('c -> 'a) -> 'c -> 'b)
+S : (('a -> 'b -> 'c) -> ('a -> 'b) -> 'a -> 'c)
+\end{verbatim}
+
+The predefined combinators are:
+\begin{itemize}
+\item the polymorphic identity function \verb"I".
+\item the ``cancellators'' \verb"K" and \verb"CK" which forget their second
+ (resp. first) argument.
+\item the ``permutator'' \verb"C" which exchanges the arguments of
+ a curried function.
+\item the ``duplicator'': \verb"W f x" provides the function
+\verb"f" with two copies of \verb"x".
+\item \verb"B" is just the curried form of the usual functional composition
+\verb"o".
+\item \verb"S" is the classical combinator from combinatory logic, which
+distributes its third argument to each of its functional arguments.
+\end{itemize}
+
+\verb"I" is a primitive operation whose definition is equivalent to:
+\begin{verbatim}
+let I x = x;;
+\end{verbatim}
+
+\begin{verbatim}
+let K x y = x 
+and CK x y = y 
+and C f x y = f y x 
+and W f x = f x x 
+and B f g x = f (g x) 
+and S f g x = f x (g x)
+;;
+\end{verbatim}
+\index{\verb"prefix Co"}
+\glossary{\verb"prefix Co :
+(('a -> 'b -> 'c) * ('d -> 'a) -> 'b -> 'd -> 'c)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+prefix Co : (('a -> 'b -> 'c) * ('d -> 'a) -> 'b -> 'd -> 'c)
+\end{verbatim}
+Permutation-composition, named so because  \verb"(f Co g) = C (f o g)".
+
+\begin{verbatim}
+let f Co g = fun x y -> f (g y) x
+;;
+\end{verbatim}
+\par\noindent
+Note that a so-called ``apply'' operator with the following semantics:
+\begin{verbatim}
+#let apply f x = f (x);;
+Value apply = <fun> : (('a -> 'b) -> 'a -> 'b)
+\end{verbatim}
+is useless, since this apply is a special case of \verb"I".
+
+\subsection{Tacticals}
+\index{Tacticals}
+\paragraph\ 
+Tacticals are functions that may be applied to other functions to sequence
+them or try one after the other, \ldots This terminolgy is issued from
+ automatic theorem proving, where tacticals are used to build strategies
+to find the proofs.
+
+\index{\verb"can"}
+\glossary{\verb"can : (('a -> 'b) -> 'a -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+can : (('a -> 'b) -> 'a -> bool)
+\end{verbatim}
+Test for failure: \verb"can f x" applies \verb"f" to \verb"x",
+ returning true if evaluation succeeds and false otherwise:
+
+\begin{verbatim}
+let can f x = f x;true ? false
+;;
+\end{verbatim}
+\index{\verb"iterate"}
+\glossary{\verb"iterate : (('a -> 'a) -> num -> 'a -> 'a)"}
+\index{\verb"repeat"}
+\glossary{\verb"repeat : (num -> ('a -> 'b) -> 'a -> unit)"}
+\index{\verb"prim_rec"}
+\glossary{\verb"prim_rec : (('a -> num -> 'a) -> 'a -> num -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+iterate : (('a -> 'a) -> num -> 'a -> 'a)
+repeat : (num -> ('a -> 'b) -> 'a -> unit)
+prim_rec : (('a -> num -> 'a) -> 'a -> num -> 'a)
+\end{verbatim}
+\begin{itemize}
+\item \verb"iterate f" performs self composition of \verb"f" a given number
+ of times. It satisfies:
+\verb"iterate f n x = (f (f (f ... (f x) ... )))" which is just the expanded 
+form of the relation
+\verb"iterate f n = (f o f o f ... o f)" with \verb"n" occurrences of \verb"f".
+\item \verb"repeat n f x" evaluates sequentially \verb"n" times the
+ application of the function \verb"f" to the argument \verb"x" and then
+ returns \verb"()": it is mainly used for side-effects when \verb"f" is a
+ ``command''.
+\item \verb"prim_rec f init n" evaluates the {\em n}th application of \verb"f",
+ starting from \verb"init".
+\begin{verbatim}
+#(* The factorial function *)
+#let fact = prim_rec mult 1;;
+Value fact = <fun> : (num -> num)
+
+#(* Another way to define the primitive range *)
+#let range = prim_rec (C cons) [];;
+Value range = <fun> : (num -> num list)
+
+#let letters = prim_rec (fun s n -> (ascii (n+64))^s) "" 26;;
+Value letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : string
+\end{verbatim}
+\end{itemize}
+
+\begin{verbatim}
+let iterate f = iterate_f
+ where rec iterate_f n x =
+  if n <= 0 then x else iterate_f (pred n) (f x)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let repeat n action arg = repeat_action n
+ where rec repeat_action n =
+  if n <= 0 then () else (action arg;repeat_action (pred n))
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let prim_rec f = loop
+ where rec loop init = function
+     0 -> init | n -> loop (f init n) (n-1)
+;;
+\end{verbatim}
+\par\noindent
+Example:
+\begin{verbatim}
+#let hello () = message "hello world!";;
+Value hello = <fun> : (unit -> unit)
+
+#repeat 3 hello ();;
+hello world!
+hello world!
+hello world!
+() : unit
+\end{verbatim}
+
+
+\index{THEN}\index{ORELSE}
+If we wanted to define the LCF tacticals \verb"THEN" and \verb"ORELSE"
+in CAML, we could proceed as follows. We recall that:
+\begin{itemize}
+\item \verb"(f THEN g) x", applies \verb"f" to \verb"x" and then returns
+\verb"g(x)".
+\item \verb"(f ORELSE g) x", applies \verb"f" to \verb"x" and if it fails
+(raising exception \verb"failure") then returns \verb"g(x)".
+\end{itemize}
+
+\begin{verbatim}
+##infix THEN;;
+Ident THEN is now parsed as an infix
+Directive () : unit
+
+#let a THEN b = function x ->  (a x; () ? ()); b x;;
+Value prefix THEN = <fun> :
+      (('a -> 'b) * ('a -> 'c) -> 'a -> 'c)
+
+##infix ORELSE;;
+Ident ORELSE is now parsed as an infix
+Directive () : unit
+
+#let a ORELSE b = function x -> a x ? b x;;
+Value prefix ORELSE = <fun> :
+      (('a -> 'b) * ('a -> 'b) -> 'a -> 'b)
+\end{verbatim}
+\subsection{Fixed Point Combinator}
+\index{\verb"Y"}
+\glossary{\verb"Y : ((('a -> 'b) -> 'a -> 'b) -> 'a -> 'b)"}
+\index{\verb"fix_point"}
+\glossary{\verb"fix_point : (('a -> 'a) -> 'a -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+Y : ((('a -> 'b) -> 'a -> 'b) -> 'a -> 'b)
+fix_point : (('a -> 'a) -> 'a -> 'a)
+\end{verbatim}
+\begin{itemize}
+\item \verb"Y" is a classical fixed point combinator which returns the 
+function which is the fixed point of a functional.
+\item \verb"fix_point f x" iterates the function \verb"f" starting from
+the value \verb"x", to find a fix point for \verb"f" (that is a value
+ \verb"f_p" such that \verb"f f_p = f_p").
+\end{itemize}
+
+\begin{verbatim}
+let Y (f:('a -> 'b) -> 'a -> 'b) = g where rec g x = f g x
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let rec fix_point f x = if y = x then x else fix_point f y
+ where y = f x
+;;
+\end{verbatim}
+\subsection{Sharing transducers}
+\index{Sharing transducers}
+\index{Identity}
+\index{\verb"share"}
+\glossary{\verb"share : (('a -> 'a) -> 'a -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+share : (('a -> 'a) -> 'a -> 'a)
+\end{verbatim}
+Assuming that a function fails for identity (raising the special exception
+ \verb"Identity"), \verb"share f" permits maximum sharing between the result
+ of \verb"f" and its argument.
+
+\begin{verbatim}
+exception Identity of unit
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let share f x = try f x with Identity -> x
+;;
+\end{verbatim}
+
+\begin{verbatim}
+#let rec share_append (l1,l2) = share append_rec l1
+# where rec append_rec = function
+#  [] -> if l2<>[] then l2 else raise Identity
+#| x1::l1 -> x1 :: append_rec l1;;
+Value share_append = <fun> : ('a list * 'a list -> 'a list)
+
+#let l = [1;2;3] in
+#eq (l, share_append (l,[]));;
+true : bool
+
+#let l = [1;2;3] in
+#eq (l, share_append ([],l));;
+true : bool
+\end{verbatim}
+
+\index{\verb"pair_share"}
+\glossary{\verb"pair_share : (('a -> 'a) -> 'a * 'a -> 'a * 'a)"}
+\index{\verb"share_pair_share"}
+\glossary{\verb"share_pair_share : (('a -> 'a) -> 'a * 'a -> 'a * 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+pair_share : (('a -> 'a) -> 'a * 'a -> 'a * 'a)
+share_pair_share : (('a -> 'a) -> 'a * 'a -> 'a * 'a)
+\end{verbatim}
+
+\begin{itemize}
+\item If \verb"f" is a function designed for sharing (i.e. it raises exception
+\verb"Identity" in case of identity between its argument and its result),
+ \verb"pair_share f" extends this
+ property to pairs. \verb"pair_share" raises \verb"Identity" when the
+ argument pair can be shared.
+\item \verb"share_pair_share f" is equivalent to
+ \verb"share (pair_share f)", thus it shares its argument pair as well.
+\end{itemize}
+
+\begin{verbatim}
+let pair_share f (x,y) =
+ try f x,share f y with Identity -> x,f y
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let share_pair_share f (x,y as pair) =
+ try f x,share f y
+ with Identity -> try x,f y with Identity -> pair
+;;
+\end{verbatim}
+
+\begin{verbatim}
+#(* Share Identity (che`re but not expensive):
+#   instead of returning its argument its raises Identity *)
+#let Sharing_Identity x = raise Identity;;
+Value Sharing_Identity = <fun> : ('a -> 'b)
+
+#(* Let us define some pair *)
+#let a_pair = ("foo","bar");;
+Value a_pair = ("foo","bar") : (string * string)
+
+#(* If we distribute Sharing_Identity on the elements of a pair,
+#   the pair itself is shared *)
+#eq(a_pair, share_pair_share Sharing_Identity a_pair);;
+true : bool
+
+#(* But if we distribute the usual identity function I
+#   on the elements of a pair, the pair itself is not shared *)
+#eq(a_pair, distr_pair I a_pair);;
+false : bool
+
+#(* Share_pair_share is really useful and can not be
+#   simulated using share and distr_pair *)
+#eq(a_pair, distr_pair (share Sharing_Identity) a_pair);;
+false : bool
+
+#(* If a sharing function is not encapsulated in a ``share''
+#   call, then Identity may escape to the CAML toplevel
+#   which reports a message *)
+#eq(a_pair, pair_share Sharing_Identity a_pair);;
+
+Exception Identity not trapped
+\end{verbatim}
+
+
+\section{List and set processing functions}
+\index{List and set processing functions}
+
+\subsection{List definition}
+\index{\verb"[]"}
+\glossary{\verb"[] : 'a list"}
+\index{\verb"prefix ::"}
+\glossary{\verb"prefix :: : ('a * 'a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+[] : 'a list
+prefix :: : ('a * 'a list -> 'a list)
+\end{verbatim}
+The type \verb"list" of homogeneous sequences of elements, is a type with one
+type argument, and is defined {\em quite normally} as
+
+\begin{verbatim}
+type 't list = [] | prefix :: of 't * 't list
+;;
+\end{verbatim}
+It is not advisable to redefine it, since the parser of the CAML
+system ``knows'' the abbreviation \verb"[e1;e2; ... ;en]" for
+ \verb"e1 :: e2 :: ... :: []". Thus strange things may happen if
+you redefine this ``almost built in'' type.
+
+\subsection{List primitives}
+\index{List primitives}
+\index{\verb"cons"}
+\glossary{\verb"cons : ('a -> 'a list -> 'a list)"}
+\index{\verb"uncons"}
+\glossary{\verb"uncons : ('a list -> 'a * 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+cons : ('a -> 'a list -> 'a list)
+uncons : ('a list -> 'a * 'a list)
+\end{verbatim}
+\verb"cons" is the curried form of \verb"prefix ::" and \verb"uncons" is the 
+converse operation: it maps a non-empty list (which a pair of an element
+and a list) onto the pair of its head and its tail.
+
+\begin{verbatim}
+let uncons = function
+    prefix :: p -> p | _ -> failwith "uncons"
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let cons x y = x::y
+;;
+\end{verbatim}
+\index{\verb"hd"}
+\glossary{\verb"hd : ('a list -> 'a)"}
+\index{\verb"tl"}
+\glossary{\verb"tl : ('a list -> 'a list)"}
+\index{\verb"null"}
+\glossary{\verb"null : ('a list -> bool)"}
+\index{\verb"singleton"}
+\glossary{\verb"singleton : ('a -> 'a list)"}
+\index{\verb"append"}
+\glossary{\verb"append : ('a list -> 'a list -> 'a list)"}
+\index{\verb"prefix @"}
+\glossary{\verb"prefix @ : ('a list * 'a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+hd : ('a list -> 'a)
+tl : ('a list -> 'a list)
+null : ('a list -> bool)
+singleton : ('a -> 'a list)
+append : ('a list -> 'a list -> 'a list)
+prefix @ : ('a list * 'a list -> 'a list)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"hd" returns the first element of a list and \verb"tl" the rest
+of the list.
+These two functions fail (with respective failure
+string \verb|"tl"| and \verb|"hd"|) when called with the empty list.
+\item \verb"null" tests whether a list is empty or not.
+\item \verb"singleton" builds a list whose unique element is the
+argument of \verb"singleton".
+\item \verb"l1 @ l2" catenates the two lists \verb"l1" and \verb"l2",
+and \verb"append" is its curried version.
+\end{itemize}
+
+\begin{verbatim}
+let null = function [] -> true | _ -> false
+and hd = function [] -> failwith "hd" | x::l -> x
+and tl = function [] -> failwith "tl" | x::l -> l
+and singleton x = [x]
+;;
+\end{verbatim}
+\index{\verb"length"}
+\glossary{\verb"length : ('a list -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+length : ('a list -> num)
+\end{verbatim}
+\verb"length l" returns the length of the list \verb"l".
+
+\begin{verbatim}
+let length l = length_l (0,l)
+ where rec length_l = function
+     n,[] -> n | n,_::l -> length_l (succ n,l)
+;;
+\end{verbatim}
+\index{\verb"mem"}
+\glossary{\verb"mem : ('a -> 'a list -> bool)"}
+\index{\verb"mem_list_list"}
+\glossary{\verb"mem_list_list : ('a -> 'a list list -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+mem : ('a -> 'a list -> bool)
+mem_list_list : ('a -> 'a list list -> bool)
+\end{verbatim}
+\begin{itemize}
+\item \verb"mem x l" returns true if some element of \verb"l" is equal to \verb"x",
+otherwise false.
+\item \verb"mem_list_list x ll" tests if \verb"x" is a member of one of the
+lists of the list of lists \verb"ll".
+\end{itemize}
+
+\begin{verbatim}
+let mem x = mem_x
+ where rec mem_x = function
+     [] -> false | y::l -> x = y or mem_x l
+;;
+\end{verbatim}
+\verb"mem_list_list" is equivalent to:
+\begin{verbatim}
+(* Membership of a list of lists *)
+(*|
+Value mem_list_list : ('a -> 'a list list -> bool)
+ CAML_system{mem}
+|*)
+let rec mem_list_list s = mem_rec where rec mem_rec =
+ function [] -> false
+        | l1::L -> (mem s l1) or (mem_rec L)
+;;
+\end{verbatim}
+
+\subsection{Indexing}
+\index{Indexing}
+\index{\verb"nth"}
+\glossary{\verb"nth : ('a list -> num -> 'a)"}
+\index{\verb"item"}
+\glossary{\verb"item : ('a list -> num -> 'a)"}
+\index{\verb"index"}
+\glossary{\verb"index : ('a -> 'a list -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+nth : ('a list -> num -> 'a)
+item : ('a list -> num -> 'a)
+index : ('a -> 'a list -> num)
+\end{verbatim}
+\begin{itemize}
+\item The first function returns the {\em n}th element of a list.
+\item \verb"item l n" returns the element of the list \verb"l"
+ having the position \verb"n" (starting from 0).
+\item Finally \verb"index" gives
+the position of the first occurrence of a given value in a list.
+\end{itemize}
+
+\begin{verbatim}
+let index x l = index_x (1,l)
+ where rec index_x = function
+     n,y::l -> if x = y then n else index_x (succ n,l)
+   | _ -> failwith "index"
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let nth l n =
+ if n <= 0 then failwith "nth" else (nth_op (l,n)
+  where rec nth_op = function
+      hd::_,1 -> hd
+    | _::tl,n -> nth_op (tl,pred n)
+    | [],_ -> failwith "nth")
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let item l n = nth l (succ n)
+;;
+\end{verbatim}
+\subsection{Reversing lists}
+\index{Reversing lists}
+\index{\verb"rev_append"}
+\glossary{\verb"rev_append : ('a list -> 'a list -> 'a list)"}
+\index{\verb"rev"}
+\glossary{\verb"rev : ('a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+rev_append : ('a list -> 'a list -> 'a list)
+rev : ('a list -> 'a list)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"rev l" reverses the list \verb"l".
+\item \verb"rev_append l1 l2" appends \verb"l2" to the reverse of the list
+\verb"l1".
+
+ Thus \verb"rev_append l1 l2 == rev l1 @ l2".
+\end{itemize}
+\begin{verbatim}
+#rev_append [5;6;7] [4;3;2;1];;
+[7; 6; 5; 4; 3; 2; 1] : num list
+\end{verbatim}
+
+\begin{verbatim}
+let rec rev_append =
+ fun [] -> I | (x::l') l -> rev_append l' (x::l)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let rev l = rev_append l []
+;;
+\end{verbatim}
+
+\subsection{Finding items in lists}
+\index{Finding items in lists}
+The following functions search lists for elements with
+various properties; those returning elements fail if no such
+element is found, those returning boolean results never fail.
+\index{\verb"find"}
+\glossary{\verb"find : (('a -> bool) -> 'a list -> 'a)"}
+\index{\verb"try_find"}
+\glossary{\verb"try_find : (('a -> 'b) -> 'a list -> 'b)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+find : (('a -> bool) -> 'a list -> 'a)
+try_find : (('a -> 'b) -> 'a list -> 'b)
+\end{verbatim}
+\begin{itemize}
+\item \verb"find p l" returns the first element of \verb"l" which satisfies
+ the predicate \verb"p".
+\item \verb"try_find f l" returns the result of applying \verb"f" to the
+ first member of \verb"l" for which the application of \verb"f" succeeds.
+\end{itemize}
+
+\begin{verbatim}
+let find p = find_p
+ where rec find_p = function
+     x::l -> if p x then x else find_p l
+   | _ -> failwith "find"
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let try_find f = try_find_f
+ where rec try_find_f = function
+     [] -> failwith "try_find" | h::t -> f h ? try_find_f t
+;;
+\end{verbatim}
+\subsection{List functionals}
+\index{List functionals}
+\index{\verb"map"}
+\glossary{\verb"map : (('a -> 'b) -> 'a list -> 'b list)"}
+\index{\verb"end_map"}
+\glossary{\verb"end_map : (('a -> 'b) -> 'b list -> 'a list -> 'b list)"}
+\index{\verb"map_i"}
+\glossary{\verb"map_i : ((num -> 'a -> 'b) -> num -> 'a list -> 'b list)"}
+\index{\verb"end_map_i"}
+\glossary{\verb"end_map_i :
+((num -> 'a -> 'b) -> 'b list -> num -> 'a list -> 'b list)"}
+\index{\verb"map_share"}
+\glossary{\verb"map_share : (('a -> 'a) -> 'a list -> 'a list)"}
+\index{\verb"share_map_share"}
+\glossary{\verb"share_map_share : (('a -> 'a) -> 'a list -> 'a list)"}
+\index{\verb"map2"}
+\glossary{\verb"map2 : (('a -> 'b -> 'c) -> 'a list -> 'b list -> 'c list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+map : (('a -> 'b) -> 'a list -> 'b list)
+end_map : (('a -> 'b) -> 'b list -> 'a list -> 'b list)
+map_i : ((num -> 'a -> 'b) -> num -> 'a list -> 'b list)
+end_map_i :
+((num -> 'a -> 'b) -> 'b list -> num -> 'a list -> 'b list)
+map_share : (('a -> 'a) -> 'a list -> 'a list)
+share_map_share : (('a -> 'a) -> 'a list -> 'a list)
+map2 : (('a -> 'b -> 'c) -> 'a list -> 'b list -> 'c list)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"map f l" returns the list obtained by applying \verb"f" to
+the elements of \verb"l" in turn:
+\begin{verbatim}
+map f [a1;...;an] = [f a1;...;f an]
+\end{verbatim}
+\item \verb"end_map f default l" returns the list obtained by applying \verb"f" to
+the elements of \verb"l" in turn, but in front of the list \verb"default"
+(i.e. \verb"map f" = \verb"end_map f []" and
+ \verb"end_map f default l = (map f l) @ default").
+\item \verb"map_i f start l" returns as well
+ the list obtained by applying \verb"f" to
+the elements of \verb"l" in turn, but it provides to \verb"f" the rank of the
+item processed by \verb"f":
+\begin{verbatim}
+map_i f start [e1; e2; ... ; ei; ... ; en] =
+              [f start e1; f (start+1) e2; ... ;
+               f (start+i) ei; ... ;
+               f (start+n) en]
+\end{verbatim}
+\par\noindent
+Example:
+\begin{verbatim}
+#map_i pair 0 ["a";"b";"c"];;
+[(0,"a"); (1,"b"); (2,"c")] : (num * string) list
+
+#map_i
+# (fun i e ->
+#   print_string"The ";print_num i;
+#   print_string"th element is: ";message e)
+# 0
+# ["a";"b";"c";"d"];;
+The 0th element is: a
+The 1th element is: b
+The 2th element is: c
+The 3th element is: d
+[(); (); (); ()] : unit list
+\end{verbatim}
+
+\item \verb"end_map_i" is the analog of \verb"end_map" for \verb"map_i".
+
+\item \verb"map_share" extends the sharing property to lists.
+ \verb"map_share" raises \verb"Identity" when the argument list can be shared.
+ \verb"share_map_share f" is equivalent to \verb"share (map_share f)", thus :
+\item \verb"share_map_share" tries to share its result with its list argument.
+\item \verb"map2 f l1 l2" maps a curried function with two arguments on two
+lists. Arguments of \verb"f" are picked up  in \verb"l1" and \verb"l2"
+in turn (thus \verb"l1" and \verb"l2" must have the same length).
+\end{itemize}
+\begin{verbatim}
+let map f = map_f
+ where rec map_f = fun [] -> [] | (a::l)  ->  (f a::map_f l);;
+\end{verbatim}
+
+
+\begin{verbatim}
+let end_map f default = map_f
+ where rec map_f = function
+     [] -> default | a::l -> f a::map_f l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let fun_pair f =
+ let rec map_share_f = function
+     [] -> raise Identity
+   | x::r ->
+       try f x::share_map_share_f r
+       with Identity -> x::map_share_f r
+ and share_map_share_f = share map_share_f in
+  map_share_f,share_map_share_f in
+let map_share = fst o fun_pair
+and share_map_share = snd o fun_pair
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let map2 f l1 l2 = map2_f (l1,l2)
+ where rec map2_f = function
+     [],[] -> []
+   | h1::t1,h2::t2 -> f h1 h2::map2_f (t1,t2)
+   | _ -> failwith "map2"
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let map_i f = map_i_rec
+ where rec map_i_rec i = function
+     [] -> [] | x::l -> f i x::map_i_rec (i+1) l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let end_map_i f default = map_i_rec
+ where rec map_i_rec i = function
+     [] -> default | x::l -> f i x::map_i_rec (i+1) l
+;;
+\end{verbatim}
+\index{\verb"map_uncons"}
+\glossary{\verb"map_uncons : (('a -> 'b) -> 'a * 'a list -> 'b * 'b list)"}
+\index{\verb"do_list_uncons"}
+\glossary{\verb"do_list_uncons : (('a -> 'b) -> 'a * 'a list -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+map_uncons : (('a -> 'b) -> 'a * 'a list -> 'b * 'b list)
+do_list_uncons : (('a -> 'b) -> 'a * 'a list -> unit)
+\end{verbatim}
+These functions are designed to operate on non-empty lists (that is a pair
+of an element and a list), and for such
+arguments they correspond respectively to \verb"map" and \verb"do_list".
+
+\begin{verbatim}
+let map_uncons f (x,L) = f x,map f L
+and do_list_uncons f (x,L) = f x;do_list f L
+;;
+\end{verbatim}
+\index{\verb"it_list"}
+\glossary{\verb"it_list : (('a -> 'b -> 'a) -> 'a -> 'b list -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+it_list : (('a -> 'b -> 'a) -> 'a -> 'b list -> 'a)
+\end{verbatim}
+For \verb"f", \verb"b", and \verb"l" arguments, this function performs
+ iterated compositions of the curried function \verb"f", using elements of
+ \verb"l" as second arguments of \verb"f"; \verb"b" is used for the first
+ argument of the first call of \verb"f", and thereafter the result
+of each call is passed as the first argument of the next call.
+\verb"it_list" is characterised by:
+\begin{center}
+\verb"it_list f a [b1;...;bn] = (f (...(f a b1)...) bn)"
+\end{center}
+
+\begin{verbatim}
+let it_list f = it_list_f
+ where rec it_list_f a = function
+     [] -> a | b::l -> it_list_f (f a b) l
+;;
+\end{verbatim}
+\index{\verb"sigma"}
+\glossary{\verb"sigma : (num list -> num)"}
+\index{\verb"pi"}
+\glossary{\verb"pi : (num list -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+sigma : (num list -> num)
+pi : (num list -> num)
+\end{verbatim}
+In an example using \verb"it_list", these two functions return the sum
+ (resp. the product) of all the elements of a list:
+
+\begin{verbatim}
+let sigma = it_list add 0 and pi = it_list mult 1
+;;
+\end{verbatim}
+\index{\verb"list_it"}
+\glossary{\verb"list_it : (('a -> 'b -> 'b) -> 'a list -> 'b -> 'b)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+list_it : (('a -> 'b -> 'b) -> 'a list -> 'b -> 'b)
+\end{verbatim}
+For \verb"f", \verb"l", and \verb"b" arguments, this function performs
+ iterated compositions of the curried function \verb"f", using elements
+ of \verb"l" as first arguments of \verb"f"; \verb"b" is used for the
+ second argument of the first call of \verb"f", thereafter the result
+of each call is passed as the second argument of the next call.
+\verb"list_it" is characterised by:
+\begin{center}
+\begin{verbatim}
+list_it f [l1;l2;...;ln] b = f l1 (f l2 (...(f ln b)...))
+                           = ((f l1) o (f l2) o...o (f ln)) b
+\end{verbatim}
+\end{center}
+
+Notice that \verb"it_list" is tail recursive and thus more efficient
+ than \verb"list_it" \ldots
+
+As an example we can define the ``old'' \verb"rev_itlist" function,
+from ML V6.2, using:
+\begin{verbatim}
+#let rev_itlist f = C (list_it (C f));;
+Value rev_itlist = <fun> :
+      (('a -> 'b -> 'a) -> 'a -> 'b list -> 'a)
+\end{verbatim}
+
+\begin{verbatim}
+let list_it f l b = list_it_f l
+ where rec list_it_f = function
+     [] -> b | a::l -> f a (list_it_f l)
+;;
+\end{verbatim}
+\index{\verb"end_it_list"}
+\glossary{\verb"end_it_list : (('a -> 'a -> 'a) -> 'a -> 'a list -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+end_it_list : (('a -> 'a -> 'a) -> 'a -> 'a list -> 'a)
+\end{verbatim}
+\verb"end_it_list" is almost the same as \verb"it_list" but for non empty lists
+it does not use an extra argument for the first call of \verb"f": the first
+element of \verb"l" will be used instead. If the list is empty then
+\verb"default" is returned.
+\verb"end_it_list" is characterised by:
+\begin{center}
+\begin{verbatim}
+end_it_list f default [x1; ...; xn] =
+ (f ... (f x1 x2) ... xn) (for n>1)
+ x1                          (for n = 1)
+ default                     (for n = 0)
+\end{verbatim}
+\end{center}
+
+\begin{verbatim}
+let end_it_list f default = function
+   [] -> default
+ | b::l -> it_list f b l
+;;
+\end{verbatim}
+\index{\verb"fold"}
+\glossary{\verb"fold :
+(('a -> 'b -> 'a * 'c) -> 'a -> 'b list -> 'a * 'c list)"}
+\index{\verb"fold_share"}
+\glossary{\verb"fold_share :
+(('a * 'b -> 'a * 'b) -> 'a * 'b list -> 'a * 'b list)"}
+\index{\verb"share_fold_share"}
+\glossary{\verb"share_fold_share :
+(('a * 'b -> 'a * 'b) -> 'a * 'b list -> 'a * 'b list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+fold :
+(('a -> 'b -> 'a * 'c) -> 'a -> 'b list -> 'a * 'c list)
+fold_share :
+(('a * 'b -> 'a * 'b) -> 'a * 'b list -> 'a * 'b list)
+share_fold_share :
+(('a * 'b -> 'a * 'b) -> 'a * 'b list -> 'a * 'b list)
+\end{verbatim}
+
+The functionnal \verb"fold" is used to map a curried function on a list
+in a special way, since the function updates a 
+``memory'' (presumably an association list viewed as an environment)
+ which is passed to each call
+in turn. Thus the result of \verb"fold f init_memory l"
+is the pair \verb"m,l'" where \verb"m" is the new memory modified
+by all the successive calls to \verb"f" and \verb"l'" is the list of results.
+\begin{center}
+\begin{verbatim}
+ fold f a1 [b1; ... ;bn] =
+        let a2,c1 = f a1 b1 in
+          ...
+        let a,cn = f an bn in
+          a,[c1; ... ;cn]
+\end{verbatim}
+\end{center}
+
+
+\begin{verbatim}
+let fold f = fold_f
+ where rec fold_f a1 = function
+     [] -> a1,[]
+   | b1::bl ->
+       let a2,c2 = f a1 b1 in
+       let a,cl = fold_f a2 bl in a,c2::cl
+;;
+\end{verbatim}
+As an example if you want to map the \verb"successor" function on a list of 
+integers, while counting the number of elements of the list, you may use
+as environment the current index of the item processed by \verb"successor" :
+\begin{verbatim}
+#fold (fun i n -> i+1,succ n) 0 [1;2;3];;
+(3,[2; 3; 4]) : (num * num list)
+\end{verbatim}
+
+In the same vein, you get a definition of the functional \verb"map_i", using
+\verb"fold" :
+\begin{verbatim}
+#let map_i f start l =
+#    snd (fold (fun i x -> (i+1,f i x)) start l);;
+Value map_i = <fun> :
+      ((num -> 'a -> 'b) -> num -> 'a list -> 'b list)
+
+#map_i (fun i s -> s^(string_of_num i)) 1 ["a";"b";"c"];;
+["a1"; "b2"; "c3"] : string list
+\end{verbatim}
+An equivalent but more functional way to define \verb"map_i" is:
+\begin{verbatim}
+#let map_i f start = snd o fold consf start
+#    where consf i x = (i+1,f i x);;
+Value map_i = <fun> :
+      ((num -> 'a -> 'b) -> num -> 'a list -> 'b list)
+\end{verbatim}
+
+Sharing versions of \verb"fold" are also available:
+
+\begin{verbatim}
+let fold_share f =
+ let rec fold_share_f = (function
+     _,[] -> raise Identity
+   | a1,b1::bl ->
+       try let a2,c2 = f (a1,b1) in
+           let a,cl = share_fold_share_f (a2,bl) in a,c2::cl
+       with Identity ->
+              let a,cl = fold_share_f (a1,bl) in a,b1::cl)
+ 
+ and share_fold_share_f = share fold_share_f in
+  fold_share_f
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let share_fold_share f =
+ let rec fold_share_f = (function
+     _,[] -> raise Identity
+   | a1,b1::bl ->
+       try let a2,c2 = f (a1,b1) in
+           let a,cl = share_fold_share_f (a2,bl) in a,c2::cl
+       with Identity ->
+              let a,cl = fold_share_f (a1,bl) in a,b1::cl)
+ 
+ and share_fold_share_f = share fold_share_f in
+  share_fold_share_f
+;;
+\end{verbatim}
+\index{\verb"do_list"}
+\glossary{\verb"do_list : (('a -> 'b) -> 'a list -> unit)"}
+\index{\verb"do_list_i"}
+\glossary{\verb"do_list_i : ((num -> 'a -> 'b) -> num -> 'a list -> unit)"}
+\index{\verb"do_list2"}
+\glossary{\verb"do_list2 : (('a -> 'b -> 'c) -> 'a list -> 'b list -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+do_list : (('a -> 'b) -> 'a list -> unit)
+do_list_i : ((num -> 'a -> 'b) -> num -> 'a list -> unit)
+do_list2 : (('a -> 'b -> 'c) -> 'a list -> 'b list -> unit)
+\end{verbatim}
+\begin{itemize}
+\item \verb"do_list f l" applies \verb"f" to every element of \verb"l"
+in turn and then returns \verb"()": no list of results is built.
+\item \verb"do_list_i f start l" is a specialised version of \verb"do_list"
+which provides to its functional argument \verb"f" the rank of the element to
+which \verb"f" is applied (starting from \verb"start").
+\item \verb"do_list2 f l1 l2" works in the same way for a curried function
+with two arguments which are taken from \verb"l1" and \verb"l2" in
+parallel.
+\end{itemize}
+
+\begin{verbatim}
+let do_list f = do_list_f
+ where rec do_list_f = function
+     [] -> () | x::l -> f x;do_list_f l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let do_list_i f = do_list_f
+ where rec do_list_f i = function
+     [] -> () | x::l -> f i x;do_list_f (succ i) l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let do_list2 f l1 l2 = do_list2_f (l1,l2)
+ where rec do_list2_f = function
+     [],[] -> ()
+   | h1::t1,h2::t2 -> f h1 h2;do_list2_f (t1,t2)
+   | _ -> failwith "do_list2"
+;;
+\end{verbatim}
+
+\subsection{Various list operators}
+\paragraph\
+\index{List operators}
+
+List concatenation, either infix or prelix form:
+\index{\verb"append"}
+\glossary{\verb"append : ('a list -> 'a list -> 'a list)"}
+\index{\verb"prefix @"}
+\glossary{\verb"prefix @ : ('a list * 'a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+append : ('a list -> 'a list -> 'a list)
+prefix @ : ('a list * 'a list -> 'a list)
+\end{verbatim}
+
+\begin{verbatim}
+let append l1 l2 = if l2 = [] then l1 else list_it cons l1 l2
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let l1 @ l2 = if l2 = [] then l1 else append l1 l2
+;;
+\end{verbatim}
+Notice that \verb"append" may be defined as:
+\begin{verbatim}
+#let append = list_it cons;;
+Value append = <fun> : ('a list -> 'a list -> 'a list)
+\end{verbatim}
+but this should copy the first argument of \verb"append" even if the second
+is the empty list.
+
+\index{\verb"partition"}
+\glossary{\verb"partition : (('a -> bool) -> 'a list -> 'a list * 'a list)"}
+\index{\verb"replicate"}
+\glossary{\verb"replicate : (num -> 'a -> 'a list)"}
+\index{\verb"flat"}
+\glossary{\verb"flat : ('a list list -> 'a list)"}
+\index{\verb"flat_map"}
+\glossary{\verb"flat_map : (('a -> 'b list) -> 'a list -> 'b list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+partition : (('a -> bool) -> 'a list -> 'a list * 'a list)
+replicate : (num -> 'a -> 'a list)
+flat : ('a list list -> 'a list)
+flat_map : (('a -> 'b list) -> 'a list -> 'b list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"partition p l" returns a pair of lists; the first element of this pair
+is the list of all
+the elements of l which satisfy the predicate p, and the second list of the
+pair is the rest of l.
+\item \verb"replicate x n" builds a list of length n, all elements of which are equal to x.
+\item \verb"flat ll" flattens a list of lists.
+\item \verb"flat_map f l" maps the function \verb"f" on the list \verb"l",
+and catenates the results which must therefore be lists.
+\end{itemize}
+
+\begin{verbatim}
+let partition p l = list_it fork l ([],[])
+ where fork a (pos,neg) =
+  if p a then a::pos,neg else pos,a::neg
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let replicate n =
+ if n < 0 then failwith "replicate"
+  else fun x -> replicate_aux ([],n)
+       where rec replicate_aux = function
+           l,0 -> l | l,n -> replicate_aux (x::l,pred n)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let flat ll = list_it append ll []
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let flat_map f = flat_map_f
+ where rec flat_map_f = function
+     [] -> [] | x::l -> f x@flat_map_f l
+;;
+\end{verbatim}
+\index{\verb"first_n"}
+\glossary{\verb"first_n : (num -> 'a list -> 'a list)"}
+\index{\verb"last_n"}
+\glossary{\verb"last_n : (num -> 'a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+first_n : (num -> 'a list -> 'a list)
+last_n : (num -> 'a list -> 'a list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"first_n n l" returns the first \verb"n" elements of the list
+\verb"l".
+\item \verb"last_n n l" returns the last \verb"n" elements of the list
+\verb"l".
+\end{itemize}
+
+\begin{verbatim}
+let rec first_n =
+ fun 0 -> K []
+   | n -> function
+          [] -> failwith "first_n"
+        | x::l -> x::first_n (pred n) l
+and last_n n l =
+ iterate tl (length l-n) l ? failwith "last_n"
+;;
+\end{verbatim}
+\subsection{Set operations}
+\index{Set operations}
+
+\subsubsection{Set operators}
+\index{\verb"exists"}
+\glossary{\verb"exists : (('a -> bool) -> 'a list -> bool)"}
+\index{\verb"for_all"}
+\glossary{\verb"for_all : (('a -> bool) -> 'a list -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+exists : (('a -> bool) -> 'a list -> bool)
+for_all : (('a -> bool) -> 'a list -> bool)
+\end{verbatim}
+\begin{itemize}
+\item \verb"exists p l" applies \verb"p" to the elements of \verb"l"
+ in order until one is found which satisfies \verb"p", or until the list is
+exhausted, returning true or false accordingly.
+More exactly \verb"exists p [x1; ... ;xn]" is false if \verb"p(xi)" is false
+ for every \verb"i". Otherwise, it returns \verb"p(xi)" for \verb"i" minimum
+ such that \verb"p(xi)" is not false.
+\item \verb"for_all p l" applies \verb"p" to every element of
+\verb"l" to see if they all verify \verb"p".
+More exactly \verb"for_all p [x1; ... ;xn]" is true if \verb"p(xi)" is true
+ for every \verb"i". Otherwise, it returns \verb"p(xi)" for \verb"i" minimum
+ such that \verb"p(xi)" is not true.
+\end{itemize}
+
+\begin{verbatim}
+let for_all p = for_all_p
+ where rec for_all_p = function
+     [] -> true | a::l -> p a & for_all_p l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let exists p = exists_p
+ where rec exists_p = function
+     [] -> false | a::l -> p a or exists_p l
+;;
+\end{verbatim}
+As an example, one can define \verb"mem_list_list" using:
+
+\begin{verbatim}
+let mem_list_list x = exists (mem x)
+;;
+\end{verbatim}
+\index{\verb"for_all2"}
+\glossary{\verb"for_all2 :
+(('a -> 'b -> bool) -> 'a list -> 'b list -> bool)"}
+\index{\verb"exists2"}
+\glossary{\verb"exists2 :
+(('a -> 'b -> bool) -> 'a list -> 'b list -> bool)"}
+\index{\verb"for_all_pair"}
+\glossary{\verb"for_all_pair : (('a -> 'a -> bool) -> 'a list -> bool)"}
+\index{\verb"exists_pair"}
+\glossary{\verb"exists_pair : (('a -> 'a -> bool) -> 'a list -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+for_all2 : (('a -> 'b -> bool) -> 'a list -> 'b list -> bool)
+exists2 : (('a -> 'b -> bool) -> 'a list -> 'b list -> bool)
+for_all_pair : (('a -> 'a -> bool) -> 'a list -> bool)
+exists_pair : (('a -> 'a -> bool) -> 'a list -> bool)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"for_all2" and \verb"exists2" are the analogues of
+\verb"exists" and \verb"for_all" for a curried predicate applied in
+turn on the corresponding elements of two lists examined in parallel.
+\item \verb"exists_pair" sees if there exists a pair
+of elements in a list which verifies a given predicate,
+ and \verb"for_all_pair" checks if all the pairs built up from elements of the 
+list verify the predicate.
+\end{itemize}
+The following characterization may help:
+\begin{center}
+\begin{verbatim}
+exists_pair p [x1; ... ; xn] == true
+iff there exists a pair xi,xj st. i<j and p xi xj
+
+for_all_pair p [x1; ... ; xn] == true
+iff for all pairs xi,xj st. i<j :  p xi xj
+\end{verbatim}
+\end{center}
+As an example we can define the function \verb"is_set" which tests if a
+given finite list is in fact a finite set (that is, that there are no two
+equal elements in the list):
+\begin{verbatim}
+#let is_set = for_all_pair (curry (prefix <>));;
+Value is_set = <fun> : ('a list -> bool)
+\end{verbatim}
+
+\begin{verbatim}
+let for_all2 rel = for_all2_rel
+ where rec for_all2_rel =
+  fun [] -> (function
+           [] -> true | _ -> failwith "for_all2")
+    | (x1::l1) -> function
+           x2::l2 -> rel x1 x2 & for_all2_rel l1 l2
+         | _ -> failwith "for_all2"
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let exists2 rel = exist2_rel
+ where rec exist2_rel =
+  fun [] -> (function
+           [] -> false | _ -> failwith "exists2")
+    | (x1::l1) -> function
+           x2::l2 -> rel x1 x2 or exist2_rel l1 l2
+         | _ -> failwith "exists2"
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let exists_pair p = exists_pair_p
+ where rec exists_pair_p = function
+     [] -> false | x::l -> exists (p x) l or exists_pair_p l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let for_all_pair p = for_all_pair_p
+ where rec for_all_pair_p = function
+     [] -> true | x::l -> for_all (p x) l & for_all_pair_p l
+;;
+\end{verbatim}
+\subsubsection{Filtering lists}
+\index{Filtering lists}
+\index{\verb"filter"}
+\glossary{\verb"filter : (('a -> bool) -> 'a list -> 'a list)"}
+\index{\verb"filter_pos"}
+\glossary{\verb"filter_pos : (('a -> bool) -> 'a list -> 'a list)"}
+\index{\verb"filter_neg"}
+\glossary{\verb"filter_neg : (('a -> bool) -> 'a list -> 'a list)"}
+\index{\verb"filter_succeed"}
+\glossary{\verb"filter_succeed : (('a -> 'b) -> 'a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+filter : (('a -> bool) -> 'a list -> 'a list)
+filter_pos : (('a -> bool) -> 'a list -> 'a list)
+filter_neg : (('a -> bool) -> 'a list -> 'a list)
+filter_succeed : (('a -> 'b) -> 'a list -> 'a list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"filter p l" applies p to every element of \verb"l",
+returning the list of those which satisfy p.
+\item \verb"filter_pos" is an alias of \verb"filter".
+\item \verb"filter_neg" is the converse function which returns
+ the list of all the elements
+of \verb"l" which do \begin{em}not\end{em} satisfy \verb"p".
+\item \verb"filter_succeed f l" which returns
+ the list of all the elements
+of \verb"l" for which the call of \verb"f" does not fail
+ (i.e. does not raise the exception \verb"failure").
+\end{itemize}
+\begin{verbatim}
+#filter_neg (fun x -> x = 1) [1;2;3;4];;
+[2; 3; 4] : num list
+
+#filter_pos (fun x -> x = 1) [1;2;3;4];;
+[1] : num list
+\end{verbatim}
+
+\begin{verbatim}
+let filter_pos p = (share filter_aux
+ where rec filter_aux = function
+     [] -> raise Identity
+   | x::l ->
+       if p x then x::filter_aux l else share filter_aux l)
+
+and filter_neg p = (share filter_aux
+ where rec filter_aux = function
+     [] -> raise Identity
+   | x::l ->
+       if p x then share filter_aux l else x::filter_aux l)
+
+and filter_succeed p = (share filter_aux
+ where rec filter_aux = function
+     [] -> raise Identity
+   | x::l -> p x;x::filter_aux l ? share filter_aux l)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let filter = filter_pos
+;;
+\end{verbatim}
+\index{\verb"map_succeed"}
+\glossary{\verb"map_succeed : (('a -> 'b) -> 'a list -> 'b list)"}
+\index{\verb"do_list_succeed"}
+\glossary{\verb"do_list_succeed : (('a -> 'b) -> 'a list -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+map_succeed : (('a -> 'b) -> 'a list -> 'b list)
+do_list_succeed : (('a -> 'b) -> 'a list -> unit)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"map_succeed f l" applies f to every element of \verb"l",
+ returning the list of results for those elements of \verb"l"
+ for which the application of \verb"f" succeeds.
+\item \verb"do_list_succeed" is the corresponding functional for functions
+used only for side-effects.
+%\item \verb"map_filter_succeed" is an alias of \verb"map_succeed", defined
+%for sake of compatibility.
+\end{itemize}
+
+The function \verb"map_succeed" could be defined simply as:
+\begin{verbatim}
+let map_succeed f = map f (filter_succeed f);;
+\end{verbatim}
+
+For obvious efficiency reasons it is defined instead with:
+
+\begin{verbatim}
+let map_succeed f = map_f
+ where rec map_f = function
+     [] -> [] | h::t -> f h::map_f t ? map_f t
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let do_list_succeed f = do_list_f
+ where rec do_list_f = function
+     [] -> () | x::l -> f x;do_list_f l ? do_list_f l
+;;
+\end{verbatim}
+Notice that the local functions \verb"map_f" or \verb"do_list_f" never
+ raise the exception \verb"failure".
+
+\subsection{Mapping ``in accumulators''}
+\paragraph\
+\index{Mapping ``in accumulators''}
+
+These functions are used to map functions on lists, accumulating the results
+in a list reference.
+
+\index{\verb"do_list_replace"}
+\glossary{\verb"do_list_replace :
+(('a -> 'b) -> 'b list ref -> 'a list -> unit)"}
+\index{\verb"do_list_i_replace"}
+\glossary{\verb"do_list_i_replace :
+((num -> 'a -> 'b) -> 'b list ref -> num -> 'a list -> unit)"}
+\index{\verb"do_list_succeed_replace"}
+\glossary{\verb"do_list_succeed_replace :
+(('a -> 'b) -> 'b list ref -> 'a list -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+do_list_replace :
+(('a -> 'b) -> 'b list ref -> 'a list -> unit)
+do_list_i_replace :
+((num -> 'a -> 'b) -> 'b list ref -> num -> 'a list -> unit)
+do_list_succeed_replace :
+(('a -> 'b) -> 'b list ref -> 'a list -> unit)
+\end{verbatim}
+
+\begin{itemize}
+\item \verb"do_list_replace f accu l" applies f to every element of \verb"l",
+ adding the results in the list reference \verb"accu".
+ Then it returns \verb"()", in the tradition of the \verb"do_list" family.
+\item \verb"do_list_succeed_replace" and \verb"do_list_i_replace" are
+ the functionals corresponding to \verb"do_list_i" and \verb"do_list_succeed".
+\end{itemize}
+
+
+\begin{verbatim}
+let do_list_replace f accu = do_list_f
+ where rec do_list_f = function
+     [] -> () | x::l -> accu := f x::!accu;do_list_f l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let do_list_i_replace f accu = do_list_f
+ where rec do_list_f i = function
+     [] -> ()
+   | x::l -> accu := f i x::!accu;do_list_f (succ i) l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let do_list_succeed_replace f accu = do_list_f
+ where rec do_list_f = function
+     [] -> ()
+   | x::l -> accu := f x::!accu;do_list_f l ? do_list_f l
+;;
+\end{verbatim}
+\subsubsection{Sets}
+\index{Sets}
+\index{\verb"add_set"}
+\glossary{\verb"add_set : ('a -> 'a list -> 'a list)"}
+\index{\verb"make_set"}
+\glossary{\verb"make_set : ('a list -> 'a list)"}
+\index{\verb"intersect"}
+\glossary{\verb"intersect : ('a list -> 'a list -> 'a list)"}
+\index{\verb"subtract"}
+\glossary{\verb"subtract : ('a list -> 'a list -> 'a list)"}
+\index{\verb"union"}
+\glossary{\verb"union : ('a list -> 'a list -> 'a list)"}
+\index{\verb"distinct"}
+\glossary{\verb"distinct : ('a list -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+add_set : ('a -> 'a list -> 'a list)
+make_set : ('a list -> 'a list)
+intersect : ('a list -> 'a list -> 'a list)
+subtract : ('a list -> 'a list -> 'a list)
+union : ('a list -> 'a list -> 'a list)
+distinct : ('a list -> bool)
+\end{verbatim}
+The first function is the set constructor.
+The second function maps a list into a set, deleting duplicate elements,
+and the next three provide the obvious functions on sets represented
+as lists without repetitions (this may be checked using \verb"distinct").
+
+\begin{verbatim}
+let add_set x s = if mem x s then s else x::s
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let make_set l = share make_aux l
+ where rec make_aux = function
+     [] -> raise Identity
+   | x::l ->
+       if mem x l then share make_aux l else x::make_aux l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let intersect l1 l2 = filter_pos (C mem l2) l1
+and subtract l1 l2 = filter_neg (C mem l2) l1
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let union l1 l2 = urec l1
+ where rec urec = function
+     [] -> l2
+   | a::l -> if mem a l2 then urec l else a::urec l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let rec distinct = function
+    h::t -> not mem h t & distinct t | _ -> true
+;;
+\end{verbatim}
+\subsection{Association lists}
+\index{Association lists}
+An ``association list'' is just a list of pairs. It is used to record
+some values with some selectors to access the values. To some extent
+ it is just a way to represent the graph of a finite function.
+\index{\verb"equal_fst"}
+\glossary{\verb"equal_fst : ('a -> 'a * 'b -> bool)"}
+\index{\verb"equal_snd"}
+\glossary{\verb"equal_snd : ('a -> 'b * 'a -> bool)"}
+\index{\verb"assoc"}
+\glossary{\verb"assoc : ('a -> ('a * 'b) list -> 'b)"}
+\index{\verb"rev_assoc"}
+\glossary{\verb"rev_assoc : ('a -> ('b * 'a) list -> 'b)"}
+\index{\verb"mem_assoc"}
+\glossary{\verb"mem_assoc : ('a -> ('a * 'b) list -> bool)"}
+\index{\verb"except_assoc"}
+\glossary{\verb"except_assoc : ('a -> ('a * 'b) list -> ('a * 'b) list)"}
+\index{\verb"except_rev_assoc"}
+\glossary{\verb"except_rev_assoc : ('a -> ('b * 'a) list -> ('b * 'a) list)"}
+\index{\verb"pair_assoc"}
+\glossary{\verb"pair_assoc : ('a -> ('a * 'b) list -> 'a * 'b)"}
+\index{\verb"pair_rev_assoc"}
+\glossary{\verb"pair_rev_assoc : ('a -> ('b * 'a) list -> 'b * 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+equal_fst : ('a -> 'a * 'b -> bool)
+equal_snd : ('a -> 'b * 'a -> bool)
+assoc : ('a -> ('a * 'b) list -> 'b)
+rev_assoc : ('a -> ('b * 'a) list -> 'b)
+mem_assoc : ('a -> ('a * 'b) list -> bool)
+except_assoc : ('a -> ('a * 'b) list -> ('a * 'b) list)
+except_rev_assoc : ('a -> ('b * 'a) list -> ('b * 'a) list)
+pair_assoc : ('a -> ('a * 'b) list -> 'a * 'b)
+pair_rev_assoc : ('a -> ('b * 'a) list -> 'b * 'a)
+\end{verbatim}
+\begin{itemize}
+\item \verb"equal_fst x p" (resp. \verb"equal_snd") returns true if
+ the first (resp. second) element of the pair \verb"p" is equal to \verb"x".
+\item \verb"assoc x l" searches the list \verb"l" of pairs for one whose
+first component is equal to \verb"x", returning the second component
+ of the first pair found.
+\item \verb"rev_assoc y l" similarly
+searches for a pair whose second component is equal
+to \verb"y", and returns its first component.
+\item \verb"mem_assoc x l" returns true or false according to the
+existence in the list of pairs \verb"l" of a pair whose first component
+is equal to \verb"x".
+\item \verb"except_assoc x l" returns the list l without the first pair whose
+first component is \verb"x" (resp. second component for
+ \verb"except_rev_assoc").
+\item \verb"pair_assoc x l" searches the list \verb"l" of pairs for one whose
+first component is equal to \verb"x", returning the pair
+ found as result.
+\item \verb"pair_rev_assoc x l" searches the list \verb"l" of pairs for one whose
+second component is equal to \verb"x", returning the pair
+ found as result.
+\end{itemize}
+
+\begin{verbatim}
+let equal_fst u (x,y) = u = x and equal_snd u (x,y) = u = y
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let pair_assoc x = find (equal_fst x)
+and pair_rev_assoc x = find (equal_snd x)
+;;
+\end{verbatim}
+\begin{verbatim}
+let assoc x = snd o (pair_assoc x)
+and rev_assoc x = fst o (pair_rev_assoc x);;
+let except_assoc e = except_e where rec except_e = function
+    [] -> []
+ | (x,_ as y)::l -> if x=e then l else y::except_e l
+;;
+let except_rev_assoc e = except_e where rec except_e = function
+    [] -> []
+ | (_,x as y)::l -> if x=e then l else y::except_e l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let mem_assoc = exists o equal_fst
+;;
+\end{verbatim}
+\subsection{Adding and removing items}
+\index{Adding and removing items}
+\index{\verb"except"}
+\glossary{\verb"except : ('a -> 'a list -> 'a list)"}
+\index{\verb"chop_list"}
+\glossary{\verb"chop_list : (num -> 'a list -> 'a list * 'a list)"}
+\index{\verb"change"}
+\glossary{\verb"change : ('a list -> num -> ('a -> 'a) -> 'a list)"}
+\index{\verb"update"}
+\glossary{\verb"update : ('a list -> num -> 'a -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+except : ('a -> 'a list -> 'a list)
+chop_list : (num -> 'a list -> 'a list * 'a list)
+change : ('a list -> num -> ('a -> 'a) -> 'a list)
+update : ('a list -> num -> 'a -> 'a list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"except x l" returns the list \verb"l" without \begin{em}the
+first\end{em} occurrence of \verb"x".
+\item \verb"chop_list n l" divides \verb"l" into a pair of lists,
+ the first element of the pair is
+built from the first \verb"n" elements of \verb"l"
+ and the second with the remainder of \verb"l".
+\verb"chop-list" is characterised by:
+\begin{center}
+\begin{verbatim}
+chop_list n [e1; ...; en; e[n+1]; ... ; e[n+m]] =
+            [e1; ...; en] , [e[n+1]; ...; e[n+m]] 
+\end{verbatim}
+\end{center}
+\item \verb"change l n f" returns the list \verb"l'" built with the
+elements of \verb"l" except for the {\em n}th, \verb"a", which is replaced by 
+its image by \verb"f", \verb"f a".
+\item \verb"update l n x" returns \verb"l'" such that \verb"l'" is
+\verb"l" except the {\em n}th element of \verb"l" which becomes \verb"x".
+\end{itemize}
+
+\begin{verbatim}
+let except e = except_e
+ where rec except_e = function
+     [] -> []
+   | elem::l -> if e = elem then l else elem::except_e l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let change l n f = change_f l n
+ where rec change_f =
+  fun [] -> failwith "change"
+    | (h::t) n ->
+        if n = 1 then f h::t else h::change_f t (pred n)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let update l n x = change l n (K x)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let chop_list = (fun n l -> chop_aux n ([],l))
+ where rec chop_aux =
+  fun 0 (l1,l2) -> rev l1,l2
+    | n -> function
+           _,[] -> failwith "chop_list"
+         | l1,h::t -> chop_aux (pred n) (h::l1,t)
+;;
+\end{verbatim}
+\begin{verbatim}
+#except 2 [1;2;3;1;2;3];;
+[1; 3; 1; 2; 3] : num list
+
+#chop_list 2 it;;
+([1; 3],[1; 2; 3]) : (num list * num list)
+
+#update [1;2;3;4] 2 3;;
+[1; 3; 3; 4] : num list
+
+#change it 2 pred;;
+[1; 2; 3; 4] : num list
+\end{verbatim}
+
+\subsubsection*{Handling the last element of lists}
+\index{\verb"last"}
+\glossary{\verb"last : ('a list -> 'a)"}
+\index{\verb"sep_last"}
+\glossary{\verb"sep_last : ('a list -> 'a * 'a list)"}
+\index{\verb"add_last"}
+\glossary{\verb"add_last : ('a -> 'a list -> 'a list)"}
+\index{\verb"except_last"}
+\glossary{\verb"except_last : ('a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+last : ('a list -> 'a)
+sep_last : ('a list -> 'a * 'a list)
+add_last : ('a -> 'a list -> 'a list)
+except_last : ('a list -> 'a list)
+\end{verbatim}
+These are obvious functions to deal with the last element of a list.
+
+\begin{verbatim}
+let last = function
+    [] -> failwith "last"
+  | prefix :: pair -> last_aux pair
+      where rec last_aux = function
+          x,[] -> x | _,prefix :: pair -> last_aux pair
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let sep_last = function
+    [] -> failwith "sep_last"
+  | prefix :: pair -> sep_last_aux pair
+      where rec sep_last_aux = function
+          h,[] as pair -> pair
+        | h,prefix :: pair ->
+            let x,l = sep_last_aux pair in x,h::l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let add_last x l = l@[x]
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let except_last = function
+    [] -> failwith "except_last"
+  | prefix :: pair -> except_last_aux pair
+      where rec except_last_aux = function
+          _,[] -> []
+        | x,prefix :: pair -> x::except_last_aux pair
+;;
+\end{verbatim}
+\subsubsection*{Rotating lists}
+\index{\verb"rotate_left"}
+\glossary{\verb"rotate_left : ('a list -> 'a list)"}
+\index{\verb"rotate_right"}
+\glossary{\verb"rotate_right : ('a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+rotate_left : ('a list -> 'a list)
+rotate_right : ('a list -> 'a list)
+\end{verbatim}
+These two functions work so that the first (resp. the last) element of a list
+becomes the last one (resp. the first one).
+
+\begin{verbatim}
+let rotate_left = function
+    [] -> failwith "rotate_left" | a::l -> l@[a]
+and rotate_right = function
+    [] -> failwith "rotate_right"
+  | l -> prefix :: (sep_last l)
+;;
+\end{verbatim}
+\subsection{Sorting lists (quick sort)}
+\index{Sorting lists}
+\index{\verb"select"}
+\glossary{\verb"select : (('a -> bool) -> 'a list -> 'a * 'a list)"}
+\index{\verb"sort_append"}
+\glossary{\verb"sort_append :
+(('a -> bool) -> ('a * 'a -> bool) -> 'a list -> 'a list ->
+ 'a list)"}
+\index{\verb"sort"}
+\glossary{\verb"sort : (('a * 'a -> bool) -> 'a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+select : (('a -> bool) -> 'a list -> 'a * 'a list)
+sort_append :
+(('a -> bool) -> ('a * 'a -> bool) -> 'a list -> 'a list ->
+ 'a list)
+sort : (('a * 'a -> bool) -> 'a list -> 'a list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"select p l" returns a pair \verb"(elem,l')", where \verb"elem" is 
+the first element of \verb"l" which satisfies the predicate \verb"p", and
+\verb"l'" is the rest of the list \verb"l".
+\item \verb"sort_append p order l l'" is designed mainly to implement
+the function \verb"sort". It appends the list \verb"l'" to the list \verb"l",
+but \verb"l" has been
+sorted by the binary predicate \verb"order" (using the predicate \verb"p"
+ to select
+the way the list \verb"l" is cut while sorting).
+\item \verb"sort order l" sorts the list \verb"l" according to the
+ binary predicate
+\verb"sort". The algorithm implemented is ``quick sort''.
+\end{itemize}
+
+\begin{verbatim}
+let select p = select_p
+ where rec select_p = function
+     [] -> failwith "select"
+   | prefix :: (x,l as pair) ->
+       if p x then pair
+        else (let u,ll = select_p l in u,x::ll)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let sort_append p le = sort_aux
+ where rec sort_aux = function
+     [] -> I
+   | l ->
+       let y,rest = select p l in
+       let left,right = partition (fun x -> le (x,y)) rest in
+        sort_aux left o cons y o sort_aux right
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let sort order list =
+ sort_append (fun _ -> true) order list []
+;;
+\end{verbatim}
+\subsection{Lists of pairs and pairs of lists}
+\index{Lists of pairs and pairs of lists}
+\index{\verb"split"}
+\glossary{\verb"split : (('a * 'b) list -> 'a list * 'b list)"}
+\index{\verb"combine"}
+\glossary{\verb"combine : ('a list * 'b list -> ('a * 'b) list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+split : (('a * 'b) list -> 'a list * 'b list)
+combine : ('a list * 'b list -> ('a * 'b) list)
+\end{verbatim}
+These two map a list of pairs into the corresponding pair of lists,
+ and conversely (with \verb"combine" failing if its argument
+ lists are not of the same length).
+
+\begin{verbatim}
+let rec split = function
+    (x1,x2)::l -> let l1,l2 = split l in x1::l1,x2::l2
+  | [] -> [],[]
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let rec combine = function
+    h1::t1,h2::t2 -> (h1,h2)::combine (t1,t2)
+  | [],[] -> []
+  | _ -> failwith "combine"
+;;
+\end{verbatim}
+\index{\verb"it_list2"}
+\glossary{\verb"it_list2 :
+(('a -> 'b * 'c -> 'a) -> 'a -> 'b list -> 'c list -> 'a)"}
+\index{\verb"list_it2"}
+\glossary{\verb"list_it2 :
+(('a * 'b -> 'c -> 'c) -> 'a list -> 'b list -> 'c -> 'c)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+it_list2 :
+(('a -> 'b * 'c -> 'a) -> 'a -> 'b list -> 'c list -> 'a)
+list_it2 :
+(('a * 'b -> 'c -> 'c) -> 'a list -> 'b list -> 'c -> 'c)
+\end{verbatim}
+These are iterators corresponding to \verb"it_list" and \verb"list_it"
+for a curried function and two lists.
+
+\begin{verbatim}
+let it_list2 f init list1 list2 =
+ it_list f init (combine (list1,list2) ? failwith "it_list2")
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let list_it2 f list1 list2 =
+ list_it f (combine (list1,list2) ? failwith "list_it2")
+;;
+\end{verbatim}
+\subsection{Lists of consecutive integers}
+\index{Lists of consecutive integers}
+\index{\verb"interval"}
+\glossary{\verb"interval : (num -> num -> num list)"}
+\index{\verb"range"}
+\glossary{\verb"range : (num -> num list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+interval : (num -> num -> num list)
+range : (num -> num list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"interval n m" returns the list of all integers in increasing
+ order, from \verb"n" to \verb"m".
+\item \verb"range n" gives the first n integers.
+\end{itemize}
+
+\begin{verbatim}
+let interval n m = interval_n ([],m)
+ where rec interval_n (l,m) =
+  if n > m then l else interval_n (m::l,pred m)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let range = interval 1
+;;
+\end{verbatim}
+\subsection{Testing identity of values in lists}
+\index{Testing identity of values in lists}
+\index{\verb"eq_fst"}
+\glossary{\verb"eq_fst : ('a -> 'a * 'b -> bool)"}
+\index{\verb"eq_snd"}
+\glossary{\verb"eq_snd : ('a -> 'b * 'a -> bool)"}
+\index{\verb"assq"}
+\glossary{\verb"assq : ('a -> ('a * 'b) list -> 'b)"}
+\index{\verb"rev_assq"}
+\glossary{\verb"rev_assq : ('a -> ('b * 'a) list -> 'b)"}
+\index{\verb"except_assq"}
+\glossary{\verb"except_assq : ('a -> ('a * 'b) list -> ('a * 'b) list)"}
+\index{\verb"pair_assq"}
+\glossary{\verb"pair_assq : ('a -> ('a * 'b) list -> 'a * 'b)"}
+\index{\verb"pair_rev_assq"}
+\glossary{\verb"pair_rev_assq : ('a -> ('b * 'a) list -> 'b * 'a)"}
+\index{\verb"mem_assq"}
+\glossary{\verb"mem_assq : ('a -> ('a * 'b) list -> bool)"}
+\index{\verb"memq"}
+\glossary{\verb"memq : ('a -> 'a list -> bool)"}
+\index{\verb"exceptq"}
+\glossary{\verb"exceptq : ('a -> 'a list -> 'a list)"}
+\index{\verb"add_setq"}
+\glossary{\verb"add_setq : ('a -> 'a list -> 'a list)"}
+\index{\verb"make_setq"}
+\glossary{\verb"make_setq : ('a list -> 'a list)"}
+\index{\verb"intersectq"}
+\glossary{\verb"intersectq : ('a list -> 'a list -> 'a list)"}
+\index{\verb"subtractq"}
+\glossary{\verb"subtractq : ('a list -> 'a list -> 'a list)"}
+\index{\verb"unionq"}
+\glossary{\verb"unionq : ('a list -> 'a list -> 'a list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+eq_fst : ('a -> 'a * 'b -> bool)
+eq_snd : ('a -> 'b * 'a -> bool)
+assq : ('a -> ('a * 'b) list -> 'b)
+rev_assq : ('a -> ('b * 'a) list -> 'b)
+except_assq : ('a -> ('a * 'b) list -> ('a * 'b) list)
+pair_assq : ('a -> ('a * 'b) list -> 'a * 'b)
+pair_rev_assq : ('a -> ('b * 'a) list -> 'b * 'a)
+mem_assq : ('a -> ('a * 'b) list -> bool)
+memq : ('a -> 'a list -> bool)
+exceptq : ('a -> 'a list -> 'a list)
+add_setq : ('a -> 'a list -> 'a list)
+make_setq : ('a list -> 'a list)
+intersectq : ('a list -> 'a list -> 'a list)
+subtractq : ('a list -> 'a list -> 'a list)
+unionq : ('a list -> 'a list -> 'a list)
+\end{verbatim}
+These are functions corresponding to the ``\verb"assoc"'' and ``\verb"mem"''
+ families, using the predicate \verb"eq" instead of \verb"=" to test equality.
+
+\begin{verbatim}
+let eq_fst x (t,_) = eq (t,x) and eq_snd x (_,t) = eq (t,x)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let pair_assq x = find (fun (t,_) -> eq (t,x))
+and pair_rev_assq x = find (fun (_,t) -> eq (t,x))
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let mem_assq = exists o eq_fst
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let assq x = snd o pair_assq x
+
+and rev_assq x = fst o pair_rev_assq x
+
+and memq x = (memq_x
+ where rec memq_x = function
+     [] -> false | y::l -> eq (x,y) or memq_x l)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let except_assq e = except_e
+ where rec except_e = function
+     [] -> []
+   | (x,_ as y)::l -> if x == e then l else y::except_e l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let add_setq x s = if memq x s then s else x::s
+;;
+\end{verbatim}
+It would be very easy to define the analogue of \verb"make_set" for the
+\verb"eq" function:
+\begin{verbatim}
+#let rec make_setq = function
+#  [] -> []
+#| (x::L) -> if memq x L then make_setq L else x::make_setq L;;
+Value make_setq = <fun> : ('a list -> 'a list)
+\end{verbatim}
+We choose instead a sharing version, for sake of efficiency:
+
+\begin{verbatim}
+let make_setq l = share make_aux l
+ where rec make_aux = function
+     [] -> raise Identity
+   | x::l ->
+       if memq x l then share make_aux l else x::make_aux l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let exceptq e = exceptq_e
+ where rec exceptq_e = function
+     [] -> []
+   | elem::l -> if eq (e,elem) then l else elem::exceptq_e l
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let intersectq l1 l2 = filter (C memq l2) l1
+and subtractq l1 l2 = filter (neg (C memq l2)) l1
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let unionq l1 l2 = urec l1
+ where rec urec = function
+     [] -> l2
+   | a::l -> if memq a l2 then urec l else a::urec l
+;;
+\end{verbatim}
+\section{Segments}
+\index{Segments}
+ Segments are homogeneous sequences of CAML values, stored in consecutive
+memory cells for the sake of efficiency.
+ The positions of items in a segment are counted starting from 0.
+
+\subsection{Creating segments}
+
+As for lists, elements of segments cannot be modified. You may either create 
+functional segments (using the keyword \verb"segment" preceding a list) or
+segments of data:
+\begin{itemize}
+%\item \verb"segment l" creates a functional segment whose elements are those%
+% of the list \verb"l": it returns %
+%a function to fetch these elements.%
+%\begin{caml_example}%
+%segment [1;2;3];;%
+%\end{caml_example}%
+\item \verb"segment of l" creates a segment whose elements are those of the
+list \verb"l".
+\item \verb"segment n of e" creates a segment of length n,
+ whose elements are all equal to \verb"e".
+\end{itemize}
+
+An alternative way to create segments is to enumerate their elements using
+the concrete notation for segments:
+\begin{verbatim}
+#[<1;2;3>];;
+[<1; 2; 3>] : num seg
+\end{verbatim}
+
+\subsection{Primitive operations on segments}
+\index{\verb"seg_item"}
+\glossary{\verb"seg_item : ('a seg * num -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+seg_item : ('a seg * num -> 'a)
+\end{verbatim}
+\begin{itemize}
+\item \verb"seg_item (seg,n)" returns the item number \verb"n" of the
+segment \verb"seg".
+\end{itemize}
+\index{\verb"seg_length"}
+\glossary{\verb"seg_length : ('a seg -> num)"}
+\index{\verb"is_null_seg"}
+\glossary{\verb"is_null_seg : ('a seg -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+seg_length : ('a seg -> num)
+is_null_seg : ('a seg -> bool)
+\end{verbatim}
+\begin{itemize}
+\item \verb"seg_length seg" returns the length of the segment
+\verb"seg".
+\item \verb"is_null_seg" is bound to the expected predicate and allows
+to test if a segment has no items at all.
+\end{itemize}
+\index{\verb"do_seg"}
+\glossary{\verb"do_seg : (('a -> 'b) -> 'a seg -> unit)"}
+\index{\verb"map_seg"}
+\glossary{\verb"map_seg : (('a -> 'b) -> 'a seg -> 'b list)"}
+\index{\verb"do_seg_i"}
+\glossary{\verb"do_seg_i : ((num -> 'a -> 'b) -> 'a seg -> unit)"}
+\index{\verb"map_seg_i"}
+\glossary{\verb"map_seg_i : ((num -> 'a -> 'b) -> 'a seg -> 'b list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+do_seg : (('a -> 'b) -> 'a seg -> unit)
+map_seg : (('a -> 'b) -> 'a seg -> 'b list)
+do_seg_i : ((num -> 'a -> 'b) -> 'a seg -> unit)
+map_seg_i : ((num -> 'a -> 'b) -> 'a seg -> 'b list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"do_seg f seg" is the analog of \verb"do_list" for
+ segments: it executes \verb"f" on each element of the segment
+\verb"seg" and returns \verb"()".
+\item \verb"map_seg f seg" is the analog of \verb"map" for
+ segments: it returns the list of results of applying \verb"f" on each
+ element of the segment.
+\item \verb"map_seg_i" and \verb"do_seg_i"
+are slightly different versions of the primitive without \verb"_i":
+they provide the item rank in the segment to which the function is applied.
+\end{itemize}
+
+\begin{verbatim}
+let do_seg f v = paired_do_seg (f,v)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let do_seg_i f v = paired_do_seg_i (f,v)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let map_seg f v =
+ let l = pred (seg_length v) in
+ maprec 0
+ where rec maprec n =
+  f (seg_item (v,n))::(if n = l then [] else maprec (succ n))
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let map_seg_i f v =
+ let l = pred (seg_length v) in
+ maprec 0
+ where rec maprec n =
+  f n (seg_item (v,n))::
+  (if n = l then [] else maprec (succ n))
+;;
+\end{verbatim}
+\index{\verb"seg_of_obj"}
+\glossary{\verb"seg_of_obj : (obj -> obj seg)"}
+\index{\verb"is_segment"}
+\glossary{\verb"is_segment : (obj -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+seg_of_obj : (obj -> obj seg)
+is_segment : (obj -> bool)
+\end{verbatim}
+\begin{itemize}
+\item \verb"is_segment obj" tests if its argument \verb"obj" is the
+representation of a CAML segment.
+\item \verb"seg_of_obj obj" given an \verb"obj" which is the representation
+of a segment returns this segment as a segment of \verb"objs".
+\end{itemize}
+\section{Vectors}
+\index{Vectors}
+ Vectors are homogeneous sequences of CAML values, stored in consecutive
+memory cells. The positions of items in a vector are counted
+starting from 0.
+
+\subsection{Creating vectors}
+
+As for references, vectors cannot be polymorphic. You may create 
+vectors of data using the following syntax, analogous to the syntax for segments:
+\begin{itemize}
+\item \verb"vector of l" creates a vector whose elements are those of the
+list \verb"l".
+\item \verb"vector n of e" creates a vector of length n,
+ whose elements are all equal to \verb"e".
+\end{itemize}
+
+An alternative way to create vectors is to enumerate their elements using
+the concrete notation for vectors:
+\begin{verbatim}
+#[|1;2;3|];;
+[|1; 2; 3|] : num vect
+\end{verbatim}
+
+\subsection{Primitive operations on vectors}
+\paragraph\
+
+Access and physical modification of cells in a vector have concrete
+ syntax constructs
+ similar to access and replacement in mutable structures:
+\begin{itemize}
+\item \verb"vector" \kwd{.} \kwd{(} \syncat{expression} \kwd{)}\\
+ where \verb"vector" and \verb"expression"
+are expressions evaluating respectively to a vector \verb"v"
+and a number \verb"n",
+returns the content of the cell of index \verb"n" in the vector \verb"v".
+\item \verb"vector" \kwd{.} \kwd{(} \syncat{expression1} \kwd{)} \kwd{<-}
+\syncat{expression2}\\
+ where \verb"vector", \verb"expression1" and \verb"expression2"
+are expressions evaluating respectively to a vector \verb"v",
+ a number \verb"n" and an expression \verb"e",
+physically modifies
+ the content of the cell of index \verb"n" in the vector \verb"v", which
+becomes the value \verb"e". The value returned by the
+whole construct is \verb"e".
+\end{itemize}
+
+\begin{verbatim}
+#let v = [|1;2;3|];;
+Value v = [|1; 2; 3|] : num vect
+
+#let w = [| v; [|5|] |];;
+Value w = [|[|1; 2; 3|]; [|5|]|] : num vect vect
+
+#(* Access: vect . ( expr ) *)
+#w.(0);;
+[|1; 2; 3|] : num vect
+
+#w.(0).(0);;
+1 : num
+
+#(* Replacement:  vect . ( expr ) <- expr *)
+#v.(0) <- 2; v;;
+[|2; 2; 3|] : num vect
+
+#w.(0);;
+[|2; 2; 3|] : num vect
+\end{verbatim}
+
+Primitive functions to access and assign vector's cells are available:
+\index{\verb"vect_assign"}
+\glossary{\verb"vect_assign : ('a vect * num * 'a -> 'a)"}
+\index{\verb"vect_item"}
+\glossary{\verb"vect_item : ('a vect * num -> 'a)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+vect_assign : ('a vect * num * 'a -> 'a)
+vect_item : ('a vect * num -> 'a)
+\end{verbatim}
+\begin{itemize}
+\item \verb"vect_item (vect,n)" returns the item number \verb"n" of the
+vector \verb"vect".
+\item \verb"vect_assign (vect,n,value)" changes the element of the vector
+\verb"vect" whose index is \verb"n" by the CAML value \verb"value".
+\end{itemize}
+\index{\verb"vect_length"}
+\glossary{\verb"vect_length : ('a vect -> num)"}
+\index{\verb"is_null_vect"}
+\glossary{\verb"is_null_vect : ('a vect -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+vect_length : ('a vect -> num)
+is_null_vect : ('a vect -> bool)
+\end{verbatim}
+\begin{itemize}
+\item \verb"vect_length vect" returns the length of the vector
+\verb"vect".
+\item \verb"is_null_vect" is bound to the expected predicate and allows one
+to test if a vector has no items at all.
+\end{itemize}
+\index{\verb"do_vect"}
+\glossary{\verb"do_vect : (('a -> 'b) -> 'a vect -> unit)"}
+\index{\verb"modify_vect"}
+\glossary{\verb"modify_vect : (('a -> 'a) * 'a vect -> unit)"}
+\index{\verb"map_vect"}
+\glossary{\verb"map_vect : (('a -> 'b) -> 'a vect -> 'b list)"}
+\index{\verb"do_vect_i"}
+\glossary{\verb"do_vect_i : ((num -> 'a -> 'b) -> 'a vect -> unit)"}
+\index{\verb"modify_vect_i"}
+\glossary{\verb"modify_vect_i : ((num -> 'a -> 'a) * 'a vect -> unit)"}
+\index{\verb"map_vect_i"}
+\glossary{\verb"map_vect_i : ((num -> 'a -> 'b) -> 'a vect -> 'b list)"}
+\index{\verb"list_of_vect"}
+\glossary{\verb"list_of_vect : ('a vect -> 'a list)"}
+\index{\verb"fold_vect"}
+\glossary{\verb"fold_vect :
+(('a -> 'b -> 'a * 'c) -> 'a -> 'b vect -> 'a * 'c list)"}
+\index{\verb"it_vect"}
+\glossary{\verb"it_vect : (('a -> 'b -> 'a) -> 'a -> 'b vect -> 'a)"}
+\index{\verb"vect_it"}
+\glossary{\verb"vect_it : (('a -> 'b -> 'b) -> 'a vect -> 'b -> 'b)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+do_vect : (('a -> 'b) -> 'a vect -> unit)
+modify_vect : (('a -> 'a) * 'a vect -> unit)
+map_vect : (('a -> 'b) -> 'a vect -> 'b list)
+do_vect_i : ((num -> 'a -> 'b) -> 'a vect -> unit)
+modify_vect_i : ((num -> 'a -> 'a) * 'a vect -> unit)
+map_vect_i : ((num -> 'a -> 'b) -> 'a vect -> 'b list)
+list_of_vect : ('a vect -> 'a list)
+fold_vect :
+(('a -> 'b -> 'a * 'c) -> 'a -> 'b vect -> 'a * 'c list)
+it_vect : (('a -> 'b -> 'a) -> 'a -> 'b vect -> 'a)
+vect_it : (('a -> 'b -> 'b) -> 'a vect -> 'b -> 'b)
+\end{verbatim}
+\begin{itemize}
+\item \verb"do_vect f vect" is the analog of \verb"do_list" for
+ vectors: it executes \verb"f" on each element of the vector
+\verb"vect" and returns \verb"()".
+\item \verb"modify_vect f vect" maps the function \verb"f" on the
+element of the vector \verb"vect" and modifies each item with the result
+of the application of \verb"f" to this item.
+\item \verb"map_vect f vect" is the analog of \verb"map" for
+ vectors: it returns the list of results of applying \verb"f" on each
+ element of the vector.
+\item \verb"map_vect_i", \verb"do_vect_i" and \verb"modify_vect_i"
+are slightly different versions of the primitive without \verb"_i":
+they provide the item rank in the vector to which the function is applied.
+\item \verb"list_of_vect v" returns the list of the elements of the vector
+ \verb"v".
+\item \verb"fold_vect", \verb"it_vect", \verb"vect_it" are the 
+functionals for vectors corresponding to \verb"fold", \verb"it_list" and
+\verb"list_it".
+\end{itemize}
+
+\begin{verbatim}
+let do_vect f v = paired_do_vect (f,v)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let do_vect_i f v = paired_do_vect_i (f,v)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let map_vect f v = maprec 0
+ where rec maprec n =
+  if n >= vect_length v then [] else f v.(n)::maprec (succ n)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let map_vect_i f v = maprec 0
+ where rec maprec n =
+  if n >= vect_length v then []
+   else f n v.(n)::maprec (succ n)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let list_of_vect = map_vect I
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let fold_vect f a1 v =
+ let l = vect_length v in
+ fold_f a1 0
+ where rec fold_f a1 n =
+  if n >= l then a1,[]
+   else (let a2,c2 = f a1 v.(n) in
+         let a,cl = fold_f a2 (succ n) in a,c2::cl)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let it_vect f a v = it_vect_f a 0
+ where rec it_vect_f a n =
+  if n >= vect_length v then a
+   else it_vect_f (f a v.(n)) (succ n)
+;;
+\end{verbatim}
+
+\begin{verbatim}
+let vect_it f v a = vect_it_f 0
+ where rec vect_it_f n =
+  if n >= vect_length v then a
+   else f v.(n) (vect_it_f (succ n))
+;;
+\end{verbatim}
+\index{\verb"vect_of_obj"}
+\glossary{\verb"vect_of_obj : (obj -> obj vect)"}
+\index{\verb"is_vector"}
+\glossary{\verb"is_vector : (obj -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+vect_of_obj : (obj -> obj vect)
+is_vector : (obj -> bool)
+\end{verbatim}
+\begin{itemize}
+\item \verb"is_vector obj" tests if its \verb"obj" argument is the
+representation of a CAML vector.
+\item \verb"vect_of_obj obj" given an obj which is the representation
+of a vector returns this vector as a vector of objs.
+\end{itemize}

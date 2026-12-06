@@ -1,0 +1,69 @@
+\section{Identifiers and constructors}
+\label{Constructor}
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{MLIdent2} & \affect & \kwd{prefix}; \syncat{MLInfix}\\
+        & \gramor & \syncat{MLIdent0} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{MLIdent0} & \affect & \syncat{IDENT}\\
+        & \gramor & \kwd{[}; \kwd{]} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{MLIdent} & \affect & \syncat{MLIdent0}\\
+        & \gramor & \syncat{MLInfix} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{MLInfix} & \affect & \syncat{Infixes}\\
+        & \gramor & \syncat{Prefixes} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Infixes} & \affect & \syncat{Typeinfixes}\\
+        & \gramor & \kwd{*} \\
+        & \gramor & \kwd{==} \\
+        & \gramor & \kwd{=} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Typeinfixes} & \affect & \syncat{Inf}\\
+        & \gramor & \kwd{-} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Prefixes} & \affect & \kwd{not}\\
+        & \gramor & \kwd{!} 
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Inf} & \affect & \syncat{INFIX}\\
+        & \gramor & \kwd{+} \\
+        & \gramor & \kwd{/} \\
+        & \gramor & \kwd{<=} \\
+        & \gramor & \kwd{>=} \\
+        & \gramor & \kwd{<>} \\
+        & \gramor & \kwd{<} \\
+        & \gramor & \kwd{>} \\
+        & \gramor & \kwd{::} \\
+        & \gramor & \kwd{@} \\
+        & \gramor & \kwd{\&} \\
+        & \gramor & \kwd{or} \\
+        & \gramor & \kwd{\^{}} \\
+        & \gramor & \kwd{:=} 
+        
+\end{tabular}
+\\
+\par\noindent
+\begin{tabular}{lrl}
+\syncat{Constructor} & \affect & \kwd{'}; \syncat{MLIdent2}
+\end{tabular}

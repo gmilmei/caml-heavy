@@ -1,0 +1,541 @@
+\chapter{System Functions}
+\index{System Functions}
+
+\section{Following CAML work}
+\index{Following CAML work}
+\index{Verbosity}
+\index{\verb"verb_system"}
+\glossary{\verb"verb_system : (bool -> unit)"}
+\index{\verb"system_is_verb"}
+\glossary{\verb"system_is_verb : (unit -> bool)"}
+\index{\verb"switch_verbose"}
+\glossary{\verb"switch_verbose : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+verb_system : (bool -> unit)
+system_is_verb : (unit -> bool)
+switch_verbose : (unit -> unit)
+\end{verbatim}
+When the CAML system is verbose, you may follow the different phases of
+the toplevel work (including the loading of the files):
+\begin{verbatim}
+#verb_system true;;
+entering system -> 0
+() : unit
+quitting system -> 1
+entering system -> 0
+
+#1;;
+Typing...
+Compiling...
+Assembling...
+Loading...
+Running...
+quitting system -> 1
+entering system -> 0
+1 : num
+quitting system -> 1
+entering system -> 0
+
+#verb_system false;;
+Typing...
+Compiling...
+Assembling...
+Loading...
+Running...
+quitting system -> 1
+() : unit
+\end{verbatim}
+
+When a phrase is entered at toplevel it passes through several processing
+functions. It is
+\begin{enumerate}
+\item parsed
+\item typechecked
+\item compiled into abstract machine code
+\item this code is assembled into Lisp Assembly Code (from Le-Lisp LLM3
+virtual machine).
+\item the LAP code is loaded and run.
+\end{enumerate}
+The first phases may be followed using the above primitives:
+\index{\verb"PARSE"}
+\glossary{\verb"PARSE : (unit -> MLsyntax)"}
+\index{\verb"TYPE"}
+\glossary{\verb"TYPE : (unit -> unit)"}
+\index{\verb"CAM"}
+\glossary{\verb"CAM : (unit -> code)"}
+\index{\verb"LAP"}
+\glossary{\verb"LAP : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+PARSE : (unit -> MLsyntax)
+TYPE : (unit -> unit)
+CAM : (unit -> code)
+LAP : (unit -> unit)
+\end{verbatim}
+
+\section{Changing the toplevel behaviour}
+\index{Toplevel behaviour}
+
+\subsection{General setting}
+\index{\verb"verbose"}
+\glossary{\verb"verbose : (unit -> unit)"}
+\index{\verb"echo_verbose"}
+\glossary{\verb"echo_verbose : (num -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+verbose : (unit -> unit)
+echo_verbose : (num -> unit)
+\end{verbatim}
+\verb"verbose" is an interactive function which asks you for an option
+(among 11) to toggle:
+\begin{verbatim}
+#verbose();;
+
+Choose an option to switch:
+
+<1> : Run times
+<2> : Parsing times
+<3> : Typechecking times
+<4> : Compilation times
+<5> : Assembling times
+<6> : Loading times
+<7> : System times
+<8> : Types are not abbreviated
+<9> : Types are not printed
+<10> : Values are not printed
+<11> : System verbose
+Choose a number ? 8
+() : void
+\end{verbatim}
+\verb"echo_verbose" does the same job but it may be used in programs.
+It expects as argument the number you would give as answer to \verb"verbose".
+
+\subsection{Type abbreviations}
+\index{\verb"echo_abbrev"}
+\glossary{\verb"echo_abbrev : (string -> bool -> unit)"}
+\index{\verb"echo_abbrevs"}
+\glossary{\verb"echo_abbrevs : (bool -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+echo_abbrev : (string -> bool -> unit)
+echo_abbrevs : (bool -> unit)
+\end{verbatim}
+With \verb|echo_abbrev "toto" false| you disable the reduction of the
+type abbreviation named \verb"toto", and you revert to normal reduction
+mode with \verb|echo_abbrev "toto" true|.
+With \verb"echo_abbrevs" you may switch globally (i.e. for every
+ abbreviations) the reduction process.
+
+\subsection{Toplevel printing}
+\index{\verb"echo_types"}
+\glossary{\verb"echo_types : (bool -> unit)"}
+\index{\verb"echo_values"}
+\glossary{\verb"echo_values : (bool -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+echo_types : (bool -> unit)
+echo_values : (bool -> unit)
+\end{verbatim}
+When programming a sub-system it is convenient to completely inhibit
+printing from the CAML toplevel (to let the sub-system display whatever
+it has to display).
+\begin{verbatim}
+#echo_types false;;
+()
+
+#echo_values false;;
+#1;;#echo_types true;; : unit
+
+#echo_values true;;
+() : unit
+\end{verbatim}
+
+\subsection{Toplevel directives}
+\paragraph\ 
+\index{\verb"open compilation"}
+\index{\verb"open printing"}
+\index{\verb"open overloading"}
+\index{Recursive values}
+\index{Lazy values}
+\index{Printing lazy values}
+\index{Abstract types}
+\index{Overloading}
+\index{Arithmetic}
+\index{Vectors bounds}
+\index{Efficiency of basic operations}
+\index{Strings bounds}
+
+With \verb"#eval when print true" evaluation of lazy values is
+forced when printing.
+
+With \verb"#open printing true" values of abstract types are printed as much
+as possible, even if constructors or labels are currently unknown.
+
+With \verb"#open overloading true", overloading of records labels may be
+ambiguous (a default strategy is used: that is, the first type compatible
+with the whole set of type constraints is chosen).
+
+With \verb"#open compilation true" recursive definition of values
+(with non functional types) is allowed (but this may leads to execution
+errors).
+
+With \verb"#fast arith true", arithmetics is supposed to operate on ``small
+integers'', numerous primitives are expansed in-line,
+particularly vector and strings bounds are not verified when accessing them
+(this may leads to execution errors as well).
+
+\section{Date}
+\index{Date}
+\index{Hour}
+\index{\verb"hour"}
+\glossary{\verb"hour : (string -> string)"}
+\index{\verb"date"}
+\glossary{\verb"date : (string -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+hour : (string -> string)
+date : (string -> string)
+\end{verbatim}
+
+These functions returns respectively the system hour and date, and use their
+string argument to format their result, separating fields with this string.
+\begin{verbatim}
+#hour "/";;
+"12/34/21" : string
+
+#date "/";;
+"23/08/90" : string
+\end{verbatim}
+
+
+\section{Timing}
+\subsection{Timing all user's computations}
+\index{\verb"timer"}
+\glossary{\verb"timer : (bool -> unit)"}
+\index{\verb"timers"}
+\glossary{\verb"timers : (bool -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+timer : (bool -> unit)
+timers : (bool -> unit)
+\end{verbatim}
+
+The first function sets the recording of runtimes on or off. The second
+records too the times spent during garbage collection.
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" for the time being,
+the number of cells used during the computation as reported by the function
+\verb"timers" remains 0 on the Sun version of the language.
+
+\subsection{Toplevel timings}
+\index{\verb"switch_run_times"}
+\glossary{\verb"switch_run_times : (unit -> unit)"}
+\index{\verb"switch_assemble_times"}
+\glossary{\verb"switch_assemble_times : (unit -> unit)"}
+\index{\verb"switch_parse_times"}
+\glossary{\verb"switch_parse_times : (unit -> unit)"}
+\index{\verb"switch_loader_times"}
+\glossary{\verb"switch_loader_times : (unit -> unit)"}
+\index{\verb"switch_compile_times"}
+\glossary{\verb"switch_compile_times : (unit -> unit)"}
+\index{\verb"switch_typing_times"}
+\glossary{\verb"switch_typing_times : (unit -> unit)"}
+\index{\verb"switch_system_times"}
+\glossary{\verb"switch_system_times : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+switch_run_times : (unit -> unit)
+switch_assemble_times : (unit -> unit)
+switch_parse_times : (unit -> unit)
+switch_loader_times : (unit -> unit)
+switch_compile_times : (unit -> unit)
+switch_typing_times : (unit -> unit)
+switch_system_times : (unit -> unit)
+\end{verbatim}
+These functions are used when a precise part of the toplevel work has
+to be spied. They all switch on or off the feature they are bound to.
+\begin{verbatim}
+#switch_system_times();;
+() : unit
+
+#(* To get a not null parsing time ! *)
+#let x = 1 in let y = 1 in let z = 1 in let t = 1 in let u = 1 in
+#let (x::l) = map succ (replicate 1000 1) in ();;
+Warning: 1 partial match in this phrase
+() : unit
+Typechecking of expressions: 0.02s Parsing: 0.05s
+Assembling: 0.02s Runtime: 0.04s 
+
+#switch_system_times ();;
+() : unit
+\end{verbatim}
+
+
+\section{To stop}
+\index{stop}
+\index{end}
+\index{interrupts}
+\index{kill}
+\index{exit}
+\index{\verb"quit"}
+\glossary{\verb"quit : (unit -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+quit : (unit -> unit)
+\end{verbatim}
+
+This function terminates the CAML session.
+
+Note: the execution of a CAML expression may
+be interrupted, in UNIX, with the signal \verb"INT", usually bound to key 
+\verb"rubout" or \verb"CTRL C".
+ This is useful for interruption of looping programs, for instance.
+
+If this does not suffice you may attempt to kill your CAML session
+with the \verb"QUIT" signal usually bound to the key \verb"CTRL \".
+
+\section{Help functions}
+\index{help}
+\subsection*{Information about identifiers}
+There is an elementary info system provided by the single function
+\index{\verb"info"}
+\glossary{\verb"info : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+info : (string -> unit)
+\end{verbatim}
+This function helps you to know if a given ident is a type, or a
+constructor, or whether it is bound or not, or if it is the name of a
+primitive.
+\begin{verbatim}
+#info"num";;
+num is : 
+ -- a concrete type with :
+      superfluous constructor Big_num : (obj vect -> num)
+      superfluous constructor Float : (float -> num)
+      superfluous constructor Int : (int -> num)
+() : unit
+
+#info"::";;
+:: is : 
+ -- a system superfluous constructor with type
+      : ('a * 'a list -> 'a list)
+ -- a keyword for grammar Caml
+                  
+ -- an infix ident.
+() : unit
+
+#info"failure";;
+failure is : 
+ -- an exception with type : string
+() : unit
+
+#info"toto";;
+toto is : unbound (but "toto" is a string)
+() : unit
+\end{verbatim}
+
+\subsection*{Searching defined identifiers}
+\index{\verb"search_symbol"}
+\glossary{\verb"search_symbol : (string -> unit)"}
+\index{\verb"search_symbol_start"}
+\glossary{\verb"search_symbol_start : (string -> unit)"}
+\index{\verb"search_constructor"}
+\glossary{\verb"search_constructor : (string -> unit)"}
+\index{\verb"search_type"}
+\glossary{\verb"search_type : (string -> unit)"}
+\index{\verb"search_exception"}
+\glossary{\verb"search_exception : (string -> unit)"}
+\index{\verb"search_variable"}
+\glossary{\verb"search_variable : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+search_symbol : (string -> unit)
+search_symbol_start : (string -> unit)
+search_constructor : (string -> unit)
+search_type : (string -> unit)
+search_exception : (string -> unit)
+search_variable : (string -> unit)
+\end{verbatim}
+With these functions you may find out if an identifier is stored in the global
+symbol table of the CAML system or find all the stored identifiers whose name
+contains some character string.
+The \verb"search_symbol_start" function looks for an identifier starting by a given
+string. All the other ones find the identifiers containing their string
+argument. As the functions names may suggest it is possible to search
+for either exceptions or types or constructors
+or values (\verb"search_variable") or anything (\verb"search_symbol").
+\begin{verbatim}
+#search_exception "bot";;
+
+() : unit
+
+#search_constructor ":";;
+::  
+() : unit
+
+#search_variable "string_of";;
+string_of_integer string_of_float string_of_bool string_of_obj 
+string_of_big_num string_of_atom string_of_num string_of_floating
+string_of_int 
+() : unit
+\end{verbatim}
+
+\section{Terminal echoing}
+\index{emacs}
+\index{Terminal interaction}
+\index{\verb"echo"}
+\glossary{\verb"echo : (bool -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+echo : (bool -> unit)
+\end{verbatim}
+With \verb"echo false" you invalidate the echoing of \verb"CR-LF" at the end
+of each line. This is particularly useful when running CAML under emacs.
+
+\section{Garbage Collection}
+\index{Garbage Collection}
+\index{\verb"gc"}
+\glossary{\verb"gc : (bool -> obj)"}
+\index{\verb"gc_info"}
+\glossary{\verb"gc_info : (unit -> unit)"}
+\index{\verb"gc_alarm"}
+\glossary{\verb"gc_alarm : (bool -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+gc : (bool -> obj)
+gc_info : (unit -> unit)
+gc_alarm : (bool -> unit)
+\end{verbatim}
+\begin{itemize}
+\item \verb"gc true" forces a garbage collection.
+\item \verb"gc_alarm true" turns the garbage collector in verbose mode:
+for each garbage collection a message is displayed on terminal.
+\item \verb"gc_info ()" gives statistics about garbage collection.
+\end{itemize}
+The information reported by the garbage collector is as follows:
+\begin{verbatim}
+   GC's due to the cell zone
+    |             GC's ordered by the user
+    |               |  Number of cells (or K cells)
+    |               |      |   Number of symbols
+    |               |      |            |        Number of strings
+    |               |      |            |           |
+    V               V      V            V           V
+(gc 51 0 0 0 0 0 0 13 cons 31929 symbol 1819 string 17601 vector
+   18355 float 0 fix 0 heap (471) code (266))
+\end{verbatim}
+the heap and code zone are given in kilo bytes.
+
+\section{Communication with the operating system}
+\index{\verb"comline"}
+\glossary{\verb"comline : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+comline : (string -> unit)
+\end{verbatim}
+Sends the \verb"<string>" argument to the operating system.
+\begin{verbatim}
+#comline"pwd";;
+/usr/local/caml/doc/manual
+() : void
+\end{verbatim}
+
+\section{CAML initialisation}
+\index{Initialisation}
+\index{\verb"init_fun"}
+\glossary{\verb"init_fun : (unit -> unit) ref"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+init_fun : (unit -> unit) ref
+\end{verbatim}
+This is a global reference which may be bound to a function by the user.
+This function is executed when entering the CAML core image. Thus you can
+initialize the CAML system to fit it to your application. A typical end of
+file to build a sub-system can be:
+\begin{verbatim}
+let init () = load"init_file";;
+init_fun:=init;;
+save_caml_image("application_name","My banner");;
+\end{verbatim}
+

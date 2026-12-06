@@ -1,0 +1,74 @@
+.TH CAML 1 "2026-12-04" "Caml Heavy V3.1.1" "User Commands"
+.SH NAME
+caml \- historical Caml Heavy on Linux
+.SH SYNOPSIS
+.B caml
+.RB [ \-r " core" ]
+.RI [ file.ml ]
+.RB [ \-\-log " file" ]
+.RB [ \-\-no-image ]
+.RB [ \-\-verbose-bootstrap ]
+.SH DESCRIPTION
+Caml starts the historical interactive evaluator when no source file is given.
+Phrases end with two semicolons. A source file is evaluated in batch mode.
+The greeting and hash prompt follow the original system.
+.PP
+The Linux port uses the portable 64-bit Le-Lisp kernel. LAP is translated to C
+and compiled into native modules. A prepared image avoids bootstrapping the
+compiler at each start. Normal execution requires no Python interpreter.
+The prepared image uses the kernel and headers bundled under runtime/lelisp;
+the installed Le-Lisp package is needed for source and image rebuilds.
+.SH OPTIONS
+.TP
+.BR \-help ", " \-h ", " \-\-help
+Show command usage.
+.TP
+.BR \-r " core, " \-\-image " core"
+Restore a saved checkpoint. A missing .core suffix is appended.
+.TP
+.B \-\-no-image
+Bootstrap from sources instead of using the prepared image.
+.TP
+.BR \-\-log " file"
+Write complete runtime diagnostics to this file. The default is
+logs/caml-run.log in a development tree. Installed distributions use
+$XDG_STATE_HOME/caml-heavy/caml-run.log, falling back to
+$HOME/.local/state/caml-heavy/caml-run.log.
+.TP
+.B \-\-verbose-bootstrap
+Display bootstrap and native compiler diagnostics as well as user output.
+.SH INTERACTION
+Control-C interrupts a computation while preserving the environment.
+Control-D on empty input or quit ();; ends the session.
+The original source and object directives #use, #compile and #load are supported.
+.PP
+The interactive functions save_caml_image, restore_image and reset save or
+restore sessions. Checkpoints include a core, JSON metadata and immutable native
+module generations. Live foreign C state and OS resources cannot be saved.
+.SH FILES
+.TP
+.I src/caml/lap/
+Historical compiler, runtime, standard environment and grammar LAP modules.
+.TP
+.I src/caml/grammar/
+Available historical Caml grammar and prelude sources.
+.TP
+.I lib/caml/
+Loadable libraries; contributed libraries are in contrib/.
+.TP
+.I examples/
+Historical sample programs.
+.TP
+.I docs/
+Port notes and the V2 documentation sources and PDF manuals.
+.SH NOTES
+The historical version and small/big memory selection arguments are not yet
+implemented by this single-image Linux launcher. Stop active sessions before
+moving the complete tree; no image rebuild is needed afterward. Move checkpoint
+cores, JSON metadata and module directories together. User-supplied absolute
+paths are preserved.
+.SH SEE ALSO
+.BR camlyacc (1)
+.SH AUTHORS
+The historical Caml system is by INRIA. Its copyright and permission notice is
+included in the distribution's COPYRIGHT file.

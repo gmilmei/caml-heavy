@@ -1,0 +1,66 @@
+%!PS-Adobe-1.0
+%%Creator: cps - CAML V2-6 
+%%Title: cps output
+%%EndComments
+
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                     Projet      Formel                                *)
+%(*                                                                       *)
+%(*                    CAML: users' library                               *)
+%(*                                                                       *)
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                            Inria                                      *)
+%(*                      Domaine de Voluceau                              *)
+%(*                      78150  Rocquencourt                              *)
+%(*                            France                                     *)
+%(*                                                                       *)
+%(*************************************************************************)
+
+%(* cps_file.ps  The PostScript interface between Caml and PostScript     *)
+%(*              prelude of the output file                               *)
+%(*              Emmanuel Chailloux                                       *)
+
+%(*         -------  begining of the prelude   --------                   *)
+
+%(*  gensym     : automatic genaration of symbols from G1 to Gmaxnumsymb  *)
+
+/maxnumsymb 450 def 
+/numsymb 1 def
+/st (G   ) def
+
+/gensym
+{numsymb maxnumsymb lt  
+ {
+  /sc numsymb (   ) cvs def
+  /sl sc length def
+  st 1 sc putinterval st 0 sl 1 add getinterval   cvx cvn      
+  /numsymb numsymb 1 add def
+ }
+ {[ numsymb /gensymoverflow gensymoverflow]}
+ ifelse
+}
+def
+
+/stack_to_symb { gensym dup 3 2 roll   def } def
+/sts { stack_to_symb} bind def
+
+
+%(* new image operators                                                    *)
+
+/newimage { {currentfile picstr readhexstring pop} image 
+	    currentfile picstr readline pop pop} def
+
+/newimagemask { { currentfile picstr readhexstring pop} imagemask
+                  currentfile picstr readline pop pop} def
+
+
+%(* convertion angle  : unused with standard PostScript                *)
+/ca {} def  
+
+%(* fast find, scale and setfont                                       *)
+/F {findfont exch scalefont setfont} bind def
+
+%(*            -------  end of the prelude   --------                     *)
+

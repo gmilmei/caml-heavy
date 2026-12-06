@@ -1,0 +1,3440 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "../lo/type_env.lo")
+(ml_iappl load_global_types
+ '(#["sym_table_tag" 0 () (3) #[("Glob_tag" "Dir_tag" "Prag_tag") () () (("Glob_tag" #[1 0 Passive ()] "sym_table_tag") ("Dir_tag" #[1 1 Passive ()] "sym_table_tag") ("Prag_tag" #[1 2 Passive ()] "sym_table_tag"))]]
+))
+(ml_iappl load_global_valtype
+ '("Glob_tag"
+#[1 0 Passive ()]
+"sym_table_tag"
+))
+(ml_iappl load_global_valtype
+ '("Dir_tag"
+#[1 1 Passive ()]
+"sym_table_tag"
+))
+(ml_iappl load_global_valtype
+ '("Prag_tag"
+#[1 2 Passive ()]
+"sym_table_tag"
+))
+(ml_loader '(
+102
+(cnbne a1 '0 104)
+103
+(mov '"" a1)
+(return)
+104
+(cnbne a1 '2 106)
+105
+(mov '"Pragma " a1)
+(return)
+106
+(mov '"Directive " a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+107
+(mov '"table_name_of_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("table_name_of_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("sym_table_tag")
+("string")
+))
+(ml_loader '(
+119
+(mov (cdr a1) a1)
+(return)
+102
+(mov (@ 103) a2)
+(jmp xcons)
+103
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 115)
+104
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Vartype 112)
+105
+(push a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "is_free_var")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(btnil a2 111)
+106
+(mov (@ 107) a2)
+(mov (@ 110) a3)
+(jmp tryn)
+115
+(pop a1)
+116
+(mov '"mltype_to_gtype" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+112
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+113
+(push a1)
+(push a1)
+(push a1)
+(mov (eval (mlval "fold")) a2)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dddr)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+114
+(mov (& bp -1) a2)
+(mov (car a2) a3)
+(jcall c12addr)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a3 a2)
+(jmp xcons)
+111
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dddr)
+(jmp ml_appl)
+110
+(mov (car a1) a2)
+(push (cdr a2))
+(push a1)
+(mov (eval (mlval "assq")) a2)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1adar)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+107
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfstrg a2 109)
+108
+(push a1)
+(mov a1 a4)
+(mov a1 a3)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(jcall c1ddaar)
+(jcall xcons)
+(mov a1 a2)
+(mov (car a3) a1)
+(jcall c1adar)
+(jcall xcons)
+(mov a1 a2)
+(mov (car a4) a1)
+(jcall c1ddar)
+(plus '1 a1)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddaar)
+(jmp xcons)
+109
+(mov (cdr a1) a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 120 '(()))) a1)
+(mov (@ 119) (cdr a1))
+(mov (eval (mlquote 118 '(()))) a1)
+(mov (@ 119) (cdr a1))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov a1 a2)
+(jcall xcons)
+(mov a1 a3)
+(mov (@ 102) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a3 a1)
+117
+(push a1)
+(push (eval (mlquote 118 '(()))))
+(mov '(() . 1) a2)
+(jcall ml_iappl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push (eval (mlquote 120 '(()))))
+(push a1)
+(mov (eval (mlval "fold")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '(() . 1) a1)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+121
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov '"mltype_to_gtype" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"mltypes_to_gtypes" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("mltype_to_gtype"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("mltype")
+("gtype")
+))
+(ml_iappl load_global_valtype
+ '("mltypes_to_gtypes"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("mltype"))
+("list" ("gtype"))
+))
+(ml_loader '(
+102
+(mov a1 a2)
+(mov (car a2) a3)
+(mov (cdr a1) a1)
+(mov '() a2)
+(jcall cons)
+(mov a3 a2)
+(jcall xcons)
+(mov (eval (mlval "mltypes_to_gtypes")) a2)
+(jcall ml_appl)
+(bfcons a1 105)
+103
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 107)
+104
+(mov (cdr a1) a2)
+(pop a1)
+(bfcons a2 106)
+105
+(mov '"mltype_pair_to_gtype_pair" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+107
+(pop a1)
+(bra 105)
+106
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+108
+(mov '"mltype_pair_to_gtype_pair" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("mltype_pair_to_gtype_pair"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("mltype") ("mltype"))
+("*" ("gtype") ("gtype"))
+))
+(ml_loader '(
+116
+(mov (cdr a1) a1)
+(return)
+102
+(mov (@ 103) a2)
+(jmp xcons)
+103
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bffix a2 111)
+104
+(mov (@ 105) a2)
+(mov (@ 110) a3)
+(jmp tryn)
+111
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+112
+(push a1)
+(push a1)
+(push a1)
+(mov (eval (mlval "fold")) a2)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+113
+(mov (& bp -1) a2)
+(mov (car a2) a3)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov 'Consttype a2)
+(jcall xcons)
+(mov a3 a2)
+(jmp xcons)
+110
+(mov (car a1) a2)
+(push (cdr a2))
+(push a1)
+(mov (eval (mlsys "assoc")) a2)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+105
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfstrg a2 109)
+106
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+107
+(push a1)
+(mov '() a1)
+(mov (eval (mlval "new_vartype")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+108
+(mov a1 a3)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (& bp -1) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (car a3) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (& bp -1) a1)
+(jmp xcons)
+109
+(mov (cdr a1) a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 117 '(()))) a1)
+(mov (@ 116) (cdr a1))
+(mov (eval (mlquote 115 '(()))) a1)
+(mov (@ 116) (cdr a1))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov a1 a2)
+(jcall xcons)
+(mov a1 a3)
+(mov (@ 102) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a3 a1)
+114
+(push a1)
+(push (eval (mlquote 115 '(()))))
+(mov '() a2)
+(jcall ml_iappl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov a2 a1)
+(push (eval (mlquote 117 '(()))))
+(push a1)
+(mov (eval (mlval "fold")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+118
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov '"gtype_to_mltype" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"gtypes_to_mltypes" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("gtype_to_mltype"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("gtype")
+("mltype")
+))
+(ml_iappl load_global_valtype
+ '("gtypes_to_mltypes"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("gtype"))
+("list" ("mltype"))
+))
+(ml_loader '(
+102
+(mov a1 a3)
+(mov a1 a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a2) a3)
+(mov (@ 103) a2)
+(mov a1 (cdr a3))
+(mov a2 (car a3))
+(mov a3 a1)
+115
+(push (eval (mlquote 116 '(()))))
+(mov '() a2)
+(jcall ml_iappl)
+(pop a2)
+(jcall xcons)
+(mov (eval (mlval "o")) a2)
+(jmp ml_appl)
+117
+(mov (cdr a1) a1)
+(return)
+103
+(mov (@ 104) a2)
+(jmp xcons)
+104
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bffix a2 112)
+105
+(mov (@ 106) a2)
+(mov (@ 111) a3)
+(jmp tryn)
+112
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+113
+(push a1)
+(push a1)
+(push a1)
+(mov (eval (mlval "fold")) a2)
+(jcall c1daar)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+114
+(mov (& bp -1) a2)
+(mov (car a2) a3)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov 'Consttype a2)
+(jcall xcons)
+(mov a3 a2)
+(jmp xcons)
+111
+(mov (car a1) a2)
+(push (cdr a2))
+(push a1)
+(mov (eval (mlsys "assoc")) a2)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+106
+(push a1)
+(mov (cdr a1) a2)
+(pop a1)
+(bfstrg a2 110)
+107
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+108
+(push a1)
+(jcall c1aaaar)
+(mov (eval (mlval "new_ngvartype")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+109
+(mov a1 a3)
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (& bp -1) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (car a3) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (& bp -1) a1)
+(jmp xcons)
+110
+(mov (cdr a1) a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 116 '(()))) a1)
+(mov (@ 117) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+118
+(mov '"gtype_to_mltype_ng" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("gtype_to_mltype_ng"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("ref" ("list" ("mltype"))))
+("->" ("gtype") ("mltype"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"gen_var" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"gen_var" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("gen_var"
+(Value 1 . Forward_value)
+"->"
+("int")
+("string")
+))
+(ml_loader '(
+102
+(mov '2 a2)
+(mov (@ 103) a3)
+(jmp newblock)
+103
+(push a1)
+(mov a1 a2)
+(mov '26 a1)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cnblt a2 a3 105)
+104
+(mov '96 a2)
+(plus a2 a1)
+(mov (eval (mlval "ascii")) a2)
+(jmp ml_appl)
+105
+(push a1)
+(decr a1)
+(rem '26 a1)
+(mov a1 (& bp -1))
+106
+(mov (& 0) a1)
+(decr a1)
+(quo '26 a1)
+(mov a1 (& bp -2))
+107
+(pop a1)
+(mov (& bp -2) a1)
+(mov (eval (mlval "gen_var")) a2)
+(jcall ml_appl)
+(push a1)
+(mov '97 a2)
+(mov (& bp -1) a1)
+(plus a2 a1)
+(mov (eval (mlval "ascii")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jmp ml_concat)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+108
+(mov '"gen_var" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("gen_var"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("int")
+("string")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '"gtype_to_MLtype" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"gtype_to_MLtype" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov '"gtypes_to_MLtypes" a1)
+(mov (eval (mlsys "make_recforward")) a2)
+(jcall ml_appl)
+(mov '"gtypes_to_MLtypes" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("gtype_to_MLtype"
+(Value 1 . Forward_value)
+"->"
+("gtype")
+("MLtype")
+))
+(ml_iappl load_global_valtype
+ '("gtypes_to_MLtypes"
+(Value 1 . Forward_value)
+"->"
+("list" ("gtype"))
+("list" ("MLtype"))
+))
+(ml_loader '(
+103
+(bffix a1 105)
+104
+(mov (eval (mlval "gen_var")) a2)
+(jmp ml_appl)
+105
+(push a1)
+(mov (car a1) a1)
+(mov (eval (mlsys "inv_global_type")) a2)
+(jcall ml_appl)
+(mov (car a1) a1)
+(mov (& 0) a2)
+(mov a1 (& 0))
+(mov (cdr a2) a1)
+(mov (eval (mlval "gtypes_to_MLtypes")) a2)
+(jcall ml_appl)
+(pop a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 102 '(()))) a1)
+(mov (@ 103) (cdr a1))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov (eval (mlquote 102 '(()))) a1)
+(push a1)
+(mov (eval (mlval "gtype_to_MLtype")) a1)
+(mov (eval (mlsys "map")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+106
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov '"gtype_to_MLtype" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"gtypes_to_MLtypes" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_loader '(
+(eval (mlentry))
+(mov '() a1)
+(mov (eval (mlsys "reset_rec_bindings")) a2)
+(jmp ml_appl)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("gtype_to_MLtype"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("gtype")
+("MLtype")
+))
+(ml_iappl load_global_valtype
+ '("gtypes_to_MLtypes"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("gtype"))
+("list" ("MLtype"))
+))
+(ml_iappl load_global_types
+ '(#["binding_tag" 0 () (0 5) #[() ("Value" "Primitive" "In_line" "Overload") (("Constructor" . 5)) (("Value" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("value_descriptor") ("binding_tag")) ("Constructor" #[1 (Superfluous_constructor 5) Passive ()] "->" ("constructor_descriptor") ("binding_tag")) ("Primitive" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("primitive_type") ("list" ("instruction"))) ("binding_tag")) ("In_line" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("instruction")) ("binding_tag")) ("Overload" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("overload_descriptor") ("binding_tag")))]]
+#["constructor_kind" 0 () (0 3 1) #[("Constant_constructor") ("Superfluous_constructor" "Ordinary_constructor") (("Enum_constructor" . 3)) (("Superfluous_constructor" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("memory_tag")) ("constructor_kind")) ("Constant_constructor" #[1 Constant_constructor Passive ()] "constructor_kind") ("Enum_constructor" #[1 (Superfluous_constructor 3) Passive ()] "->" ("int") ("constructor_kind")) ("Ordinary_constructor" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("label_qualificator") ("constructor_kind")))]]
+#["value_kind" 0 () (0 1) #[("Extensible_value" "Forward_value") ("Ordinary_value") () (("Ordinary_value" #[1 (Ordinary_constructor t . 0) Passive ()] "->" ("ordinary_value_descriptor") ("value_kind")) ("Extensible_value" #[1 Constant_constructor Passive ()] "value_kind") ("Forward_value" #[1 Constant_constructor Passive ()] "value_kind"))]]
+#["ordinary_value_descriptor" 0 () (5 1) #[("Constant_value" "Unknown_value") () (("Functional_value" . 5)) (("Constant_value" #[1 Constant_constructor Passive ()] "ordinary_value_descriptor") ("Functional_value" #[1 (Superfluous_constructor 5) Passive ()] "->" ("functional_value_descriptor") ("ordinary_value_descriptor")) ("Unknown_value" #[1 Constant_constructor Passive ()] "ordinary_value_descriptor"))]]
+#["functional_value_descriptor" 0 () (5) (CRecord_variant 3 ("Arity" (t . 0) "->" ("int") ("functional_value_descriptor")) ("Cur_level" (t . 0) "->" ("int") ("functional_value_descriptor")) ("Closed" (t . 0) "->" ("bool") ("functional_value_descriptor")))]
+#["primitive_type" 0 () (0 3) #[() ("Curried_subr") (("Subr" . 3)) (("Subr" #[1 (Superfluous_constructor 3) Passive ()] "->" ("int") ("primitive_type")) ("Curried_subr" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("int") ("primitive_type")))]]
+#["value_descriptor" 0 () (0) (CRecord_variant 2 ("Environment" (() . 0) "->" ("environment_tag") ("value_descriptor")) ("Value_kind" (() . 0) "->" ("value_kind") ("value_descriptor")))]
+#["constructor_descriptor" 0 () (5) (CRecord_variant 4 ("Environment" (() . 0) "->" ("environment_tag") ("constructor_descriptor")) ("Constructor_kind" (() . 0) "->" ("constructor_kind") ("constructor_descriptor")) ("Activity" (() . 0) "->" ("constructor_activity") ("constructor_descriptor")) ("Viewed" (() . 0) "->" ("bool") ("constructor_descriptor")))]
+#["constructor_activity" 0 () (0 1) #[("Passive" "Generative") () (("Multiple" . 0)) (("Passive" #[1 Constant_constructor Passive ()] "constructor_activity") ("Generative" #[1 Constant_constructor Passive ()] "constructor_activity") ("Multiple" #[1 (Superfluous_constructor 0) Passive ()] "->" ("*" ("binding_tag") ("binding_tag")) ("constructor_activity")))]]
+#["overload_descriptor" 0 () (0) (CRecord_variant 2 ("Environment" (() . 0) "->" ("environment_tag") ("overload_descriptor")) ("Overload_kind" (() . 0) "->" ("list" ("*" ("string") ("*" ("binding_tag") ("gtype")))) ("overload_descriptor")))]
+))
+(ml_iappl load_global_valtype
+ '("Passive"
+#[1 Constant_constructor Passive ()]
+"constructor_activity"
+))
+(ml_iappl load_global_valtype
+ '("Generative"
+#[1 Constant_constructor Passive ()]
+"constructor_activity"
+))
+(ml_iappl load_global_valtype
+ '("Multiple"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("*" ("binding_tag") ("binding_tag"))
+("constructor_activity")
+))
+(ml_iappl load_global_valtype
+ '("Subr"
+#[1 (Superfluous_constructor 3) Passive ()]
+"->"
+("int")
+("primitive_type")
+))
+(ml_iappl load_global_valtype
+ '("Curried_subr"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("int")
+("primitive_type")
+))
+(ml_iappl load_global_valtype
+ '("Constant_value"
+#[1 Constant_constructor Passive ()]
+"ordinary_value_descriptor"
+))
+(ml_iappl load_global_valtype
+ '("Functional_value"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("functional_value_descriptor")
+("ordinary_value_descriptor")
+))
+(ml_iappl load_global_valtype
+ '("Unknown_value"
+#[1 Constant_constructor Passive ()]
+"ordinary_value_descriptor"
+))
+(ml_iappl load_global_valtype
+ '("Ordinary_value"
+#[1 (Ordinary_constructor t . 0) Passive ()]
+"->"
+("ordinary_value_descriptor")
+("value_kind")
+))
+(ml_iappl load_global_valtype
+ '("Extensible_value"
+#[1 Constant_constructor Passive ()]
+"value_kind"
+))
+(ml_iappl load_global_valtype
+ '("Forward_value"
+#[1 Constant_constructor Passive ()]
+"value_kind"
+))
+(ml_iappl load_global_valtype
+ '("Superfluous_constructor"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("memory_tag"))
+("constructor_kind")
+))
+(ml_iappl load_global_valtype
+ '("Constant_constructor"
+#[1 Constant_constructor Passive ()]
+"constructor_kind"
+))
+(ml_iappl load_global_valtype
+ '("Enum_constructor"
+#[1 (Superfluous_constructor 3) Passive ()]
+"->"
+("int")
+("constructor_kind")
+))
+(ml_iappl load_global_valtype
+ '("Ordinary_constructor"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("label_qualificator")
+("constructor_kind")
+))
+(ml_iappl load_global_valtype
+ '("Value"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("value_descriptor")
+("binding_tag")
+))
+(ml_iappl load_global_valtype
+ '("Constructor"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("constructor_descriptor")
+("binding_tag")
+))
+(ml_iappl load_global_valtype
+ '("Primitive"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("primitive_type") ("list" ("instruction")))
+("binding_tag")
+))
+(ml_iappl load_global_valtype
+ '("In_line"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("instruction"))
+("binding_tag")
+))
+(ml_iappl load_global_valtype
+ '("Overload"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("overload_descriptor")
+("binding_tag")
+))
+(ml_iappl load_global_label
+ '("Environment"
+((0 () . 0) "->" ("environment_tag") ("overload_descriptor"))
+((0 () . 0) "->" ("environment_tag") ("constructor_descriptor"))
+((0 () . 0) "->" ("environment_tag") ("value_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Overload_kind"
+((1 () . 0) "->" ("list" ("*" ("string") ("*" ("binding_tag") ("gtype")))) ("overload_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Constructor_kind"
+((1 () . 0) "->" ("constructor_kind") ("constructor_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Activity"
+((2 () . 0) "->" ("constructor_activity") ("constructor_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Viewed"
+((3 () . 0) "->" ("bool") ("constructor_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Value_kind"
+((1 () . 0) "->" ("value_kind") ("value_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Arity"
+((0 t . 0) "->" ("int") ("functional_value_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Cur_level"
+((1 t . 0) "->" ("int") ("functional_value_descriptor"))
+))
+(ml_iappl load_global_label
+ '("Closed"
+((2 t . 0) "->" ("bool") ("functional_value_descriptor"))
+))
+(ml_loader '(
+(eval (mlentry))
+(mov 'Unknown_value a1)
+(mov 'Ordinary_value a2)
+(jcall xcons)
+(mov '1 a2)
+(jcall xcons)
+(mov 'Value a2)
+(jcall xcons)
+101
+(mov '"standard_value_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("standard_value_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"binding_tag"
+))
+(ml_loader '(
+102
+(mov 'Unknown_value a1)
+(mov 'Ordinary_value a2)
+(jcall xcons)
+(mov '1 a2)
+(jcall xcons)
+(mov 'Value a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"gen_standard_value_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("gen_standard_value_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("binding_tag")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov 'Unknown_value a1)
+(mov 'Ordinary_value a2)
+(jcall xcons)
+(mov '0 a2)
+(jcall xcons)
+(mov 'Value a2)
+(jcall xcons)
+101
+(mov '"standard_system_value_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("standard_system_value_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"binding_tag"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(Value 1 . Forward_value) a1)
+101
+(mov '"forward_value_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("forward_value_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"binding_tag"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(Value 1 . Extensible_value) a1)
+101
+(mov '"extensible_value_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("extensible_value_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"binding_tag"
+))
+(ml_loader '(
+102
+(push '1)
+(mov a1 a3)
+(mov (car a1) a1)
+(mov 'Ordinary_constructor a2)
+(jcall xcons)
+(push a1)
+(mov a3 a1)
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"make_qconstructor_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("make_qconstructor_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("label_qualificator") ("*" ("constructor_activity") ("bool")))
+("binding_tag")
+))
+(ml_loader '(
+102
+(bfcons a1 106)
+103
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Value 106)
+104
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(cnbne a2 '0 106)
+105
+(mov 't a1)
+(return)
+106
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+107
+(mov '"is_system_value_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_system_value_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '() a1)
+(return)
+104
+(push a1)
+(hpxmov a1 '1 a1)
+(bfcons a1 107)
+105
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Ordinary_constructor 103)
+106
+(hpxmov a1 '1 a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "is_mutable_or_lazy_qual")) a2)
+(jmp ml_appl)
+107
+(pop a1)
+(bra 103)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+108
+(mov '"is_mutable_or_lazy_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_mutable_or_lazy_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '() a1)
+(return)
+104
+(push a1)
+(hpxmov a1 '1 a1)
+(bfcons a1 107)
+105
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Ordinary_constructor 103)
+106
+(hpxmov a1 '1 a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "is_mutable_qual")) a2)
+(jmp ml_appl)
+107
+(pop a1)
+(bra 103)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+108
+(mov '"is_mutable_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_mutable_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '() a1)
+(return)
+104
+(push a1)
+(hpxmov a1 '1 a1)
+(bfcons a1 107)
+105
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Ordinary_constructor 103)
+106
+(hpxmov a1 '1 a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "is_lazy_qual")) a2)
+(jmp ml_appl)
+107
+(pop a1)
+(bra 103)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+108
+(mov '"is_lazy_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_lazy_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '() a1)
+(return)
+104
+(push a1)
+(hpxmov a1 '1 a1)
+(bfcons a1 107)
+105
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Superfluous_constructor 103)
+106
+(mov 't a1)
+(return)
+107
+(pop a1)
+(bra 103)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+108
+(mov '"is_superfluous_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_superfluous_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '() a1)
+(return)
+104
+(push a1)
+(hpxmov a1 '2 a1)
+(bfcons a1 106)
+105
+(pop a1)
+(bra 103)
+106
+(mov a1 a2)
+(pop a1)
+(cabne a2 'Generative 103)
+107
+(mov 't a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+108
+(mov '"is_generative_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_generative_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '() a1)
+(return)
+104
+(hpxmov a1 '3 a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+105
+(mov '"is_viewed_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_viewed_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '() a1)
+(return)
+104
+(push a1)
+(hpxmov a1 '1 a1)
+(mov a1 a2)
+(pop a1)
+(bffix a2 103)
+105
+(mov 't a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+106
+(mov '"is_enum_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_enum_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov '"value_of_enum_tag" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+104
+(push a1)
+(hpxmov a1 '1 a1)
+(mov a1 a2)
+(pop a1)
+(bffix a2 103)
+105
+(hpxmov a1 '1 a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+106
+(mov '"value_of_enum_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("value_of_enum_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("int")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Primitive 105)
+104
+(mov 't a1)
+(return)
+105
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+106
+(mov '"is_closed_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_closed_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_loader '(
+102
+(push '1)
+(mov a1 a3)
+(mov (eval (mlval "standard_label_qualificator")) a1)
+(mov 'Ordinary_constructor a2)
+(jcall xcons)
+(push a1)
+(mov a3 a1)
+(push (car a1))
+(mov (cdr a1) a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"standard_constructor_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("standard_constructor_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("constructor_activity") ("bool"))
+("binding_tag")
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '(Passive) a1)
+(mov (eval (mlval "standard_constructor_tag")) a2)
+(jcall ml_appl)
+101
+(mov '"standard_constructor_tag_when_err" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("standard_constructor_tag_when_err"
+(Value 1 Ordinary_value . Unknown_value)
+"binding_tag"
+))
+(ml_loader '(
+102
+(push '1)
+(mov a1 a3)
+(mov (eval (mlval "standard_qlabel_qualificator")) a1)
+(mov 'Ordinary_constructor a2)
+(jcall xcons)
+(push a1)
+(mov a3 a1)
+(push (car a1))
+(mov (cdr a1) a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"standard_qconstructor_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("standard_qconstructor_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("constructor_activity") ("bool"))
+("binding_tag")
+))
+(ml_loader '(
+102
+(push '1)
+(push (car a1))
+(push 'Passive)
+(mov (cdr a1) a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"enum_constructor_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("enum_constructor_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("int") ("bool"))
+("binding_tag")
+))
+(ml_loader '(
+102
+(push '1)
+(push 'Constant_constructor)
+(push (car a1))
+(mov (cdr a1) a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"constant_constructor_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("constant_constructor_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("constructor_activity") ("bool"))
+("binding_tag")
+))
+(ml_loader '(
+102
+(push '1)
+(mov a1 a3)
+(mov (car a1) a1)
+(mov 'Superfluous_constructor a2)
+(jcall xcons)
+(push a1)
+(mov a3 a1)
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"superfluous_constructor_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("superfluous_constructor_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("list" ("memory_tag")) ("*" ("constructor_activity") ("bool")))
+("binding_tag")
+))
+(ml_loader '(
+102
+(mov '1 a2)
+(jcall xcons)
+(mov 'Overload a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"overload_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("overload_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("*" ("string") ("*" ("binding_tag") ("gtype"))))
+("binding_tag")
+))
+(ml_loader '(
+102
+(bfcons a1 104)
+103
+(mov 't a1)
+(return)
+104
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+105
+(mov '"is_val_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_val_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding_tag")
+("bool")
+))
+(ml_iappl load_global_types
+ '(#["binding" 0 () (0) #[() () (("Binding" . 0)) (("Binding" #[1 (Superfluous_constructor 0) Passive ()] "->" ("*" ("binding_tag") ("gtype")) ("binding")))]]
+))
+(ml_iappl load_global_valtype
+ '("Binding"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("*" ("binding_tag") ("gtype"))
+("binding")
+))
+(ml_loader '(
+102
+(push a1)
+(mov (car a1) a1)
+(bfcons a1 107)
+103
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Value 106)
+104
+(push a1)
+(jcall c12adar)
+(pop a1)
+(cnbne a2 '1 106)
+105
+(push a1)
+(jcall c1ddar)
+(mov '0 a2)
+(jcall xcons)
+(mov 'Value a2)
+(jcall xcons)
+(mov (eval (mlsys "share_binding_tag")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+107
+(hpxmov a1 '0 a1)
+(mov a1 a2)
+(pop a1)
+(cnbne a2 '1 106)
+108
+(push a1)
+(push '0)
+(mov (car a1) a2)
+(hpxmov a2 '1 a2)
+(push a2)
+(mov (car a1) a2)
+(hpxmov a2 '2 a2)
+(push a2)
+(mov (car a1) a1)
+(hpxmov a1 '3 a1)
+(mov a1 a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(mov (eval (mlsys "share_binding_tag")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+106
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+109
+(mov '"modify_binding_to_system" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("modify_binding_to_system"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding")
+("binding")
+))
+(ml_loader '(
+102
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+103
+(push a1)
+(mov (eval (mlval "modify_binding_to_system")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+(pop a1)
+104
+(mov (& bp -1) a3)
+(mov a1 a2)
+(mov a3 a1)
+(jmp ml_displace_obj)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+105
+(mov '"displace_binding_to_system" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("displace_binding_to_system"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding")
+("unit")
+))
+(ml_loader '(
+102
+(push a1)
+(mov (car a1) a1)
+(bfcons a1 106)
+103
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Value 107)
+104
+(push a1)
+(jcall c12adar)
+(pop a1)
+(cnbne a2 '0 107)
+105
+(push a1)
+(jcall c1ddar)
+(bfcons a1 108)
+106
+(pop a1)
+107
+(return)
+108
+(mov a1 a2)
+(pop a1)
+(cabne a2 'Forward_value 107)
+109
+(mov a1 a3)
+(mov 'Unknown_value a1)
+(mov 'Ordinary_value a2)
+(jcall xcons)
+(mov '0 a2)
+(jcall xcons)
+(mov 'Value a2)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a3) a1)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+110
+(mov '"modify_autoload_binding_to_user" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("modify_autoload_binding_to_user"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("binding")
+("binding")
+))
+(ml_iappl load_global_types
+ '(#["lbinding" 0 () (0 1) #[() () (("Lbinding" . 0) ("Lbinding" . 1)) (("Lbinding" #[1 (Superfluous_constructor 0 1) Passive ()] "->" ("list" ("*" ("*" ("int") ("label_qualificator")) ("gtype"))) ("lbinding")))]]
+))
+(ml_iappl load_global_valtype
+ '("Lbinding"
+#[1 (Superfluous_constructor 0 1) Passive ()]
+"->"
+("list" ("*" ("*" ("int") ("label_qualificator")) ("gtype")))
+("lbinding")
+))
+(ml_iappl load_global_types
+ '(#["concrete_variant_desc" 1 () (5) (CRecord_variant 4 ("Constants" (() . 0) "->" ("list" ("string")) ("concrete_variant_desc" "a")) ("Morphisms" (() . 0) "->" ("list" ("string")) ("concrete_variant_desc" "a")) ("Superfluous" (() . 0) "->" ("list" ("*" ("string") ("memory_tag"))) ("concrete_variant_desc" "a")) ("Constructors" (() . 0) "->" ("list" ("*" ("string") ("*" ("binding_tag") "a"))) ("concrete_variant_desc" "a")))]
+#["record_variant_desc" 1 () (0) (CRecord_variant 2 ("Label_number" (() . 0) "->" ("int") ("record_variant_desc" "a")) ("Labels" (() . 0) "->" ("*" ("*" ("string") ("*" ("label_qualificator") "a")) ("list" ("*" ("string") ("*" ("label_qualificator") "a")))) ("record_variant_desc" "a")))]
+#["tbinding_desc" 2 () (5) (CRecord_variant 5 ("Stamp" (() . 0) "->" "a" ("tbinding_desc" "a" "b")) ("Variable_number" (() . 0) "->" ("int") ("tbinding_desc" "a" "b")) ("Weakness" (() . 0) "->" ("list" ("int")) ("tbinding_desc" "a" "b")) ("Formats" (() . 0) "->" ("list" ("memory_tag")) ("tbinding_desc" "a" "b")) ("Variant" (() . 0) "->" "b" ("tbinding_desc" "a" "b")))]
+))
+(ml_iappl load_global_label
+ '("Stamp"
+((0 () . 0) "->" "a" ("tbinding_desc" "a" "b"))
+))
+(ml_iappl load_global_label
+ '("Variable_number"
+((1 () . 0) "->" ("int") ("tbinding_desc" "a" "b"))
+))
+(ml_iappl load_global_label
+ '("Weakness"
+((2 () . 0) "->" ("list" ("int")) ("tbinding_desc" "a" "b"))
+))
+(ml_iappl load_global_label
+ '("Formats"
+((3 () . 0) "->" ("list" ("memory_tag")) ("tbinding_desc" "a" "b"))
+))
+(ml_iappl load_global_label
+ '("Variant"
+((4 () . 0) "->" "a" ("tbinding_desc" "b" "a"))
+))
+(ml_iappl load_global_label
+ '("Label_number"
+((0 () . 0) "->" ("int") ("record_variant_desc" "a"))
+))
+(ml_iappl load_global_label
+ '("Labels"
+((1 () . 0) "->" ("*" ("*" ("string") ("*" ("label_qualificator") "a")) ("list" ("*" ("string") ("*" ("label_qualificator") "a")))) ("record_variant_desc" "a"))
+))
+(ml_iappl load_global_label
+ '("Constants"
+((0 () . 0) "->" ("list" ("string")) ("concrete_variant_desc" "a"))
+))
+(ml_iappl load_global_label
+ '("Morphisms"
+((1 () . 0) "->" ("list" ("string")) ("concrete_variant_desc" "a"))
+))
+(ml_iappl load_global_label
+ '("Superfluous"
+((2 () . 0) "->" ("list" ("*" ("string") ("memory_tag"))) ("concrete_variant_desc" "a"))
+))
+(ml_iappl load_global_label
+ '("Constructors"
+((3 () . 0) "->" ("list" ("*" ("string") ("*" ("binding_tag") "a"))) ("concrete_variant_desc" "a"))
+))
+(ml_iappl load_global_types
+ '(#["ctbinding" 0 () (5) #[() () (("CTbinding" . 5)) (("CTbinding" #[1 (Superfluous_constructor 5) Passive ()] "->" ("tbinding_desc" ("string") ("ctbinding_variant")) ("ctbinding")))]]
+#["ctbinding_variant" 0 () (0 5 1) #[("CUnknown_variant") ("CAbbrev_variant" "CRecord_variant" "CView_variant" "CAbstract_variant" "CExtensible_variant" "CExtension_variant") (("CConcrete_variant" . 5)) (("CConcrete_variant" #[1 (Superfluous_constructor 5) Passive ()] "->" ("concrete_variant_desc" ("MLtype")) ("ctbinding_variant")) ("CAbbrev_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ref" ("bool")) ("*" ("MLtype") ("list" ("MLtype")))) ("ctbinding_variant")) ("CRecord_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("record_variant_desc" ("MLtype")) ("ctbinding_variant")) ("CView_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("record_variant_desc" ("MLtype")) ("*" ("list" ("memory_tag")) ("concrete_variant_desc" ("MLtype")))) ("ctbinding_variant")) ("CAbstract_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("ctbinding_variant") ("ctbinding_variant")) ("CExtensible_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("concrete_variant_desc" ("MLtype")) ("ctbinding_variant")) ("CExtension_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("concrete_variant_desc" ("MLtype")) ("ctbinding_variant")) ("CUnknown_variant" #[1 Constant_constructor Passive ()] "ctbinding_variant"))]]
+))
+(ml_iappl load_global_valtype
+ '("CConcrete_variant"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("concrete_variant_desc" ("MLtype"))
+("ctbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("CAbbrev_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ref" ("bool")) ("*" ("MLtype") ("list" ("MLtype"))))
+("ctbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("CRecord_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("record_variant_desc" ("MLtype"))
+("ctbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("CView_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("record_variant_desc" ("MLtype")) ("*" ("list" ("memory_tag")) ("concrete_variant_desc" ("MLtype"))))
+("ctbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("CAbstract_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("ctbinding_variant")
+("ctbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("CExtensible_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("concrete_variant_desc" ("MLtype"))
+("ctbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("CExtension_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("concrete_variant_desc" ("MLtype"))
+("ctbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("CUnknown_variant"
+#[1 Constant_constructor Passive ()]
+"ctbinding_variant"
+))
+(ml_iappl load_global_valtype
+ '("CTbinding"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("tbinding_desc" ("string") ("ctbinding_variant"))
+("ctbinding")
+))
+(ml_iappl load_global_types
+ '(#["tbinding" 0 () (5) #[() () (("Tbinding" . 5)) (("Tbinding" #[1 (Superfluous_constructor 5) Passive ()] "->" ("tbinding_desc" ("int") ("tbinding_variant")) ("tbinding")))]]
+#["tbinding_variant" 0 () (0 5 1) #[("Unknown_variant") ("Abbrev_variant" "Record_variant" "View_variant" "Abstract_variant" "Extensible_variant" "Extension_variant") (("Concrete_variant" . 5)) (("Concrete_variant" #[1 (Superfluous_constructor 5) Passive ()] "->" ("concrete_variant_desc" ("gtype")) ("tbinding_variant")) ("Abbrev_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("ref" ("bool")) ("*" ("gtype") ("list" ("gtype")))) ("tbinding_variant")) ("Record_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("record_variant_desc" ("gtype")) ("tbinding_variant")) ("View_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("record_variant_desc" ("gtype")) ("*" ("list" ("memory_tag")) ("concrete_variant_desc" ("gtype")))) ("tbinding_variant")) ("Abstract_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("tbinding_variant") ("tbinding_variant")) ("Extensible_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("concrete_variant_desc" ("gtype")) ("tbinding_variant")) ("Extension_variant" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("concrete_variant_desc" ("gtype")) ("tbinding_variant")) ("tbinding_variant")) ("Unknown_variant" #[1 Constant_constructor Passive ()] "tbinding_variant"))]]
+))
+(ml_iappl load_global_valtype
+ '("Concrete_variant"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("concrete_variant_desc" ("gtype"))
+("tbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("Abbrev_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("ref" ("bool")) ("*" ("gtype") ("list" ("gtype"))))
+("tbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("Record_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("record_variant_desc" ("gtype"))
+("tbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("View_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("record_variant_desc" ("gtype")) ("*" ("list" ("memory_tag")) ("concrete_variant_desc" ("gtype"))))
+("tbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("Abstract_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("tbinding_variant")
+("tbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("Extensible_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("concrete_variant_desc" ("gtype"))
+("tbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("Extension_variant"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("concrete_variant_desc" ("gtype")) ("tbinding_variant"))
+("tbinding_variant")
+))
+(ml_iappl load_global_valtype
+ '("Unknown_variant"
+#[1 Constant_constructor Passive ()]
+"tbinding_variant"
+))
+(ml_iappl load_global_valtype
+ '("Tbinding"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("tbinding_desc" ("int") ("tbinding_variant"))
+("tbinding")
+))
+(ml_loader '(
+(eval (mlentry))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov '#[() () () ()] a3)
+(mov '0 a1)
+(mov (eval (mlval "standard_label_qualificator")) a2)
+(jcall xcons)
+(mov '"" a2)
+(jcall xcons)
+(mov '() a2)
+(jcall cons)
+(mov '1 a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+102
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov '"null_variant_desc" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"null_record_variant_desc" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("null_variant_desc"
+(Value 1 Ordinary_value . Unknown_value)
+"concrete_variant_desc"
+("gtype")
+))
+(ml_iappl load_global_valtype
+ '("null_record_variant_desc"
+(Value 1 Ordinary_value . Unknown_value)
+"record_variant_desc"
+("gtype")
+))
+(ml_loader '(
+(eval (mlentry))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov (eval (mlval "null_record_variant_desc")) a1)
+(mov 'Record_variant a2)
+(jcall xcons)
+(mov (eval (mlval "null_variant_desc")) a2)
+(jcall xcons)
+102
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov '"null_variant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"null_recvariant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("null_variant"
+(Value 1 Ordinary_value . Unknown_value)
+"tbinding_variant"
+))
+(ml_iappl load_global_valtype
+ '("null_recvariant"
+(Value 1 Ordinary_value . Unknown_value)
+"tbinding_variant"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '0 a2)
+(mov '5 a1)
+(jcall makevector)
+(mov '0 a2)
+(hpmovx a2 a1 '1)
+(mov '() a2)
+(hpmovx a2 a1 '2)
+(mov '() a2)
+(hpmovx a2 a1 '3)
+(mov (eval (mlval "null_variant")) a2)
+(hpmovx a2 a1 '4)
+101
+(mov '"null_concrete_tbinding" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("null_concrete_tbinding"
+(Value 1 Ordinary_value . Unknown_value)
+"tbinding"
+))
+(ml_loader '(
+103
+(mov (eval (mlval "null_variant_desc")) a2)
+(jcall xcons)
+(mov 'Extension_variant a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 102 '(()))) a1)
+(mov (@ 103) (cdr a1))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov '0 a1)
+(mov (eval (mlval "standard_label_qualificator")) a2)
+(jcall xcons)
+(mov '"" a2)
+(jcall xcons)
+(mov a1 a3)
+(mov '0 a1)
+(mov (eval (mlval "standard_label_qualificator")) a2)
+(jcall xcons)
+(mov '"" a2)
+(jcall xcons)
+(mov '() a2)
+(jcall cons)
+(mov a3 a2)
+(jcall xcons)
+(mov '2 a2)
+(jcall xcons)
+(mov a1 a3)
+(mov (eval (mlval "null_variant_desc")) a1)
+(mov '() a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov 'View_variant a2)
+(jcall xcons)
+(mov a1 a3)
+(mov (eval (mlval "null_variant_desc")) a1)
+(mov 'Extensible_variant a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 102 '(()))) a1)
+(jcall xcons)
+104
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov (car a1) a1)
+(mov '"null_view_variant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"null_extend_variant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"null_extension_variant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("null_view_variant"
+(Value 1 Ordinary_value . Unknown_value)
+"tbinding_variant"
+))
+(ml_iappl load_global_valtype
+ '("null_extend_variant"
+(Value 1 Ordinary_value . Unknown_value)
+"tbinding_variant"
+))
+(ml_iappl load_global_valtype
+ '("null_extension_variant"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("tbinding_variant")
+("tbinding_variant")
+))
+(ml_loader '(
+102
+(bfcons a1 105)
+103
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Extension_variant 105)
+104
+(mov 't a1)
+(return)
+105
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+106
+(mov '"is_extension_variant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_extension_variant"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("tbinding_variant")
+("bool")
+))
+(ml_loader '(
+102
+(bfcons a1 105)
+103
+(push a1)
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'Extensible_variant 105)
+104
+(mov 't a1)
+(return)
+105
+(mov '() a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+106
+(mov '"is_extensible_variant" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("is_extensible_variant"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("tbinding_variant")
+("bool")
+))
+(ml_iappl load_global_types
+ '(#["value_binding" 0 () (0) #[() ("Let_binding" "Rec_binding" "Fun_binding" "Con_binding") () (("Let_binding" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("list" ("*" ("string") ("*" ("binding_tag") ("mltype")))) ("*" ("ref" ("bool")) ("bool"))) ("value_binding")) ("Rec_binding" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("list" ("*" ("string") ("*" ("binding_tag") ("*" ("mltype") ("ref" ("list" ("mltype"))))))) ("*" ("ref" ("list" ("mltype"))) ("*" ("ref" ("bool")) ("bool")))) ("value_binding")) ("Fun_binding" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("*" ("string") ("mltype"))) ("value_binding")) ("Con_binding" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("list" ("*" ("string") ("*" ("binding_tag") ("mltype")))) ("value_binding")))]]
+))
+(ml_iappl load_global_valtype
+ '("Let_binding"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("list" ("*" ("string") ("*" ("binding_tag") ("mltype")))) ("*" ("ref" ("bool")) ("bool")))
+("value_binding")
+))
+(ml_iappl load_global_valtype
+ '("Rec_binding"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("list" ("*" ("string") ("*" ("binding_tag") ("*" ("mltype") ("ref" ("list" ("mltype"))))))) ("*" ("ref" ("list" ("mltype"))) ("*" ("ref" ("bool")) ("bool"))))
+("value_binding")
+))
+(ml_iappl load_global_valtype
+ '("Fun_binding"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("*" ("string") ("mltype")))
+("value_binding")
+))
+(ml_iappl load_global_valtype
+ '("Con_binding"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("list" ("*" ("string") ("*" ("binding_tag") ("mltype"))))
+("value_binding")
+))
+(ml_iappl load_global_types
+ '(#["occurrence_binding" 0 () (0 2) #[() ("Car_occ" "Vect_occ") (("Cdr_occ" . 2)) (("Cdr_occ" #[1 (Superfluous_constructor 2) Passive ()] "->" ("string") ("occurrence_binding")) ("Car_occ" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("string") ("occurrence_binding")) ("Vect_occ" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("ref" ("int"))) ("occurrence_binding")))]]
+))
+(ml_iappl load_global_valtype
+ '("Cdr_occ"
+#[1 (Superfluous_constructor 2) Passive ()]
+"->"
+("string")
+("occurrence_binding")
+))
+(ml_iappl load_global_valtype
+ '("Car_occ"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("string")
+("occurrence_binding")
+))
+(ml_iappl load_global_valtype
+ '("Vect_occ"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("ref" ("int")))
+("occurrence_binding")
+))
+(ml_iappl load_global_types
+ '(#["type_env" 0 () (0) #[() () (("Type_env" . 0)) (("Type_env" #[1 (Superfluous_constructor 0) Passive ()] "->" ("*" ("*" ("list" ("ref" ("list" ("mltype")))) ("list" ("list" ("value_binding")))) ("*" ("list" ("*" ("string") ("tbinding"))) ("*" ("list" ("*" ("string") ("list" ("*" ("*" ("int") ("label_qualificator")) ("mltype"))))) ("list" ("*" ("string") ("*" ("occurrence_binding") ("mltype"))))))) ("type_env")))]]
+))
+(ml_iappl load_global_valtype
+ '("Type_env"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("*" ("*" ("list" ("ref" ("list" ("mltype")))) ("list" ("list" ("value_binding")))) ("*" ("list" ("*" ("string") ("tbinding"))) ("*" ("list" ("*" ("string") ("list" ("*" ("*" ("int") ("label_qualificator")) ("mltype"))))) ("list" ("*" ("string") ("*" ("occurrence_binding") ("mltype")))))))
+("type_env")
+))
+(ml_loader '(
+156
+(mov (@ 157) a2)
+(jmp xcons)
+157
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(push (car a2))
+(jcall c12dddr)
+(push (car a2))
+(mov (car a1) a2)
+(jcall c1ddddr)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jcall ml_appl)
+(pop a2)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(pop a2)
+(jmp xcons)
+153
+(mov (@ 154) a2)
+(jmp xcons)
+154
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov (car a2) a4)
+(jcall c12dddr)
+(mov (car a2) a3)
+(mov (car a1) a2)
+(jcall c1ddddr)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+(pop a2)
+(jmp xcons)
+150
+(mov (@ 151) a2)
+(jmp xcons)
+151
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(push (car a2))
+(push a1)
+(mov (car a1) a2)
+(jcall c1adddr)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddddr)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(pop a2)
+(jmp xcons)
+147
+(mov (@ 148) a2)
+(jmp xcons)
+148
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov (car a2) a4)
+(mov a1 a3)
+(mov (car a1) a2)
+(jcall c1adddr)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a3) a1)
+(jcall c1dddr)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+(pop a2)
+(jmp xcons)
+144
+(mov (@ 145) a2)
+(jmp xcons)
+145
+(mov (cdr a1) a2)
+(push (car a2))
+(push a1)
+(push a1)
+(mov (car a1) a1)
+(mov (eval (mlval "rev")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1addr)
+(jcall xcons)
+(mov (eval (mlval "@")) a2)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall c1dddr)
+(jcall xcons)
+(pop a2)
+(jmp xcons)
+141
+(mov (@ 142) a2)
+(jmp xcons)
+142
+(mov (cdr a1) a2)
+(mov (car a2) a4)
+(mov a1 a3)
+(mov (car a1) a2)
+(jcall c1addr)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a3) a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a4 a2)
+(jmp xcons)
+139
+(jcall c1dddr)
+(return)
+137
+(jcall c1addr)
+(return)
+135
+(mov (cdr a1) a1)
+(mov (car a1) a1)
+(return)
+122
+(push a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(bfcons a1 133)
+123
+(mov (car a1) a1)
+(bfcons a1 133)
+124
+(mov (car a1) a1)
+(mov (car a1) a1)
+(cabne a1 'Let_binding 129)
+125
+(pop a1)
+126
+(push a1)
+(jcall c12aadar)
+(jcall c2dddr)
+(pop a1)
+(btnil a2 128)
+127
+(return)
+133
+(pop a1)
+(bra 132)
+129
+(mov a1 a2)
+(pop a1)
+(cabne a2 'Rec_binding 132)
+130
+(push a1)
+(jcall c12aadar)
+(jcall c2ddddr)
+(pop a1)
+(bfnil a2 127)
+131
+(push a1)
+(mov (car a1) a2)
+(push (car a2))
+(push a1)
+(push a1)
+(jcall c12aadar)
+(mov (cdr a2) a2)
+(mov (car a2) a4)
+(jcall c12aadar)
+(mov (cdr a2) a2)
+(mov (cdr a2) a2)
+(mov (car a2) a3)
+(jcall c1aadar)
+(jcall c1adddr)
+(mov 't a2)
+(jcall cons)
+(mov a3 a2)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+(mov 'Rec_binding a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1dadar)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddar)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+132
+(mov '"hide_bl" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+128
+(push a1)
+(mov (car a1) a2)
+(push (car a2))
+(push a1)
+(mov a1 a4)
+(jcall c12aadar)
+(mov (cdr a2) a2)
+(mov (car a2) a3)
+(jcall c1aadar)
+(jcall c1addr)
+(mov 't a2)
+(jcall cons)
+(mov a3 a2)
+(jcall xcons)
+(mov 'Let_binding a2)
+(jcall xcons)
+(mov a1 a2)
+(mov (car a4) a1)
+(jcall c1dadr)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddar)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+117
+(mov (@ 118) a2)
+(jmp xcons)
+118
+(push a1)
+(jcall c12dadr)
+(pop a1)
+(bfcons a2 120)
+119
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(mov (car a2) a4)
+(mov a1 a3)
+(mov (car a1) a2)
+(jcall c1adadr)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a3) a1)
+(jcall c1ddar)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+120
+(mov '"push_bl" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+115
+(mov a1 a4)
+(mov (car a1) a2)
+(mov (car a2) a3)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '() a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a4) a1)
+(jmp xcons)
+113
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(return)
+109
+(push a1)
+(mov (car a1) a2)
+(mov (car a2) a2)
+(pop a1)
+(bfcons a2 111)
+110
+(mov a1 a3)
+(jcall c12daar)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (cdr a3) a1)
+(jmp xcons)
+111
+(mov '"pop_sigma" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+107
+(push a1)
+(mov a1 a4)
+(mov a1 a3)
+(mov '() a1)
+(mov 'ref a2)
+(jcall xcons)
+(mov a1 a2)
+(mov (car a3) a1)
+(mov (car a1) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (car a4) a1)
+(mov (cdr a1) a1)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+105
+(mov (car a1) a1)
+(mov (car a1) a1)
+(return)
+103
+(mov '() a1)
+(mov 'ref a2)
+(jcall xcons)
+(mov '() a2)
+(jcall cons)
+(mov '(()) a2)
+(jcall cons)
+(mov '(() ()) a2)
+(jmp cons)
+(eval (mlentry))
+(mov (eval (mlquote 155 '(()))) a1)
+(mov (@ 156) (cdr a1))
+(mov (eval (mlquote 152 '(()))) a1)
+(mov (@ 153) (cdr a1))
+(mov (eval (mlquote 149 '(()))) a1)
+(mov (@ 150) (cdr a1))
+(mov (eval (mlquote 146 '(()))) a1)
+(mov (@ 147) (cdr a1))
+(mov (eval (mlquote 143 '(()))) a1)
+(mov (@ 144) (cdr a1))
+(mov (eval (mlquote 140 '(()))) a1)
+(mov (@ 141) (cdr a1))
+(mov (eval (mlquote 138 '(()))) a1)
+(mov (@ 139) (cdr a1))
+(mov (eval (mlquote 136 '(()))) a1)
+(mov (@ 137) (cdr a1))
+(mov (eval (mlquote 134 '(()))) a1)
+(mov (@ 135) (cdr a1))
+(mov (eval (mlquote 121 '(()))) a1)
+(mov (@ 122) (cdr a1))
+(mov (eval (mlquote 116 '(()))) a1)
+(mov (@ 117) (cdr a1))
+(mov (eval (mlquote 114 '(()))) a1)
+(mov (@ 115) (cdr a1))
+(mov (eval (mlquote 112 '(()))) a1)
+(mov (@ 113) (cdr a1))
+(mov (eval (mlquote 108 '(()))) a1)
+(mov (@ 109) (cdr a1))
+(mov (eval (mlquote 106 '(()))) a1)
+(mov (@ 107) (cdr a1))
+(mov (eval (mlquote 104 '(()))) a1)
+(mov (@ 105) (cdr a1))
+(mov (eval (mlquote 102 '(()))) a1)
+(mov (@ 103) (cdr a1))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov (eval (mlquote 102 '(()))) a2)
+(mov (eval (mlquote 104 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 106 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 108 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 112 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 114 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 116 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 121 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 134 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 136 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 138 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 140 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 143 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 146 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 149 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 152 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 155 '(()))) a1)
+(jcall xcons)
+158
+(mov a1 (& bp -1))
+(jcall c1a8r)
+(jcall c1a7r)
+(mov (car a1) a1)
+(mov '"init_env" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(jcall c1a7r)
+(mov (cdr a1) a1)
+(mov '"Sigma" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(jcall c1a6r)
+(mov (cdr a1) a1)
+(mov '"new_ngvlevel" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(jcall c1a5r)
+(mov (cdr a1) a1)
+(mov '"pop_sigma" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(jcall c1aaaar)
+(mov (cdr a1) a1)
+(mov '"Vbl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(jcall c1aaar)
+(mov (cdr a1) a1)
+(mov '"new_block_level" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"push_bl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"hide_bl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a8r)
+(mov (cdr a1) a1)
+(mov '"Tbl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a7r)
+(mov (cdr a1) a1)
+(mov '"Lbl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a6r)
+(mov (cdr a1) a1)
+(mov '"Obl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1a5r)
+(mov (cdr a1) a1)
+(mov '"push_tbl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1aaaar)
+(mov (cdr a1) a1)
+(mov '"append_tbl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(jcall c1aaar)
+(mov (cdr a1) a1)
+(mov '"push_lbl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"append_lbl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"push_obl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"append_obl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("init_env"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("type_env")
+))
+(ml_iappl load_global_valtype
+ '("Sigma"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("list" ("ref" ("list" ("mltype"))))
+))
+(ml_iappl load_global_valtype
+ '("new_ngvlevel"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("type_env")
+))
+(ml_iappl load_global_valtype
+ '("pop_sigma"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("type_env")
+))
+(ml_iappl load_global_valtype
+ '("Vbl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("list" ("list" ("value_binding")))
+))
+(ml_iappl load_global_valtype
+ '("new_block_level"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("type_env")
+))
+(ml_iappl load_global_valtype
+ '("push_bl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("value_binding")
+("->" ("type_env") ("type_env"))
+))
+(ml_iappl load_global_valtype
+ '("hide_bl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("type_env")
+))
+(ml_iappl load_global_valtype
+ '("Tbl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("list" ("*" ("string") ("tbinding")))
+))
+(ml_iappl load_global_valtype
+ '("Lbl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("list" ("*" ("string") ("list" ("*" ("*" ("int") ("label_qualificator")) ("mltype")))))
+))
+(ml_iappl load_global_valtype
+ '("Obl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("type_env")
+("list" ("*" ("string") ("*" ("occurrence_binding") ("mltype"))))
+))
+(ml_iappl load_global_valtype
+ '("push_tbl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("string") ("tbinding"))
+("->" ("type_env") ("type_env"))
+))
+(ml_iappl load_global_valtype
+ '("append_tbl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("*" ("string") ("tbinding")))
+("->" ("type_env") ("type_env"))
+))
+(ml_iappl load_global_valtype
+ '("push_lbl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("string") ("list" ("*" ("*" ("int") ("label_qualificator")) ("mltype"))))
+("->" ("type_env") ("type_env"))
+))
+(ml_iappl load_global_valtype
+ '("append_lbl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("*" ("string") ("list" ("*" ("*" ("int") ("label_qualificator")) ("mltype")))))
+("->" ("type_env") ("type_env"))
+))
+(ml_iappl load_global_valtype
+ '("push_obl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("string") ("*" ("occurrence_binding") ("mltype")))
+("->" ("type_env") ("type_env"))
+))
+(ml_iappl load_global_valtype
+ '("append_obl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("*" ("string") ("*" ("occurrence_binding") ("mltype"))))
+("->" ("type_env") ("type_env"))
+))
+(ml_loader '(
+117
+(mov (@ 118) a2)
+(jmp xcons)
+118
+(mov (@ 119) a2)
+(jmp xcons)
+119
+(push a1)
+(jcall c12dadr)
+(pop a1)
+(bfcons a2 124)
+120
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(push (car a2))
+(push a1)
+(push a1)
+(push a1)
+(push a1)
+(push a1)
+(mov (eval (mlval "it_list")) a2)
+(mov (eval (mlquote 121 '(()))) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(adjstk '1)
+(mov '() a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(jcall xcons)
+(mov 'Rec_binding a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1adadr)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddadr)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+124
+(mov '"mk_rec_env" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+122
+(mov (@ 123) a2)
+(jmp xcons)
+123
+(push a1)
+(mov (cdr a1) a2)
+(push (car a2))
+(mov (cdr a1) a2)
+(mov (cdr a2) a2)
+(mov (car a2) a4)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a3)
+(mov '() a1)
+(mov 'ref a2)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov a4 a2)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(jmp xcons)
+110
+(mov (@ 111) a2)
+(jmp xcons)
+111
+(mov (@ 112) a2)
+(jmp xcons)
+112
+(mov (@ 113) a2)
+(jmp xcons)
+113
+(push a1)
+(jcall c12dadr)
+(pop a1)
+(bfcons a2 115)
+114
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(push (car a2))
+(push a1)
+(push a1)
+(push a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "rev")) a2)
+(jcall ml_appl)
+(mov a1 a3)
+(pop a1)
+(jcall c12daar)
+(jcall c1aaar)
+(jcall xcons)
+(mov a3 a2)
+(jcall xcons)
+(mov 'Let_binding a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1adadr)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddadr)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+115
+(mov '"mk_let_env" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+103
+(mov (@ 104) a2)
+(jmp xcons)
+104
+(push a1)
+(jcall c12dadr)
+(pop a1)
+(bfcons a2 108)
+105
+(push a1)
+(mov (cdr a1) a2)
+(mov (car a2) a2)
+(push (car a2))
+(push a1)
+(push a1)
+(push a1)
+(mov (eval (mlval "rev_map")) a2)
+(mov (eval (mlquote 106 '(()))) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(mov (car a1) a1)
+(jcall ml_appl)
+(mov 'Fun_binding a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1adadr)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(jcall c1ddadr)
+(jcall xcons)
+(pop a2)
+(jcall xcons)
+(mov a1 a2)
+(pop a1)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+108
+(mov '"mk_fun_env" a1)
+(mov (eval (mlval "system_error")) a2)
+(jmp ml_appl)
+107
+(mov (car a1) a2)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 116 '(()))) a1)
+(mov (@ 117) (cdr a1))
+(mov (eval (mlquote 121 '(()))) a1)
+(mov (@ 122) (cdr a1))
+(mov (eval (mlquote 109 '(()))) a1)
+(mov (@ 110) (cdr a1))
+(mov (eval (mlquote 102 '(()))) a1)
+(mov (@ 103) (cdr a1))
+(mov (eval (mlquote 106 '(()))) a1)
+(mov (@ 107) (cdr a1))
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+101
+(mov (eval (mlquote 102 '(()))) a2)
+(mov (eval (mlquote 109 '(()))) a1)
+(jcall xcons)
+(mov a1 a2)
+(mov (eval (mlquote 116 '(()))) a1)
+(jcall xcons)
+125
+(mov a1 (& bp -1))
+(mov (car a1) a1)
+(mov (car a1) a1)
+(mov '"mk_fun_env" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov '"mk_let_env" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(mov (& bp -1) a1)
+(mov (cdr a1) a1)
+(mov '"mk_rec_env" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("mk_fun_env"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("*" ("string") ("*" "a" ("mltype"))))
+("->" ("type_env") ("type_env"))
+))
+(ml_iappl load_global_valtype
+ '("mk_let_env"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("bool")
+("->" ("ref" ("bool")) ("->" ("list" ("*" ("string") ("*" ("binding_tag") ("mltype")))) ("->" ("type_env") ("type_env"))))
+))
+(ml_iappl load_global_valtype
+ '("mk_rec_env"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("ref" ("list" ("mltype"))) ("*" ("ref" ("bool")) ("bool")))
+("->" ("list" ("*" ("string") ("*" ("binding_tag") ("mltype")))) ("->" ("type_env") ("type_env")))
+))
+(file_loaded "../lo/type_env.lo")

@@ -1,0 +1,182 @@
+\chapter{Internal Representations}
+\index{Internal Representations}
+\label{Objs}
+
+CAML values are represented in the machine memory as numbers, strings
+and cells from abstract machine LLM3 of \verb"Le-Lisp".
+This chapter deals with the representation algorithm, and the
+primitives provided to examine internal representations.
+
+\section{Lisp objects}
+\index{Lisp objects}
+
+\begin{caml_eval}
+set_default_grammar ("obj","Obj");;
+\end{caml_eval}
+\subsection{Definition}
+\paragraph\ 
+It is possible to manipulate the Lisp objects as a CAML primitive type, named
+\verb"obj". The type \verb"obj" is similar to a sum of \verb"string",
+\verb"atom",
+\verb"num", vectors and pairs of \verb"obj"'s,
+except that the pair is a pair of assignable pointers. This permits to
+manipulate various graph and destructive data structures.
+Notice that a predefined concrete syntax resides in the CAML system to
+parse values of type \verb"obj".
+
+First are the injections:
+\begin{caml_primitive}
+obj_string
+obj_atom
+obj_int
+obj_float
+obj_vect
+obj_cons
+\end{caml_primitive}
+
+This last constructor is the LISP cell constructor.
+
+The LISP atom nil is defined in the CAML system as \verb"obj_nil".
+
+\begin{caml_example}
+obj_nil;;
+obj_cons (obj_nil,obj_nil);;
+<<()>>;;
+(* Numbers *)
+<<123>>;;
+(* Pairs *)
+<<(1 . 2)>>;;
+(* Lists *)
+<<(1 2 3)>>;;
+(* Strings *)
+<<"toto">>;;
+\end{caml_example}
+
+\subsection{Coercions from objects}
+\index{Coercions from obj}
+\paragraph\ 
+Coercions for atomic objs:
+\begin{caml_primitive}
+string_of_obj
+num_of_obj
+float_of_obj
+int_of_obj
+\end{caml_primitive}
+
+\begin{caml_primitive}
+string_from_obj
+list_of_obj
+vect_of_obj
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"string_from_obj" coerces {\em any} obj into a string.
+\item \verb"list_of_obj" coerces objs which are indeed a list into list of
+objs (and respectively for \verb"vect_of_obj" with vectors).
+\end{itemize}
+
+%The two destructors (rplaca and rplacd):
+%\begin{verbatim}
+%set_left
+%set_right
+%\end{verbatim}
+
+\subsection{Primitives for objs}
+\paragraph\ 
+The equality test may be done with the ordinary function:
+\begin{caml_primitive}
+eq
+\end{caml_primitive}
+
+\begin{caml_primitive}
+obj_left
+obj_right
+\end{caml_primitive}
+Using pattern matching one gets the two projections (car and cdr):
+\begin{caml_example}
+let obj_left = function
+    <<(^x . ^y)>> -> x | _ -> failwith "obj_left"
+and obj_right = function
+    <<(^x . ^y)>> -> y | _ -> failwith "obj_right";;
+\end{caml_example}
+
+One can print values of type \verb"obj" with:
+\begin{caml_primitive}
+print_obj
+\end{caml_primitive}
+Finally, the LISP evaluator. To be used with great care!
+\begin{caml_primitive}
+lisp_eval
+\end{caml_primitive}
+
+%\section{Representation Algorithm}
+%\index{Representation Algorithm}
+
+%Not documented yet.
+%\verb"***** A FAIRE ? *****"
+
+\section{Watching internal representations}
+\paragraph\ 
+
+\begin{caml_primitive}
+Repr
+\end{caml_primitive}
+This function maps a CAML value to its \verb"obj" internal
+representation:
+
+\begin{caml_example}
+Repr [1;2;3];;
+Repr incr;;
+Repr Repr;;
+\end{caml_example}
+
+Note that \verb"[$XXX]" where \verb"XXX" is an hexadecimal number, denotes
+an address (generally in the code zone and corresponding to the beginning of
+the code part of a closure).
+
+\section{Showing Representations}
+\index{Showing Representations}
+The function \verb"show" provides a way of looking at internal representations of
+CAML objects, showing sharing and loops.
+
+\begin{caml_primitive}
+show
+\end{caml_primitive}
+ prints the representation of a CAML value under the form:
+
+
+\begin{verbatim}
+<< object with pointers where
+   pointer = sub-object
+   ...
+   pointer = sub-object >>
+\end{verbatim}
+
+Here is an example (we need to ``open'' the compilation to allow 
+the recursive declaration of the non functional values \verb"loop"
+and \verb"vect_funct_pair_loop"):
+\begin{caml_example}
+#open compilation true;;
+let vect = [|1;2;3|]
+and funct = fun () -> ()
+and pair = (true,"true") in
+let rec loop = 1 :: loop
+and vect_funct_pair_loop = (vect,funct,pair,loop) in
+show [vect_funct_pair_loop;vect_funct_pair_loop];;
+#open compilation false;;
+\end{caml_example}
+
+The output format used by \verb"show" is as follows:
+\begin{itemize}
+\item \verb"&i" is a pointer to a shared sub-part of the object.
+\item \verb"#[ ...]" represents a vector.
+\item \verb"[$ ...]" represents a code adress (part of the function's
+closure representation).
+\item \verb|" ... "| is a string.
+\item \verb"(...)" and \verb"1", \verb"t"... can be seen as usual Lisp
+objects.
+\end{itemize}
+
+%\verb"show" can also be used to see the representation of values
+%constructed by the lazy version of CAML (see section about lazy
+%evaluation).
+

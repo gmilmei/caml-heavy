@@ -1,0 +1,1190 @@
+\chapter{CAML in action}
+\paragraph\ 
+We start this manual by a short demonstration of the capacity of the language
+to help the user to construct a prototype of an application. Our example
+will be an interactive desk calculator. We will introduce the basic 
+notions of the language from scratch. But, this is not intended to be a 
+tutorial, rather
+ a brief recall of the main features (for a tutorial see the CAML PRIMER).
+
+First, some advertising!
+
+\section{Interfaces and facilities}
+\paragraph\ 
+CAML is a rich system:
+
+Facilities include
+\begin{itemize}
+\item Secure and easy parser generation with the ``grammar'' construct of
+ the language.
+\item Separate compilation with a simple modules feature.
+\item Completely integrated and typechecked macro facilities.
+\item Compiler pragmas with automatic environment checking.
+\item Debugging tools (a sophisticated trace package).
+\item Automatic documentation of source files.
+\item Scanner generation.
+\item Easy development of application systems with high level tools.
+\end{itemize}
+
+Numerous interfaces are provided:
+\begin{itemize}
+\item Algebraic computation can be done by a specialised process
+via an interface with the ``maple'' system.
+\item Graphics use an interface with Postscript:
+ CAML outputs code for the postcript interpreter.
+\item An Xdr interface allows communication between CAML and
+external C functions.
+\item CAML interacts nicely with Latex, since the language is able to expand
+examples written in CAML inside a latex file. Moreover a CAML program can be
+turned into a latex file via another existing utility (in the spirit of WEB).
+\end{itemize}
+
+
+\section{Starting}
+\paragraph\ 
+ CAML is an interactive system:
+\begin{itemize}
+\item The user types in an expression and
+\item CAML responds by printing the value of that expression, together with its type:
+\begin{verbatim}
+#1;;
+1 : num
+\end{verbatim}
+\end{itemize}
+
+ Predefined values are: 
+\begin{itemize}
+ \item integers which belong to the type \verb"num"
+ (in fact \verb"num" is
+\{integers\} $\cup$ \{rational numbers\} $\cup$ \{floats\})
+ \item boolean values (type "bool") 
+ \item strings (type "string")
+\end{itemize}
+
+\begin{verbatim}
+#1+2;;
+3 : num
+
+#1+2=2+1;;
+true : bool
+
+#"The CAML"^" language";;
+"The CAML language" : string
+\end{verbatim}
+
+\section{Pairs and Functions}
+\paragraph\ 
+ Some type constructors are given to build new types from
+ basic types.
+ The only predefined type constructors are \verb"*" (cartesian
+ product) and \verb"->" (infix notation) (building functional
+ types).
+ (In fact, the constructor \verb"vect" is also predefined).
+
+\begin{verbatim}
+#1+2,3+4;;
+(3,7) : (num * num)
+
+#1+2,3=4;;
+(3,false) : (num * bool)
+
+#fst (1,true);;
+1 : num
+
+#snd (1,true);;
+true : bool
+
+#1,2,3;;
+(1,2,3) : (num * num * num)
+
+#fst (1,2,3);;
+1 : num
+
+#snd (1,2,3);;
+(2,3) : (num * num)
+
+#fst (snd (1,2,3));;
+2 : num
+\end{verbatim}
+
+\section{Declarations}
+\subsection{Global declarations}
+Declarations are bindings of identifiers to values:
+
+\begin{verbatim}
+#let x=1+2;;
+Value x = 3 : num
+
+#let y=x+4;;
+Value y = 7 : num
+
+#x*y;;
+21 : num
+\end{verbatim}
+
+Variables that are declared using the \verb"let" construct are
+usable in expressions. Their binding is not modifiable
+(unless they are of the type of modifiable values). They may
+only be redefined by a new \verb"let". But this defines a new
+variable, putting the previous one ``out of scope''.
+
+
+\subsection{Local declarations}
+\paragraph\ 
+These disappear at the end of the evaluation of the phrase they appeared in:
+\begin{verbatim}
+#let x="The CAML " and y="language" in x^y;;
+"The CAML language" : string
+
+#y*4 where y=20;;
+80 : num
+
+#x;;
+3 : num
+\end{verbatim}
+
+In this case, the global value of \verb"x" is still \verb"3", and has
+not been modified by the local declaration of \verb"x".
+
+\section{Functions as values}
+
+\subsection{Defining a function}
+
+To declare a function is simple and natural:
+\begin{verbatim}
+#let f (x) = 2*x+1;;
+Value f = <fun> : (num -> num)
+
+#let g(x,y) = 2*x+y;;
+Value g = <fun> : (num * num -> num)
+\end{verbatim}
+
+The system doesn't know how to print functional values
+because their internal representation is machine code.
+Application of a function to its argument is easy as well:
+\begin{verbatim}
+#f (2);;
+5 : num
+
+#g (2,3);;
+7 : num
+\end{verbatim}
+A relaxed syntax exists to use and define functions. Bound arguments and 
+applications are
+denoted by simple juxtaposition:
+\begin{verbatim}
+#let f x = 2*x+1;;
+Value f = <fun> : (num -> num)
+
+#f 2;;
+5 : num
+\end{verbatim}
+
+
+\subsection{Anonymous functions}
+
+A function is a first class citizen:
+\begin{verbatim}
+#function x -> 2*x+1;;
+<fun> : (num -> num)
+\end{verbatim}
+
+\verb"function" may be abbreviated by \verb"fun":
+
+\begin{verbatim}
+#fun x -> 2*x+1;;
+<fun> : (num -> num)
+
+#function (x,y) -> 2*x+y;;
+<fun> : (num * num -> num)
+\end{verbatim}
+These are alternative ways to define \verb"f" and \verb"g", as identifiers
+bound to values which are functions:
+\begin{verbatim}
+#let f = function x -> 2*x+1;;
+Value f = <fun> : (num -> num)
+
+#let g = function (x,y) -> 2*x+y;;
+Value g = <fun> : (num * num -> num)
+\end{verbatim}
+
+\subsection{Higher-order functions}
+\paragraph\ 
+The \verb"->" type constructor may take any type arguments \verb"ty1"
+and \verb"ty2" to build a legal type \verb"ty1 -> ty2".
+ \verb"ty1" and \verb"ty2" may be functional themselves, and this leads to
+functions having functions as arguments and (or) results.
+
+\begin{verbatim}
+#let h = function x -> (function y -> 2*x+y);;
+Value h = <fun> : (num -> num -> num)
+
+#let k = h 1;;
+Value k = <fun> : (num -> num)
+
+#k 3;;
+5 : num
+
+#h 2 3;;
+7 : num
+\end{verbatim}
+
+
+The above function named \verb"h" is the {\em curried} version of the
+function we named \verb"g" before.
+Expression \verb"h 2 3" has to be read as \verb"(h 2) 3" following the
+usual $\lambda-$calculus convention.
+
+\subsection{Recursive functions}
+\paragraph\ 
+The \verb"let rec" and \verb"where rec" constructs allows the definition of
+``recursive'' functions, that is, functions defined in terms of themselves:
+
+\begin{verbatim}
+#let rec fact x = if x=0 then 1 else x*fact(x-1);;
+Value fact = <fun> : (num -> num)
+
+#fact 5;;
+120 : num
+\end{verbatim}
+
+\subsection{Definition by ``case''}
+\paragraph\ 
+One may use case analysis on the value of the argument to define the same
+function as in:
+\begin{verbatim}
+#let rec fact = function 0 -> 1 | n -> n*fact(n-1);;
+Value fact = <fun> : (num -> num)
+\end{verbatim}
+
+There are alternative syntaxes for defining recursive functions:
+\begin{verbatim}
+#let rec fact 0 = 1
+#      | fact n = n*fact(n-1);;
+Value fact = <fun> : (num -> num)
+
+#fact 20;;
+2432902008176640000 : num
+\end{verbatim}
+
+The special symbol \verb"_" may be used to stand for ``any other case'':
+\begin{verbatim}
+#let is_one = function 1 -> true | _ -> false;;
+Value is_one = <fun> : (num -> bool)
+
+#is_one 1;;
+true : bool
+
+#is_one 0;;
+false : bool
+\end{verbatim}
+
+\subsection{Infix identifiers}
+\paragraph\ 
+It is possible to decide that an identifier
+should be parsed as infix (that is between two tokens as \verb"+" in
+ \verb"1+2"). There are
+already predefined such identifiers: \verb"+", \verb"*", \ldots but the user
+may declare his own infixes.
+
+After an infix declaration, one has to either
+write the infix identifier as an infix, or to use the
+\verb"prefix" keyword, to use it as prefix
+identifier.
+
+\begin{verbatim}
+##infix power;;
+Ident power is now parsed as an infix
+Directive () : unit
+
+#let rec x power y = 
+#    if x=0 then 0
+#    if y=0 then 1
+#    else x*(x power (y-1));;
+Value prefix power = <fun> : (num * num -> num)
+
+#2 power 8;;
+256 : num
+\end{verbatim}
+
+\section{Typing and polymorphism}
+\paragraph\ 
+The CAML toplevel tries to give a type to each
+expression typed in by the user. The typing phase
+does not need any type annotation in the program to
+give it a type. Knowing types of basic values and
+primitive operations and using typing rules for
+application and functions, the type-checker produces
+the most general type for each expression (Milner,
+1978).
+
+\begin{verbatim}
+#let identity x = x;;
+Value identity = <fun> : ('a -> 'a)
+\end{verbatim}
+
+\verb"'a", \verb"'b", \ldots are {\em type variables}.
+ A type variable stands for {\em any} legal type. As an example we can
+{\em instantiate} \verb"'a" with \verb"'b -> 'b", and thus apply the function
+\verb"identity" to itself:
+\begin{verbatim}
+#let id = identity identity;;
+Value id = <fun> : ('a -> 'a)
+
+#id 1;;
+1 : num
+
+#(* Parsed as (identity (identity)) (1) *)
+#identity identity 1;;
+1 : num
+\end{verbatim}
+
+\begin{verbatim}
+##infix o;;
+Warning: o is already parsed as an infix
+Ident o is now parsed as an infix
+Directive () : unit
+
+#let f o g = function x -> f (g x);;
+Value prefix o = <fun> :
+      (('a -> 'b) * ('c -> 'a) -> 'c -> 'b)
+\end{verbatim}
+
+ The type of the
+\verb"o" function (mathematical function composition)
+means that the domain of the \verb"f" argument has to be the
+same as the codomain of the \verb"g" argument, and that the
+last argument (\verb"x") has to belong to the domain of the
+\verb"g" argument.
+If these constraints are not satisfied in an
+expression, then the type-checker will reject that
+expression.
+
+\begin{verbatim}
+#f;;
+<fun> : (num -> num)
+
+#g;;
+<fun> : (num * num -> num)
+
+#f o g;;
+<fun> : (num * num -> num)
+
+#g o f;;
+
+line 1: ill-typed phrase, the variable f of type
+(num -> num) cannot be used with type instance
+(num -> num * num) in g o f
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+
+The type of the function \verb"o" is said to be ``polymorphic'': type variables
+occur in it.
+
+A general functional to define the curried version of a function having
+ a pair of arguments is easily defined
+\begin{verbatim}
+#let curry f = function x -> (function y -> f (x,y));;
+Value curry = <fun> : (('a * 'b -> 'c) -> 'a -> 'b -> 'c)
+\end{verbatim}
+
+The converse function is not more complex:
+\begin{verbatim}
+#let uncurry f = function (x,y) -> f x y;;
+Value uncurry = <fun> : (('a -> 'b -> 'c) -> 'a * 'b -> 'c)
+\end{verbatim}
+
+Notice that these functions interact nicely to give instances of the identity
+function:
+\begin{verbatim}
+#curry o uncurry;;
+<fun> : (('a -> 'b -> 'c) -> 'a -> 'b -> 'c)
+
+#uncurry o curry;;
+<fun> : (('a * 'b -> 'c) -> 'a * 'b -> 'c)
+\end{verbatim}
+
+\section{Defining new types}
+\paragraph\ 
+It is possible to define new
+types which may be mutually recursive, by defining their constructors and giving
+the types of their arguments.
+
+Assume that in the language we are modelling, an expression can be either
+\begin{itemize}
+\item a number (thus a constant expression).
+\item a variable name
+\item a binding introduced by a \verb"let" keyword
+\item an unary operation
+\item a binary operation
+\end{itemize}
+Then the data type for these expressions may be:
+\begin{verbatim}
+#type expression =
+#     Constexp of num
+#   | Varexp of string
+#   | Letexp of string * expression * expression
+#   | Unopexp of string * expression
+#   | Binopexp of string * expression * expression
+#;;
+Type expression defined
+     Constexp : (num -> expression)
+   | Varexp : (string -> expression)
+   | Letexp :
+     (string * expression * expression -> expression)
+   | Unopexp : (string * expression -> expression)
+   | Binopexp :
+     (string * expression * expression -> expression)
+\end{verbatim}
+
+These types may be polymorphic, for example,
+the type \verb"list" is defined in the CAML
+system by:
+\begin{verbatim}
+type 'a list = [] | (prefix ::) of 'a * 'a list
+\end{verbatim}
+
+Thus the empty list is a polymorphic object:
+
+\begin{verbatim}
+#[];;
+[] : 'a list
+\end{verbatim}
+
+With our new constructors we may define new values:
+\begin{verbatim}
+#Constexp 1;;
+(Constexp 1) : expression
+
+#Constexp 2.0e+10;;
+(Constexp (2.0e+10)) : expression
+
+#Binopexp("+", Constexp 1, Constexp 2);;
+(Binopexp ("+",(Constexp 1),(Constexp 2))) : expression
+\end{verbatim}
+
+\subsection{Function call ``by-pattern''}
+\paragraph\ 
+We define now a function which formally simplifies the expressions of our
+tiny language. This function does a case analysis on its ``expression''
+argument, and according to the shape of this expression returns a simplified
+expression: this defines a set of simplification rules for expressions.
+
+For instance we may translate the mathematical rule
+\( -0 == 0 \)
+with the CAML pattern matching case:
+\begin{verbatim}
+ Unopexp ("-",Constexp 0) -> Constexp 0
+\end{verbatim}
+
+Here is the whole definition of the simplificator
+\begin{verbatim}
+#let rec simpl = function
+#(* UNARY MINUS *)
+#   Unopexp ("-",Constexp 0) -> Constexp 0
+# | Unopexp ("-",Unopexp ("-",x)) -> simpl x
+# | Unopexp ("-",x) as arg -> check (arg,Unopexp ("-",simpl x))
+#(* ADDITION *)
+# | Binopexp ("+",Constexp m,Constexp n) -> Constexp (m+n)
+# | Binopexp ("+",Constexp 0,x) -> simpl x
+# | Binopexp ("+",x,Constexp 0) -> simpl x
+# | Binopexp ("+",x,y) as arg ->
+#    check (arg,Binopexp ("+",simpl x,simpl y))
+#(* SUBTRACTION *)
+# | Binopexp ("-",Constexp m,Constexp n) -> Constexp (m-n)
+# | Binopexp ("-",Constexp 0,x) -> Unopexp ("-",simpl x)
+# | Binopexp ("-",x,Constexp 0) -> simpl x
+# | Binopexp ("-",x,y) as arg ->
+#    check (arg,Binopexp ("-",simpl x,simpl y))
+#(* MULTIPLICATION *)
+# | Binopexp ("*",Constexp m,Constexp n) -> Constexp (m*n)
+# | Binopexp ("*",Constexp 0,x) -> Constexp 0
+# | Binopexp ("*",x,Constexp 0) -> Constexp 0
+# | Binopexp ("*",Constexp 1,x) -> simpl x
+# | Binopexp ("*",x,Constexp 1) -> simpl x
+# | Binopexp ("*",x,y) as arg ->
+#    check (arg,Binopexp ("*",simpl x,simpl y))
+#(* DIVISION *)
+# | Binopexp ("/",Constexp m,Constexp n) -> Constexp (m/n)
+# | Binopexp ("/",Constexp 0,x) -> Constexp 0
+# | Binopexp ("/",x,Constexp 0) -> Binopexp
+#                                   ("/",Constexp 1,Constexp 0)
+# | Binopexp ("/",Constexp 1,x) -> Binopexp
+#                                   ("/",Constexp 1,simpl x)
+# | Binopexp ("/",x,Constexp 1) -> simpl x
+# | Binopexp ("/",x,y) as arg ->
+#    check (arg,Binopexp ("/",simpl x,simpl y))
+#(* LOCAL DECLARATIONS *)
+# | Letexp (var,exp1,exp2) ->
+#            let e1 = simpl exp1 and e2 = simpl exp2
+#            in Letexp (var,e1,e2)
+# | x -> x
+#
+#and check (e1,e2) = if e1 = e2 then e1 else simpl e2
+#;;
+Value simpl = <fun> : (expression -> expression)
+Value check = <fun> :
+      (expression * expression -> expression)
+\end{verbatim}
+
+There is also a \verb"case ... of ..." construct.
+One may have written the previous function with: 
+\begin{verbatim}
+let rec simpl expr =
+case expr of Unopexp ("-", Constexp 0) -> Constexp 0
+   | ...
+     ...;;
+\end{verbatim}
+\verb"case ... of ..." is syntactically equivalent to
+\verb"match ... with ...":
+
+\begin{verbatim}
+#match simpl (Binopexp("+", Constexp 1, Constexp 1))
+#with Constexp 2 -> true
+# | _ -> false
+#;;
+true : bool
+\end{verbatim}
+
+It is also possible to define product types
+and, indeed, cartesian product is just a special
+case of product type and may be defined by:
+\begin{verbatim}
+type 'a * 'b = {Fst:'a; Snd:'b};;
+\end{verbatim}
+
+and projections are:
+
+\begin{verbatim}
+let fst p = p.Fst and snd p = p.Snd;;
+\end{verbatim}
+
+
+\section{Exceptions}
+\paragraph\ 
+Dually with type definitions and
+pattern-matching on constructed values, it is also
+possible to define exceptions, and to use ``handlers''
+to catch and treat them.
+
+\begin{verbatim}
+#exception MY_EXCEPTION of expression;;
+Exception MY_EXCEPTION of expression defined
+\end{verbatim}
+
+Raising of exceptions is done using the \kwd{raise}
+construct and handlers are set up with the \kwd{try} \ldots \kwd{with} 
+construct:
+
+\begin{verbatim}
+#let never_defined expr = raise MY_EXCEPTION expr;;
+Value never_defined = <fun> : (expression -> 'a)
+
+#try never_defined (Constexp 0)
+#with MY_EXCEPTION (Constexp n) -> n*10000
+# | failure s -> -1
+# | _ -> -1000;;
+0 : num
+\end{verbatim}
+
+\section{Other features}
+\paragraph\ 
+\begin{itemize}
+\item Modifiable values (assignation is possible).
+\item Sequencing of expressions (expr1; expr2).
+\end{itemize}
+These permit programming in procedural style.
+
+Iterative version of the factorial function:
+
+\begin{verbatim}
+#let fact_iter n =
+#    let acc = ref 1 in frec n where rec
+#    frec = function 0 -> !acc | n -> acc:=!acc*n; frec(n-1)
+#;;
+Value fact_iter = <fun> : (num -> num)
+
+#fact_iter 30;;
+265252859812191058636308480000000 : num
+\end{verbatim}
+
+\begin{itemize}
+\item ``Lazy'' values which allow computation with potentially infinite
+data structures
+\end{itemize}
+\begin{verbatim}
+#type 'a Stream = {lazy Head : 'a; lazy Tail : 'a Stream}
+#and 'a Frozen = lazy Freeze of 'a;;
+Type Stream defined
+     .Head : ('a Stream -> 'a)
+   ; .Tail : ('a Stream -> 'a Stream)
+Type Frozen defined
+     Freeze : ('a -> 'a Frozen)
+
+#let rec (Freeze Nat) = (Freeze {Head = 0; Tail = map succ Nat}
+# where rec map f = function
+#  {Head=h; Tail=t} -> {Head=f h; Tail=map f t});;
+Value Nat = {Head=0; Tail=*} : num Stream
+
+#Nat.Tail.Head;;
+1 : num
+
+#(* Updating is automatic *)
+#Nat;;
+{Head=0; Tail={Head=1; Tail=*}} : num Stream
+\end{verbatim}
+
+\begin{itemize}
+\item I/O (channels): the basic notion of I/Os in CAML is the stream of
+characters.
+\end{itemize}
+
+\begin{verbatim}
+#try open_in "tto";() with io_failure s -> message s;;
+cannot open file /usr/local/caml/V2-6.1/doc/manual/tto
+() : unit
+\end{verbatim}
+
+\begin{itemize}
+\item Autoload functions whose code is loaded from a file at the first call to
+the function.
+\end{itemize}
+
+\begin{verbatim}
+#autoload toto: num -> num and tutu: void -> bool
+#from "my_file"
+#;;
+Warning: (autoload) my_file.lo not found
+Forward tutu : (unit -> bool)
+Forward toto : (num -> num)
+Directive () : unit
+\end{verbatim}
+
+\section{Concrete syntax manipulation}
+
+Using a concrete syntax for ``expressions'':
+
+\begin{verbatim}
+#let MLconst_to_MLvar =
+#function MLconst (mlstring s) -> MLvar s
+# | _ -> failwith "wrong \"IDENT\" lexeme"
+#;;
+Value MLconst_to_MLvar = <fun> : (ML -> ML)
+
+#grammar Expr =
+#
+# delimitor
+#   string is "\""
+#   comment is "%"
+# ;
+# precedences
+#   left "+";
+#   left "*"
+# ;
+#
+#rule entry Expr =
+#    parse NUM n -> Constexp n
+#        | IDENT s -> Varexp s
+#        | Literal "let"; Ident_or_escape v; Literal "=";
+#          Expr e1; Literal "in"; Expr e2 -> Letexp (v,e1,e2)
+#        | Unopexp e -> e
+#        | Binopexp e -> e
+#        | Literal "("; Expr e; Literal ")" -> e
+#        | Escape e -> e
+#
+#and Ident_or_escape =
+#    parse IDENT s -> s
+#        | Escape e -> e
+#
+#and Unopexp =
+#    parse Literal ("-" as minus); Expr e -> Unopexp (minus,e)
+#
+#and Binopexp =
+#    parse Expr e1; Binop bop; Expr e2 -> Binopexp (bop,e1,e2)
+#
+#and Binop =
+#    parse Literal ("+" as bop) -> bop
+#        | Literal ("*" as bop) -> bop
+#        | Literal ("-" as bop) -> bop
+#        | Literal ("/" as bop) -> bop
+#        | Escape e -> e
+#
+#and Escape =
+#    parse Literal "^"; IDENT s; {MLconst_to_MLvar s} v -> v
+#        | Literal "{^"; {parse_caml_expr()} e; Literal "^}" -> e
+#;;
+Warning: variable(s)
+   Constexp, Binopexp, Varexp, Unopexp, Letexp 
+will be dynamically bound
+Calling Yacc ... ...........................................................
+Value Expr = <fun> : (string -> Parsers)
+Grammar Expr for programs defined
+  entry Expr
+\end{verbatim}
+Then naming the grammar and an entry of it, calls the corresponding parser:
+\begin{verbatim}
+#<:Expr:Expr<1+2>>;;
+(Binopexp ("+",(Constexp 1),(Constexp 2))) : expression
+
+#let x=<<1>>;;
+Value x = (Constexp 1) : expression
+
+#let y=<<x+2*3+y>>;;
+Value y =
+      (Binopexp
+       ("+",(Varexp "x"),
+        (Binopexp
+         ("*",(Constexp 2),
+          (Binopexp ("+",(Constexp 3),(Varexp "y"))))))) :
+      expression
+\end{verbatim}
+If an escape has been defined in the grammar, interaction with the metalanguage
+is allowed:
+\begin{verbatim}
+#<<^x + ^y>>;;
+(Binopexp
+ ("+",(Constexp 1),
+  (Binopexp
+   ("+",(Varexp "x"),
+    (Binopexp
+     ("*",(Constexp 2),
+      (Binopexp ("+",(Constexp 3),(Varexp "y"))))))))) :
+ expression
+\end{verbatim}
+
+One can even use its concrete syntax within patterns:
+\begin{verbatim}
+#let is_zero = function
+#      <<0>> -> true
+#    | <<^x+^y>> -> message "this is an addition!"; false
+#    | _ -> false;;
+Value is_zero = <fun> : (expression -> bool)
+\end{verbatim}
+
+
+
+ A small pretty-printer for elements of type \verb"expression":
+\begin{verbatim}
+#let print_expression =
+#
+#let rec print_exp = function
+#     <<{^Constexp n^}>> -> print_num n
+#   | <<{^Varexp v^}>> -> print_string v
+#   | <<let ^v = ^expr1 in ^expr2>> ->
+#       print_string "let"; print_break(1,0);
+#       print_string v; print_break(1,0);
+#       print_string "="; print_break(1,0);
+#       print_exp expr1; print_break(1,0);
+#       print_string "in"; print_break (1,0);
+#       print_exp expr2
+#   | <<^exp1 ^op ^exp2>> -> print_string"(";
+#       print_exp exp1; print_break(1,0);
+#       print_string op; print_break(1,0);
+#       print_exp exp2; print_string ")"
+#   | <<- ^exp>> -> print_string "-"; print_exp exp
+#   | _ -> failwith "Incorrect expression"
+#    (* When given another unary operator *)
+#
+# in function exp -> open_hovbox 0; print_exp exp; close_box()
+#;;
+Value print_expression = <fun> : (expression -> unit)
+
+#print_expression (simpl <<2*2-(2*3)+x*y+(-1)/(2-3)>>);
+#print_newline();;
+(2 * (2 - (6 + (x * (y + (-1 / -1))))))
+() : unit
+\end{verbatim}
+
+ Make our expressions pretty-printer available for the CAML system itself:
+\begin{verbatim}
+##printer print_expression;;
+New printer defined for type: expression
+() : unit
+
+#simpl <<let x=2*2-(2*3)+x*y+(-1)/(2-3) in x*x-2>>;;
+let x = (2 * (2 - (6 + (x * (y + (-1 / -1)))))) in (x * (x
+- 2)) : expression
+\end{verbatim}
+
+We now rewrite \verb"simpl" in a more convenient way, using concrete syntax
+in each sides of match rules:
+\begin{verbatim}
+#let rec simpl = function
+#(* UNARY MINUS *)
+#      <<-0>> -> <<0>>
+#    | <<-(- ^x)>> -> simpl x
+#    | <<-^x>> as arg -> check(arg,<<-{^simpl x^}>>)
+#(* ADDITION *)
+#    | <<{^Constexp m^}+{^Constexp n^}>> -> Constexp (m+n)
+#    | <<0+^x>> -> simpl x
+#    | <<^x+0>> -> simpl x
+#    | <<^x+^y>> as arg -> check(arg,<<{^simpl x^}+{^simpl y^}>>)
+#(* SUBTRACTION *)
+#    | <<{^Constexp m^}-{^Constexp n^}>> -> Constexp (m-n)
+#    | <<0-^x>> -> <<-{^simpl x^}>>
+#    | <<^x-0>> -> simpl x
+#    | <<^x-^y>> as arg -> check(arg,<<{^simpl x^}-{^simpl y^}>>)
+#(* MULTIPLICATION *)
+#    | <<{^Constexp m^}*{^Constexp n^}>> -> Constexp (m*n)
+#    | <<0*^x>> -> <<0>>
+#    | <<^x*0>> -> <<0>>
+#    | <<1*^x>> -> simpl x
+#    | <<^x*1>> -> simpl x
+#    | <<^x*^y>> as arg -> check(arg,<<{^simpl x^}*{^simpl y^}>>)
+#(* DIVISION *)
+#    | <<{^Constexp m^}/{^Constexp n^}>> -> Constexp (m/n)
+#    | <<0/^x>> -> <<0>>
+#    | <<^x/0>> -> <<1/0>>
+#    | <<1/^x>> -> <<1/{^simpl x^}>>
+#    | <<^x/1>> -> simpl x
+#    | <<^x/^y>> as arg -> check(arg,<<{^simpl x^}/{^simpl y^}>>)
+#(* LOCAL DECLARATIONS *)
+#    | <<let ^var = ^exp1 in ^exp2>> ->
+#             let e1 = simpl exp1 and e2 = simpl exp2
+#             in <<let ^var = ^e1 in ^e2>>
+#    | x -> x
+#
+#and check(e1,e2) = if e1=e2 then e1 else simpl e2;;
+Value simpl = <fun> : (expression -> expression)
+Value check = <fun> :
+      (expression * expression -> expression)
+\end{verbatim}
+
+\section{Debugging tools}
+
+Trace facilities are provided
+\begin{verbatim}
+#trace "fact";;
+() : unit
+
+#fact 5;;
+<0>fact (5) --> 
+ <1>fact (4) --> 
+  <2>fact (3) --> 
+   <3>fact (2) --> 
+    <4>fact (1) --> 
+     <5>fact (0) --> 
+     <5>fact (.)   = 1
+    <4>fact (.)   = 1
+   <3>fact (.)   = 2
+  <2>fact (.)   = 6
+ <1>fact (.)   = 24
+<0>fact (.)   = 120
+120 : num
+\end{verbatim}
+Numerous options are available, through a predefined concrete syntax for trace
+orders:
+\begin{verbatim}
+#<:Trace<
+# fact x : trace x from fact with predicate (fun x -> x > 3);
+#          print x with
+#           (fun x -> print_string ("Number "^(string_of_num x)));
+#          before x do
+#           (fun x -> message "Fact is called from fact !");
+#          after x do
+#           (fun x result ->
+#            message ("Result was: "^(string_of_num result)))
+#>>;;
+Warning: fact already traced
+() : unit
+
+#fact 5;;
+Fact is called from fact !
+Fact is called from fact !
+<0>fact (*from [0]fact*) (Number 4) --> 
+Fact is called from fact !
+Fact is called from fact !
+Fact is called from fact !
+Fact is called from fact !
+Result was: 1
+Result was: 1
+Result was: 2
+Result was: 6
+<0>fact (*from [0]fact*) (.)   = 24
+Result was: 24
+Result was: 120
+120 : num
+\end{verbatim}
+
+Information about identifiers can be given by the system:
+\begin{verbatim}
+#info"fact";;
+fact is : 
+ -- a variable bound to the value
+      <fun> : (num -> num)
+() : unit
+\end{verbatim}
+and identifiers can be looked for in the global symbol table:
+\begin{verbatim}
+#search_variable"act";;
+fact fact_iter do_act   extract_string subtract subtractq  
+hash_subtract 
+() : unit
+\end{verbatim}
+
+\section{A simple calculator}
+
+\begin{itemize}
+\item We use abstract syntax trees of arithmetic expressions.
+\item We define abstract syntax trees for toplevel expressions.
+\item Then we define their denotational semantics.
+\item At last, a toplevel loop is defined.
+\end{itemize}
+
+ Let us recall definition of abstract syntax trees:
+\begin{verbatim}
+type expression =
+     Constexp of num
+   | Varexp of string
+   | Letexp of string * expression * expression
+   | Unopexp of string * expression
+   | Binopexp of string * expression * expression
+;;
+\end{verbatim}
+
+We add now the abstract syntax of toplevel expressions, which may be either
+expressions to be evaluated or declarations of globals:
+\begin{verbatim}
+#(* Type of toplevel expressions *)
+#type toplevel_expression =
+# Exp of expression
+# | Global_let of string * expression
+# | End
+#;;
+Type toplevel_expression defined
+     Exp : (expression -> toplevel_expression)
+   | Global_let :
+     (string * expression -> toplevel_expression)
+   | End : toplevel_expression
+\end{verbatim}
+
+And the complete grammar associated with the desk calculator is:
+\begin{verbatim}
+#grammar for values Dc =
+#
+# delimitor
+#string is "\""
+#comment is "%"
+# ;
+# precedences
+#left "+";
+#left "*"
+# ;
+#
+#rule
+#
+#entry Top_exp = parse Top_exp1 te; Literal "?" -> te
+#
+#and Top_exp1 = parse
+#    Literal "let"; IDENT s; Literal "="; Expr e -> Global_let(s,e)
+#  | Expr e -> Exp e
+#  | Literal "." -> End
+#
+#and Expr = parse
+#    NUM n -> Constexp n
+#  | IDENT s -> Varexp s
+#  | Literal "let"; IDENT s; Literal "=";
+#    Expr e1; Literal "in"; Expr e2 -> Letexp (s,e1,e2)
+#  | Unopexp e -> e
+#  | Binopexp e -> e
+#  | Literal "("; Expr e; Literal ")" -> e
+#
+#and Unopexp = parse
+#    Literal ("-" as minus); Expr e -> Unopexp (minus,e)
+#
+#and Binopexp = parse
+#    Expr e1; Binop bop; Expr e2 -> Binopexp (bop,e1,e2)
+#
+#and Binop = parse
+#    Literal ("+" as bop) -> bop
+#  | Literal ("*" as bop) -> bop
+#  | Literal ("-" as bop) -> bop
+#  | Literal ("/" as bop) -> bop
+#;;
+Calling Yacc ... .......................................................
+Value Dc = <fun> : (string -> Parsers)
+Grammar Dc for values defined
+  entry Top_exp : toplevel_expression
+\end{verbatim}
+From this grammar we define a parser:
+\begin{verbatim}
+#let parse_dc_top_exp () =
+# match eval_syntax (((Dc "Top_exp").Parse) ()) with
+#  dynamic (d : toplevel_expression) -> d;;
+Warning: 1 partial match in this phrase
+Value parse_dc_top_exp = <fun> :
+      (unit -> toplevel_expression)
+\end{verbatim}
+
+\section{Denotational semantics of a small desk calculator}
+\paragraph\ 
+We define the global environment of the calculator and its 
+associated manipulation tools:
+\begin{verbatim}
+#let global_env = ref ([]: (string * num) list);;
+Value global_env = (ref []) : (string * num) list ref
+
+#let init_env () = global_env:=[]; ()
+#and store_in_global_env (var,val as binding) =
+#    global_env:=binding::!global_env;
+#    print_string (var^" gets bound to ");
+#    val
+#;;
+Value init_env = <fun> : (unit -> unit)
+Value store_in_global_env = <fun> : (string * num -> num)
+\end{verbatim}
+
+Now we define the semantics of expressions:
+\begin{verbatim}
+#exception UNBOUND of string;;
+Exception UNBOUND of string defined
+
+#let rec semexp env = function
+#    Constexp n -> n
+#  | Varexp var -> assoc var env ? raise UNBOUND var
+#  | Letexp (var,exp,exp') ->
+#           let n = semexp env exp in
+#           semexp ((var,n)::env) exp'
+#  | Unopexp (name,exp) ->
+#           semunop name (semexp env exp)
+#  | Binopexp (name,exp,exp') ->
+#           sembinop name (semexp env exp,semexp env exp')
+#
+#and semunop = function
+#    "-" -> minus | s -> failwith ("unknown unop"^s)
+#
+#and sembinop = function
+#    "+" -> prefix +
+#  | "*" -> prefix *
+#  | "-" -> prefix -
+#  | "/" -> prefix /
+#  | s -> failwith ("unknown unop"^s)
+#;;
+Value semexp = <fun> :
+      ((string * num) list -> expression -> num)
+Value semunop = <fun> : (string -> num -> num)
+Value sembinop = <fun> : (string -> num * num -> num)
+\end{verbatim}
+
+and the semantics of toplevel expressions
+\begin{verbatim}
+#exception END_DC;;
+Exception END_DC defined
+
+#let global_sem env = function
+#    Exp exp -> semexp env exp
+#  | Global_let (var,exp) -> let n = semexp env exp in
+#                            store_in_global_env (var,n)
+#  | End -> raise END_DC
+#;;
+Value global_sem = <fun> :
+      ((string * num) list -> toplevel_expression -> num)
+
+#(* To compute the value of a toplevel expression *)
+#let compute exp = global_sem !global_env exp;;
+Value compute = <fun> : (toplevel_expression -> num)
+\end{verbatim}
+
+The calculator itself and its toplevel loop:
+\begin{verbatim}
+#let dc_step e =
+# try
+# print_num (compute e);
+# print_newline();print_newline()
+# with UNBOUND var -> message ("*** "^var^" is unbound! ***");
+#                     print_newline()
+#| END_DC -> message "Bye" reraise
+#| failure s -> message s; print_newline()
+#| break -> message "Bye"; raise END_DC
+#| _ -> message "ERROR"; print_newline();;
+Value dc_step = <fun> : (toplevel_expression -> unit)
+
+#let dc_top e = 
+# try dc_step e with _ -> ();;
+Value dc_top = <fun> : (toplevel_expression -> unit)
+
+#let dc_eval = dc_step o parse_dc_top_exp;;
+Value dc_eval = <fun> : (unit -> unit)
+
+#let dc_loop () =
+# try while true do dc_eval () done
+# with
+#  END_DC -> set_prompt "#";;
+Value dc_loop = <fun> : (unit -> unit)
+
+#let dc () =
+# print_newline(); set_prompt "-> "; init_env();
+# dc_loop()
+#;;
+Value dc = <fun> : (unit -> unit)
+
+#(* Create a load function for dc, using the function
+#   load_with_loop, available from the CAML system *)
+#let load_dc_in_channel = load_with_loop dc_loop;;
+Value load_dc_in_channel = <fun> : (in_channel -> unit)
+
+#let load_dc s =
+#    let is = open_in s in
+#    load_dc_in_channel is;
+#    close_in is;
+#    message ("dc file "^s^" loaded");;
+Value load_dc = <fun> : (string -> unit)
+\end{verbatim}
+Let's give a ``dc'' session as an example:
+\begin{verbatim}
+(* Entering calculator's toplevel loop *)
+dc();;
+\end{verbatim}
+
+
+\begin{verbatim}-> 3 ?
+3
+
+-> x ?
+*** x is unbound! ***
+
+-> let x=3 ?
+x gets bound to 3
+
+-> let x=10 in x*x ?
+100
+
+-> x-x ?
+0
+
+-> let x=x+1 ?
+x gets bound to 4
+
+-> let y = 111111111111111111111111111111111111111111+1 ?
+y gets bound to 111111111111111111111111111111111111111112
+
+-> y*1.5 ?
+ERROR
+
+-> (* Exiting (notice that comments are still available) *)
+-> .?
+Bye
+\end{verbatim}
+\begin{verbatim}
+#1;;
+1 : num
+\end{verbatim}
+
+When then load the following simple ``dc'' file:
+
+\begin{verbatim}
+1+2 ?
+. ?
+\end{verbatim}
+using:
+\begin{verbatim}
+#load_dc "./aux/dc";;
+3
+
+Bye
+dc file ./aux/dc loaded
+() : unit
+\end{verbatim}
+

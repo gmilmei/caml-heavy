@@ -1,0 +1,13 @@
+; Keep the portable implementations, exposing the SUBR ABI checked by DML.
+(unless (featurep 'caml-primitive-abi)
+  (mapc (lambda (spec)
+          (let ((function (car spec))
+                (alias (symbol '#:caml:primitive (string (car spec)))))
+            (unless (eq (typefn function) 'expr)
+              (error 'caml-primitive "expected portable function" function))
+            (synonym alias function)
+            (loader (list (list 'fentry function (cadr spec)) (list 'jmp alias)))))
+        '((ml_newer subr2) (ml_loader subr2) (ml_loader_dir subr3)
+          (ml_run subr0) (ml_run_dir subr1)))
+  (loaderesolve)
+  (add-feature 'caml-primitive-abi))

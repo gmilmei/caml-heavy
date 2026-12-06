@@ -1,0 +1,135 @@
+;************************************************************************
+
+;			Projet     Formel
+
+;			      CAML
+
+;************************************************************************
+
+;            			Inria
+;			Domaine de Voluceau
+;			78150  Rocquencourt
+;				France
+
+;**************************************************************************
+
+; F-hash	A universal hashing function, operating on all CAML objects.
+;		Xavier Leroy
+;
+
+; Must ensure that x=y implies hash x = hash y.
+
+(defvar hash_univ_default_limit 1000)
+(defvar hash_univ_default_count 20)
+(defvar hash_univ_alpha 263)          ; According to Knuth, 25033 should
+				      ; work quite well also (????)
+
+(defvar hash_univ_limit ())
+(defvar hash_univ_count ())
+(defvar hash_univ_tstack ())
+
+(loader '(
+    
+    (fentry hash_univ_param subr3)
+    (mov a1 (cvalq hash_univ_limit))
+    (mov a2 (cvalq hash_univ_count))
+    (mov a3 a1)
+    (bra 10)
+
+    (fentry hash_univ subr1)
+    (mov '#.hash_univ_default_limit (cvalq hash_univ_limit))
+    (mov '#.hash_univ_default_count (cvalq hash_univ_count))
+
+10  (mov '0 a2)                         ; Initial hashing value
+    (call hash_univ_aux)
+    (mov a2 a1)                         ; Final hashing value
+    (land '32767 a1)                    ; Make it positive (for signed
+					; "mod"...)
+    (return)
+
+    (entry hash_univ_aux subr1)
+    (stack (cvalq hash_univ_tstack))    ; For lightning fast exit!!!
+
+; Calling conventions of hash : the object to hash is in a1, the current
+; hashing value in a2, and the counter for terminals and depth in a4...
+
+    (entry hash subr1)
+
+; When a4<0, it means that either we have encountered enough terminals
+; (and the hash value is supposed to be meaningful), or we have made too many
+; recursive descents, probably the object is circular. In both case we
+; should stop and exit quickly.
+
+    (decr (cvalq hash_univ_limit))
+    (cnble (cvalq hash_univ_limit) '0 900)
+
+    (bfcons a1 100)
+
+; For a CONS, we hash the CAR first (because it's usually smaller than the
+; CDR, with the notable exception of functional environments), then the CDR
+; but if the CAR contained enough terminals, we exit directly.
+
+    (push a1)
+    (mov (car a1) a1)
+    (call hash)
+    (pop a1)
+    (mov (cdr a1) a1)
+    (bra hash)
+
+; NIL is such a common atom that it should not be taken into account
+; as a regular atom !
+
+100 (btnil a1 800)
+
+; For a string, we have to hash its content character by character,
+; because two strings may be equal without having the same address.
+
+    (bfstrg a1 200)
+    (decr (cvalq hash_univ_count))
+    (cnble (cvalq hash_univ_count) '0 900)
+    (push a4)
+    (hgsize a1 a4)
+    (bra 102)
+101 (hbxmov a1 a4 a3)
+    (times '#.hash_univ_alpha a2)
+    (plus a3 a2)
+102 (sobgez a4 101)
+    (pop a4)
+    (return)
+
+200 (bfvect a1 300)
+
+; For a vector, we hash each element, starting from the end, and stopping
+; (as above) when enough terminals have been encountered.
+
+    (hgsize a1 a3)
+    (bra 202)
+201 (push a1)
+    (push a3)
+    (hpxmov a1 a3 a1)
+    (call hash)
+    (pop a3)
+    (pop a1)
+202 (sobgez a3 201)
+    (return)
+
+; When it is either an atom, int, float or code,
+; we can use the 16 low bits of its address as hashing value,
+; because in this case equality == eq.
+
+300 (decr (cvalq hash_univ_count))
+    (cnble (cvalq hash_univ_count) '0 900)
+    (times '#.hash_univ_alpha a2)
+    (plus a1 a2)
+
+; Cool exit
+
+800 (return)
+
+; Violent exit. We jump over the recursive calls still active by resetting
+; the stack pointer to its original value.
+; (return) will go to hash_univ_aux directly.
+
+900 (sstack (cvalq hash_univ_tstack))
+    (return)
+))

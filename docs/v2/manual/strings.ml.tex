@@ -1,0 +1,1060 @@
+\chapter{String Manipulation Functions}
+\index{String Manipulation Functions}
+
+
+\begin {bf}
+Important Note:
+
+The positions of the characters in a string are always counted beginning at 0.
+\end{bf}
+
+Thus the first character of a string has position 0, and the last
+character of a string of length 3 has position 2.
+
+\section{Definition of strings}
+\index{Definition of strings}
+\paragraph\ 
+Strings are sequences of ISO 8859/1 8 bits
+ characters\footnote{In this documentation
+these characters are improperly called ASCII characters.},
+ enclosed between double
+quote symbols ``\verb|"|''\index{\verb|"|}, for example  \verb|"This is a string"|.
+
+
+\subsection{Escape character}
+\paragraph\ 
+Inside strings, there are some special conventions:
+ the character ``\verb|\|''\index{\verb|\|} named the
+\begin{em}escape\end{em} character, has a particular meaning:
+\index{\verb"\\"}\index{\verb"\n"}\index{\verb"\r"}\index{\verb"\t"}
+\index{\verb"\b"}\index{\verb"\f"}
+\begin{itemize}
+\item ``\verb~\\~''  is interpreted as the back-slash character.
+\item ``\verb~\"~''  is interpreted as the doublequote character.
+\item ``\verb~\n~''  is interpreted as the line-feed character\index{line-feed}.
+\item ``\verb~\t~''  is interpreted as the tab character\index{tab}.
+\item ``\verb~\f~''  is interpreted as the form-feed character\index{form-feed}.
+\item ``\verb~\r~''  is interpreted as a carriage return\index{carriage return}.
+\item ``\verb~\b~''  is interpreted as a back space\index{backspace}.
+\item ``\verb~\c~''   where c is a line-feed character is ignored: this is
+used to continue a string which may then spread onto several lines. In
+addition all spaces after the line-feed are ignored.
+\item ``\verb|\n|'' ($0 < n  \leq 9$) is interpreted as $n$ spaces\index{spaces}.
+\item ``\verb|\0|'' is interpreted as  10 spaces.
+\item ``\verb|\S|'' is interpreted as  1 space.
+\item ``\verb|\c|'' where \verb"c" is any other character, 
+is finally interpreted as the character \verb|c|.
+\end{itemize}
+
+\begin{verbatim}
+#message"Un doublequote \" !";
+#message"Une barre oblique \\ !";
+#message"Une tabulation\t!";
+#message"Premie`re ligne\nDeuxie`me ligne !";
+#message"Une fausse tabulation\8!";
+#message"\a";;
+\end{verbatim}
+\begin{verbatim}
+Un doublequote " !
+Une barre oblique \ !
+Une tabulation  !
+Premie`re ligne
+Deuxie`me ligne !
+Une fausse tabulation        !
+a
+() : unit
+\end{verbatim}
+
+The character \verb"\" at the end of a line indicates that the string
+is continued on the next line:
+\begin{verbatim}
+#message"This chain has : - no line-feed in it \
+#                         - nor extra spaces!";;
+This chain has : - no line-feed in it - nor extra spaces!
+() : unit
+\end{verbatim}
+
+Notice that following the common toplevel printing habit,
+\begin{em}escapes\end{em} characters (\verb"\"'s) are  reintroduced
+into the strings before the characters \verb|\| and \verb|"| when
+printing these strings at toplevel in order to be able to input to CAML
+exactly what it displays to the user: 
+\begin{verbatim}
+#"\"";;
+"\"" : string
+
+#"\\";;
+"\\" : string
+\end{verbatim}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"--" The other escaped characters are not reintroduced in the strings.
+
+\verb"--" Non printable characters have no defined printing conventions,
+ thus the CAML system is unable to read them.
+
+There are primitives to print or turn a string into a readable string:
+\index{\verb"string_for_read"}
+\glossary{\verb"string_for_read : (string -> string)"}
+\index{\verb"print_string_for_read"}
+\glossary{\verb"print_string_for_read : (string -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_for_read : (string -> string)
+print_string_for_read : (string -> unit)
+\end{verbatim}
+
+\begin{verbatim}
+#print_string_for_read "\\\"";;
+\\\"() : unit
+\end{verbatim}
+
+\subsection{Predefined common characters}
+\paragraph\ 
+The following characters are bound to CAML variables:
+\index{\verb"return_char"}
+\glossary{\verb"return_char : string"}
+\index{\verb"line_feed_char"}
+\glossary{\verb"line_feed_char : string"}
+\index{\verb"form_feed_char"}
+\glossary{\verb"form_feed_char : string"}
+\index{\verb"tab_char"}
+\glossary{\verb"tab_char : string"}
+\index{\verb"space_char"}
+\glossary{\verb"space_char : string"}
+\index{\verb"back_space_char"}
+\glossary{\verb"back_space_char : string"}
+\index{\verb"space_chars"}
+\glossary{\verb"space_chars : string"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+return_char : string
+line_feed_char : string
+form_feed_char : string
+tab_char : string
+space_char : string
+back_space_char : string
+space_chars : string
+\end{verbatim}
+The definition of these identifiers is:
+\begin{verbatim}
+let return_char = "\r" (* ascii 13 *)
+and line_feed_char = "\n" (* ascii 10 *)
+and form_feed_char = "\f" (* ascii 12 *)
+and tab_char = "\t" (* ascii 9 *)
+and space_char = " " (* ascii 32 *)
+and back_space_char = "\b" (* ascii 8 *);;
+
+(* Common words separators *)
+let space_chars =
+    space_char^tab_char^line_feed_char^
+    return_char^form_feed_char;;
+\end{verbatim}
+
+\section{Comparisons of strings}
+\index{Comparisons of strings}
+\index{\verb"eq_string"}
+\glossary{\verb"eq_string : (string * string -> bool)"}
+\index{\verb"le_string"}
+\glossary{\verb"le_string : (string * string -> bool)"}
+\index{\verb"ge_string"}
+\glossary{\verb"ge_string : (string * string -> bool)"}
+\index{\verb"lt_string"}
+\glossary{\verb"lt_string : (string * string -> bool)"}
+\index{\verb"gt_string"}
+\glossary{\verb"gt_string : (string * string -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+eq_string : (string * string -> bool)
+le_string : (string * string -> bool)
+ge_string : (string * string -> bool)
+lt_string : (string * string -> bool)
+gt_string : (string * string -> bool)
+\end{verbatim}
+These functions use the lexicographic ordering induced by the ASCII code in
+order to compare  their arguments. \verb"eq_string" is a specialised version
+of \verb"=" (a little more efficient).
+The others decide respectively
+if the first argument is less than or equal,
+ greater than or equal, less than and
+greater than the second one.
+
+
+\section{Length of strings}
+\index{Length of strings}
+\index{\verb"length_string"}
+\glossary{\verb"length_string : (string -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+length_string : (string -> num)
+\end{verbatim}
+\verb"length_string s" returns the number of characters in \verb"s".
+
+\begin{verbatim}
+#length_string("This chain is 32 characters long");;
+32 : num
+\end{verbatim}
+
+
+\section{String Constructors}
+\index{String Constructors}
+\index{\verb"concat"}
+\glossary{\verb"concat : (string -> string -> string)"}
+\index{\verb"prefix ^"}
+\glossary{\verb"prefix ^ : (string * string -> string)"}
+\index{\verb"implode"}
+\glossary{\verb"implode : (string list -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+concat : (string -> string -> string)
+prefix ^ : (string * string -> string)
+implode : (string list -> string)
+\end{verbatim}
+The first one returns the concatenation of its arguments, it is also provided
+as the infix operator \verb"^". The second one returns the
+concatenation of all the elements of its string list argument.
+\begin{verbatim}
+#concat "Comment passer" "\na` la ligne suivante";;
+"Comment passer
+a` la ligne suivante" : string
+
+#"Voici la " ^ "version infixe " ^ "de concat.";;
+"Voici la version infixe de concat." : string
+\end{verbatim}
+\begin{verbatim}
+#implode
+# ["Comment indenter";"\n\tun texte
+#  "\navec une tabulation"];;
+"Comment indenter
+        un texte
+avec une tabulation" :
+ string
+\end{verbatim}
+\par\noindent
+Notice that \verb"implode" is definable in CAML, as an alias of the
+obsolete
+\verb"concat_list" function:
+\index{\verb"concat_list"}
+\begin{verbatim}
+#let concat_list l = list_it concat l "";;
+Value concat_list = <fun> : (string list -> string)
+
+#let implode = concat_list;;
+Value implode = <fun> : (string list -> string)
+\end{verbatim}
+
+\index{\verb"sub_string"}
+\glossary{\verb"sub_string : (string -> num -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+sub_string : (string -> num -> num -> string)
+\end{verbatim}
+\verb"sub_string s pos len"
+returns the string of length \verb"len" beginning at \verb"pos"
+ in \verb"s".
+It only fails when \verb"pos" is less than 0. Asking for too many characters
+results in getting the end of the string. Asking for 0 or less than 0
+character results in the empty string. Asking for a substring beginning
+after the end of the string results in the empty string.
+\begin{verbatim}
+#sub_string "Mes 5 premiers caracteres" 0 5;;
+"Mes 5" : string
+
+#sub_string "mais si on en demande trop" 4 300;;
+" si on en demande trop" : string
+
+#sub_string "ou trop peu" 1 (-4);;
+"" : string
+
+#sub_string "ou ailleurs" (-5) 4;;
+
+Evaluation Failed: sub_string
+\end{verbatim}
+\index{\verb"explode"}
+\glossary{\verb"explode : (string -> string list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+explode : (string -> string list)
+\end{verbatim}
+\verb"explode s" returns the list of all the characters in \verb"s",
+ each of  them is a string of length 1.
+\begin{verbatim}
+#explode "abcdef";;
+["a"; "b"; "c"; "d"; "e"; "f"] : string list
+\end{verbatim}
+ Thus, \verb"implode o explode" is the (roughly speaking) identity function.
+
+\bigskip
+Now you can easily define a function which reverses a string as in:
+\begin{verbatim}
+#let rev_string = implode o rev o explode;;
+Value rev_string = <fun> : (string -> string)
+
+#rev_string "TulastropecraseCesarceportsalut";;
+"tulastropecraseCesarceportsaluT" : string
+\end{verbatim}
+
+
+\index{\verb"ascii_code"}
+\glossary{\verb"ascii_code : (string -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+ascii_code : (string -> num)
+\end{verbatim}
+Returns the internal ASCII code of the first character of its argument,
+which must be a non-empty string.
+\begin{verbatim}
+#ascii_code "L";;
+76 : num
+
+#ascii_code "Lmnop";;
+76 : num
+
+#ascii_code "";;
+
+Evaluation Failed: nth_ascii
+\end{verbatim}
+
+\index{\verb"ascii"}
+\glossary{\verb"ascii : (num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+ascii : (num -> string)
+\end{verbatim}
+\verb"ascii n"
+returns a string of length 1, whose  unique character has \verb"c" as
+internal ASCII code, where \verb"c" is defined as  \verb"(integer n) mod 256".
+\begin{verbatim}
+#ascii 68;;
+"D" : string
+
+#ascii (-184.76);;
+"H" : string
+\end{verbatim}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"-- ascii" returns chars in the whole range \verb"[0-255]": this may be
+confusing for those programs which do not test these cases and assume
+that a character has code less than 128 (for example when indexing an
+array with the numeric value of the character this may lead to fatal
+errors): in the following example, the obtained character is not printable.
+Thus the CAML toplevel forces it in the range \verb"[0-127]" in order to
+print it. However it retains its real code in the internal
+representation.
+\begin{verbatim}
+#ascii 196;;
+"D" : string
+#it = "D";;
+false : bool
+\end{verbatim}
+
+\index{\verb"implode_ascii"}
+\glossary{\verb"implode_ascii : (num list -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+implode_ascii : (num list -> string)
+\end{verbatim}
+\verb"implode_ascii l" returns the string which is the concatenation of all
+ the characters whose
+internal ASCII codes are the elements of \verb"l".
+
+\begin{verbatim}
+#implode_ascii [67;65;77;76];;
+"CAML" : string
+
+#implode_ascii [(68+256);68];;
+"DD" : string
+\end{verbatim}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"-- implode_ascii" creates strings whose characters are in the
+whole range \verb"[0-255]", with the same conversion as for the 
+function \verb"ascii" (and the same printing confusion):
+\begin{verbatim}
+#implode_ascii [127;(-1);0;(1/2)];;
+"^?^?^@^@" : string
+#implode_ascii [(-1)] = implode_ascii [127];;
+false : bool
+
+\end{verbatim}
+
+
+\index{\verb"explode_ascii"}
+\glossary{\verb"explode_ascii : (string -> num list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+explode_ascii : (string -> num list)
+\end{verbatim}
+\verb"explode_ascii s"
+returns the list of the ASCII codes of the characters of \verb"s".
+
+\begin{verbatim}
+#explode_ascii "Dodo";;
+[68; 111; 100; 111] : num list
+
+#explode_ascii (implode_ascii [(68+256);68;127;(-1)]);;
+[68; 68; 127; 255] : num list
+\end{verbatim}
+
+\index{\verb"make_string"}
+\glossary{\verb"make_string : (num -> string -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+make_string : (num -> string -> string)
+\end{verbatim}
+\verb"make_string n s"
+returns a new string of \verb"n" characters which are all identical to 
+\verb"c", where \verb"c" is the first character of \verb"s".
+\verb"make_string" is equivalent to the following CAML definition:
+\begin{verbatim}
+let make_string n s =
+ implode (replicate n (ascii (ascii_code s)));;
+\end{verbatim}
+
+\begin{verbatim}
+#make_string 5 "a";;
+"aaaaa" : string
+
+#make_string 5 "abcd";;
+"aaaaa" : string
+
+#make_string 0 "a";;
+"" : string
+
+#make_string (-1) "a";;
+
+Evaluation Failed: make_string
+\end{verbatim}
+
+
+\index{\verb"replace_string"}
+\glossary{\verb"replace_string : (string -> string -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+replace_string : (string -> string -> num -> string)
+\end{verbatim}
+\verb"replace_string s1 s2 pos" {\em physically}
+replaces in \verb"s1" the string beginning in \verb"pos" by \verb"s2",
+and then returns the (modified) string \verb"s1". It does not replace
+more characters than the length of \verb"s2" and never changes the length
+ of \verb"s1".
+\begin{verbatim}
+#replace_string "monsieur" "es" 1;;
+"messieur" : string
+
+#replace_string "monsieur" "eigneur" 4;;
+"monseign" : string
+
+#replace_string "monsieur" " le pre'sident" 8;;
+"monsieur" : string
+\end{verbatim}
+
+\begin{bf}
+Beware:
+\end{bf}
+
+\verb"--" since \verb"replace_string" physically modifies \verb"s1". In case of sharing this may
+ be very confusing. One has to keep track of copies to find which
+string will be modified:
+\begin{verbatim}
+#let s = "papa";;
+Value s = "papa" : string
+
+#(* Second occurrence of s is a copy ! *)
+#let t = (s,"Mon " ^ s);;
+Value t = ("papa","Mon papa") : (string * string)
+
+#replace_string s "i" 3;;
+"papi" : string
+
+#t;;
+("papi","Mon papa") : (string * string)
+\end{verbatim}
+
+
+
+\section{Access functions in strings}
+\index{Access functions in strings}
+
+\index{\verb"index_string"}
+\glossary{\verb"index_string : (string -> string -> num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+index_string : (string -> string -> num -> num)
+\end{verbatim}
+\verb"index_string s1 s2 pos"
+returns the position of the beginning of the first occurrence of
+\verb"s2" in \verb"s1"
+after position \verb"pos". Returns \verb"-1" if \verb"s2" does not occur in \verb"s1" after
+position \verb"pos" and returns \verb|pos| if \verb|s2| is \verb|""|.
+
+\begin{verbatim}
+#let str = "Ah le beau langage que voila!";;
+Value str = "Ah le beau langage que voila!" : string
+
+#index_string str "la" 1;;
+11 : num
+
+#index_string str "la" 8;;
+11 : num
+
+#index_string str "la" 100;;
+-1 : num
+
+#index_string str "la" (-12);;
+
+Evaluation Failed: index_string
+
+#index_string str "gg" 10;;
+-1 : num
+\end{verbatim}
+
+
+\index{\verb"pos_string"}
+\glossary{\verb"pos_string : (string -> string -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+pos_string : (string -> string -> num)
+\end{verbatim}
+\verb"pos_string s1 s2"
+returns the position of the beginning of the first occurrence of
+\verb"s2" in \verb"s1". It may be defined by
+\begin{verbatim}
+let pos_string s1 s2 = index_string s1 s2 0;;
+\end{verbatim}
+
+\index{\verb"scan_string"}
+\glossary{\verb"scan_string : (string -> string -> num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+scan_string : (string -> string -> num -> num)
+\end{verbatim}
+\verb"scan_string s1 s2 pos"
+returns the position of the first occurrence in \verb"s1" after \verb"pos" 
+of {\em any} character belonging to \verb"s2".
+
+\begin{verbatim}
+#scan_string
+# "N'e'crivez que quand l'inspiration vous posse`de
+#  et vous presse. (G. Sand)" "Non" 0;;
+0 : num
+
+#scan_string
+# "La Terre n'est pas une plane`te quelconque.
+#  (A. De Saint-Exupe'ry)" "pas" 500;;
+-1 : num
+
+#scan_string
+# "Si je vais de rocher en rocher, le me^me torrent
+#  devient autre a` chaque pas. (Alain)" "oui" (1/2);;
+1 : num
+
+#scan_string
+# "Il e'tait, quoique riche, a` la justice enclin (V. Hugo)"
+# "oui" (-1);;
+
+Evaluation Failed: scan_string
+\end{verbatim}
+
+
+\index{\verb"span_string"}
+\glossary{\verb"span_string : (string -> string -> num -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+span_string : (string -> string -> num -> num)
+\end{verbatim}
+\verb"span_string s1 s2 pos"
+returns the position of the first occurrence in \verb"s1" after \verb"pos" of 
+{\em any} character NOT belonging to \verb"s2".
+\begin{verbatim}
+#span_string "Bonne anne'e""Bonne sante'" 0;;
+-1 : num
+
+#span_string "Bonne anne'e""annie" 6;;
+10 : num
+
+#span_string "Bonne anne'e""anne" 80;;
+-1 : num
+
+#span_string "Bonne anne'e""anne'e 1988" 6;;
+-1 : num
+
+#span_string "Bonne anne'e""annette" (-2);;
+
+Evaluation Failed: span_string
+\end{verbatim}
+
+\index{\verb"nth_char"}
+\glossary{\verb"nth_char : (num -> string -> string)"}
+\index{\verb"nth_ascii"}
+\glossary{\verb"nth_ascii : (num * string -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+nth_char : (num -> string -> string)
+nth_ascii : (num * string -> num)
+\end{verbatim}
+\begin{itemize}
+\item \verb"nth_char n s" returns the character in position \verb"n" in
+ \verb"s", as a single character string.
+\item \verb"nth_ascii (n,s)" returns the ascii code of the character in position \verb"n" in
+ \verb"s".
+\end{itemize}
+\begin{verbatim}
+#nth_char 0 "oups!";;
+"o" : string
+
+#nth_char 0 "";;
+"" : string
+
+#nth_char (-1) "oups!";;
+
+Evaluation Failed: sub_string
+
+#nth_char (17/16) "oups!";;
+"u" : string
+\end{verbatim}
+
+\index{\verb"present"}
+\glossary{\verb"present : (string -> string -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+present : (string -> string -> bool)
+\end{verbatim}
+\verb"present s1 s2"
+returns true if some character of \verb"s2" is present in \verb"s1"
+(this ensures that \verb"s1" and \verb"s2" have at least one common
+character).
+\begin{verbatim}
+#present
+# "Des voiles s'enfuyant comme l'espoir qui passe. (V. Hugo)"
+# "()";;
+true : bool
+
+#present "oui" "";;
+false : bool
+\end{verbatim}
+
+\index{\verb"first_n_string"}
+\glossary{\verb"first_n_string : (num -> string -> string)"}
+\index{\verb"last_n_string"}
+\glossary{\verb"last_n_string : (num -> string -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+first_n_string : (num -> string -> string)
+last_n_string : (num -> string -> string)
+\end{verbatim}
+\verb"first_n_string n s" (resp \verb"last_n_string n s")
+returns the first (resp last) \verb"n" characters of \verb"s". There
+must be at least \verb"n" characters in \verb"s".
+\begin{verbatim}
+#first_n_string 5 
+# "Ils continue`rent leur route, allant toujours sans savoir
+#  ou` ils allaient ... trompant l'ennui et la fatigue par le
+#  silence et le bavardage. (Diderot)";;
+"Ils c" : string
+
+#first_n_string 100 "Passe' le danger, on se moque du saint.";;
+
+Evaluation Failed: first_n_string
+
+#first_n_string 0
+# "Ils croyaient s'affranchir suivant leur passions
+#  ils e'taient esclaves d'eux-me^mes. (La Fontaine)";;
+"" : string
+
+#first_n_string (-1)
+# "Le bonheur s'obtient en n'y pensant pas.
+#  (H de Montherlant)";;
+"" : string
+
+#first_n_string (1/2)
+# "Sans doute tout n'est pas e'gal dans ce petit livre
+#  encore que je n'en voulusse rien retrancher. (A. Gide)";;
+"" : string
+\end{verbatim}
+
+
+\index{\verb"extract_string"}
+\glossary{\verb"extract_string : (string -> num -> num -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+extract_string : (string -> num -> num -> string)
+\end{verbatim}
+\verb"extract_string s from to"
+returns the part of the string \verb"s" beginning in position \verb"from"
+ and ending in position \verb"to". The value of \verb"from" is not
+ allowed to be less than 0.
+\begin{verbatim}
+#extract_string "poipoipoi" 1 2;;
+"oi" : string
+
+#extract_string "poipoipoi" 2 1;;
+"" : string
+
+#extract_string "poipoipoi" 2 (-1);;
+"" : string
+
+#extract_string "poipoipoi" 20 21;;
+"" : string
+
+#extract_string "poipoipoi" (-1) 2;;
+
+Evaluation Failed: sub_string
+
+#extract_string "poipoipoi" 1 100;;
+"oipoipoi" : string
+\end{verbatim}
+
+\index{\verb"skip_string"}
+\glossary{\verb"skip_string : (string -> string -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+skip_string : (string -> string -> string)
+\end{verbatim}
+\verb"skip_string skip s"
+returns the substring of \verb"s" beginning with the first character not belonging
+to \verb"skip" and ending at the end of \verb"s" .
+
+\begin{verbatim}
+#% To skip spaces and tabs at the beginning of a string %
+#let skip_spaces_and_tabs =
+#    skip_string (implode_ascii [9;32]);;
+Value skip_spaces_and_tabs = <fun> : (string -> string)
+
+#skip_spaces_and_tabs
+# ("  "^(ascii 9)^"ab cd srt"^(ascii 9)^"A");;
+"ab cd srt	A" : string
+\end{verbatim}
+In this family, two functions are predefined in the CAML system:
+\index{\verb"skip_space"}
+\glossary{\verb"skip_space : (string -> string)"}
+\index{\verb"skip_space_return"}
+\glossary{\verb"skip_space_return : (string -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+skip_space : (string -> string)
+skip_space_return : (string -> string)
+\end{verbatim}
+\par\noindent
+The former one is equivalent to our preceding example \verb"skip_spaces_and_tabs",
+ and the last one to \verb"skip_string space_chars".
+
+\index{\verb"chop_string"}
+\glossary{\verb"chop_string : (num -> string -> string * string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+chop_string : (num -> string -> string * string)
+\end{verbatim}
+\verb"chop_string n s" splits \verb"s" into two strings at position \verb"n".
+
+\begin{verbatim}
+#chop_string 3 "abcdefgh";;
+("abc","defgh") : (string * string)
+
+#chop_string (-3) "abcdefgh";;
+
+Evaluation Failed: chop_string
+
+#chop_string 100 "abcdefgh";;
+("abcdefgh","") : (string * string)
+
+#chop_string (1/2) "abcdefgh";;
+("","abcdefgh") : (string * string)
+\end{verbatim}
+
+\section{Word operations}
+\index{Word operations}
+\index{\verb"first_word"}
+\glossary{\verb"first_word : (string -> string)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+first_word : (string -> string)
+\end{verbatim}
+\verb"first_word s" extracts the first word of the string \verb"s"
+(it returns the string beginning with the first character not in
+\verb|space_chars| and ending as soon as one of these characters is
+encountered).
+\begin{verbatim}
+#first_word " The CAML language !";;
+"The" : string
+
+#first_word "The CAML language !";;
+"The" : string
+
+#first_word "\nThe CAML language !";;
+"The" : string
+\end{verbatim}
+
+\index{\verb"rev_words"}
+\glossary{\verb"rev_words : (string -> string -> string list)"}
+\index{\verb"words2"}
+\glossary{\verb"words2 : (string -> string -> string list)"}
+\index{\verb"words"}
+\glossary{\verb"words : (string -> string list)"}
+\index{\verb"break_string"}
+\glossary{\verb"break_string : (string -> string -> string list)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+rev_words : (string -> string -> string list)
+words2 : (string -> string -> string list)
+words : (string -> string list)
+break_string : (string -> string -> string list)
+\end{verbatim}
+\begin{itemize}
+\item \verb"rev_words sep s" splits the string \verb"s" into words
+separated by one (or several) of the characters belonging to \verb"sep"
+(the result is given in reverse order which may be sometime useful).
+\begin{verbatim}
+#rev_words " " " The CAML language !";;
+["!"; "language"; "CAML"; "The"] : string list
+
+#rev_words "-., " " The ,caml lan---guage !";;
+["!"; "guage"; "lan"; "caml"; "The"] : string list
+\end{verbatim}
+
+\item \verb"words2 sep s" splits the string \verb"s" into words separated by
+one or several of the characters of the string \verb"sep".
+\verb"words2" is equivalent to:
+\begin{verbatim}
+let words2 sep = let revwords = rev_words sep in
+    function s -> rev (revwords s);;
+\end{verbatim}
+
+\item \verb"words" is equivalent to:
+\begin{verbatim}
+let words = words2 space_chars;;
+\end{verbatim}
+\item \verb"break_string sep s" splits the string \verb"s" into words
+separated by \verb"sep", without skipping multiple occurrences of
+\verb"sep":
+\begin{verbatim}
+#break_string "_" "ab_cd__e_";;
+["ab"; "cd"; ""; "e"; ""] : string list
+\end{verbatim}
+
+\end{itemize}
+
+\section{Coercion and Conversion Functions}
+\index{Coercion and Conversion Functions for strings}
+
+There exist coercion and conversion functions between the type
+\verb"string" and other CAML types.
+
+\index{\verb"string_of_bool"}
+\glossary{\verb"string_of_bool : (bool -> string)"}
+\index{\verb"string_of_obj"}
+\glossary{\verb"string_of_obj : (obj -> string)"}
+\index{\verb"string_of_num"}
+\glossary{\verb"string_of_num : (num -> string)"}
+\index{\verb"bool_of_string"}
+\glossary{\verb"bool_of_string : (string -> bool)"}
+\index{\verb"obj_of_string"}
+\glossary{\verb"obj_of_string : (string -> obj)"}
+\index{\verb"num_of_string"}
+\glossary{\verb"num_of_string : (string -> num)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_of_bool : (bool -> string)
+string_of_obj : (obj -> string)
+string_of_num : (num -> string)
+bool_of_string : (string -> bool)
+obj_of_string : (string -> obj)
+num_of_string : (string -> num)
+\end{verbatim}
+
+\begin{verbatim}
+#(* Conversions bool <--> string *)
+#string_of_bool true;;
+"true" : string
+
+#bool_of_string "true";;
+true : bool
+
+#bool_of_string "yes";;
+
+Evaluation Failed: bool_of_string
+
+#(* Conversion string towards obj *)
+#obj_of_string "oui";;
+<:obj<oui>> : obj
+
+#obj_of_string "1";;
+<:obj<1>> : obj
+
+#obj_of_string "";;
+
+System error: implode <:obj<1>>
+
+#obj_of_string "\"\"";;
+<:obj<"">> : obj
+
+#(* Conversion string towards num *)
+#num_of_string "1";;
+1 : num
+
+#num_of_string " 1";;
+
+Evaluation Failed: num_of_string
+
+#num_of_string "-1";;
+-1 : num
+
+#num_of_string "- 1";;
+
+Evaluation Failed: num_of_string
+
+#num_of_string "1/2";;
+1/2 : num
+
+#num_of_string "-1/2";;
+-1/2 : num
+
+#num_of_string "zero";;
+
+Evaluation Failed: num_of_string
+\end{verbatim}
+

@@ -1,0 +1,365 @@
+%!PS-Adobe-2.0 EPSF-1.2
+%%Creator: FreeHand
+%%Title: Untitled-1
+%%CreationDate: 15.01.89 19:04
+%%DocumentFonts: Symbol
+%%+Times-Roman
+%%BoundingBox: 72 292 512 644
+%%EndComments
+/FreeHandDict 200 dict def FreeHandDict begin
+/bdef{bind def}bind def
+/xdf{exch def}bdef
+/hiqual false def
+/graystep .01 def
+/bottom -0 def
+/colorfcn{}def
+/delta -0 def
+/ffcn{}def
+/frac -0 def
+/left -0 def
+/numsteps -0 def
+/numsteps1 -0 def
+/radius -0 def
+/right -0 def
+/top -0 def
+/x -0 def
+/y -0 def
+/setregcolor{0 setgray}bdef
+/concatprocs{
+/proc2 exch cvlit def/proc1 exch cvlit def
+/newproc proc1 length proc2 length add array def
+newproc 0 proc1 putinterval newproc proc1 length proc2 putinterval
+newproc cvx}bdef
+/storerect{/top xdf/right xdf/bottom xdf/left xdf}bdef
+/rectpath{newpath left bottom moveto left top lineto
+right top lineto right bottom lineto closepath}bdef
+/CD{/NF exch def
+{exch dup/FID ne{exch NF 3 1 roll put}
+{pop pop}ifelse}forall NF}bdef
+/MN{1 index length/Len exch def
+dup length Len add string dup
+Len 4 -1 roll putinterval dup 0 4 -1 roll putinterval}bdef
+/RC{256 string cvs(|______)anchorsearch
+{1 index MN cvn/NewN exch def cvn
+findfont dup maxlength dict CD dup/FontName NewN put dup
+/Encoding MacVec put NewN exch definefont pop}{pop}ifelse}bdef
+/RF{dup FontDirectory exch known{pop}{RC}ifelse}bdef
+/FF{dup FontDirectory exch known{findfont}{256 string cvs(|______)exch MN findfont}ifelse}bdef
+/MacVec 256 array def
+MacVec 0 /Helvetica findfont
+/Encoding get 0 128 getinterval putinterval
+MacVec 127 /DEL put MacVec 16#27 /quotesingle put MacVec 16#60 /grave put
+/NUL/SOH/STX/ETX/EOT/ENQ/ACK/BEL/BS/HT/LF/VT/FF/CR/SO/SI
+/DLE/DC1/DC2/DC3/DC4/NAK/SYN/ETB/CAN/EM/SUB/ESC/FS/GS/RS/US
+MacVec 0 32 getinterval astore pop
+/Adieresis/Aring/Ccedilla/Eacute/Ntilde/Odieresis/Udieresis/aacute
+/agrave/acircumflex/adieresis/atilde/aring/ccedilla/eacute/egrave
+/ecircumflex/edieresis/iacute/igrave/icircumflex/idieresis/ntilde/oacute
+/ograve/ocircumflex/odieresis/otilde/uacute/ugrave/ucircumflex/udieresis
+/dagger/degree/cent/sterling/section/bullet/paragraph/germandbls
+/registersans/copyrightsans/trademarksans/acute/dieresis/notequal/AE/Oslash
+/infinity/plusminus/lessequal/greaterequal/yen/mu/partialdiff/summation
+/product/pi/integral/ordfeminine/ordmasculine/Omega/ae/oslash
+/questiondown/exclamdown/logicalnot/radical/florin/approxequal/Delta/guillemotleft
+/guillemotright/ellipsis/nbspace/Agrave/Atilde/Otilde/OE/oe
+/endash/emdash/quotedblleft/quotedblright/quoteleft/quoteright/divide/lozenge
+/ydieresis/Ydieresis/fraction/currency/guilsinglleft/guilsinglright/fi/fl
+/daggerdbl/periodcentered/quotesinglbase/quotedblbase
+/perthousand/Acircumflex/Ecircumflex/Aacute
+/Edieresis/Egrave/Iacute/Icircumflex/Idieresis/Igrave/Oacute/Ocircumflex
+/apple/Ograve/Uacute/Ucircumflex/Ugrave/dotlessi/circumflex/tilde
+/macron/breve/dotaccent/ring/cedilla/hungarumlaut/ogonek/caron
+MacVec 128 128 getinterval astore pop
+/stringShow {
+/ssf xdf /ssd xdf /sss xdf
+0 1 sss length -1 add {
+dup ssd exch get currentpoint exch pop moveto
+sss exch 1 getinterval ssf } for
+} bdef
+/Bshow{gsave setlinewidth dup false charpath stroke grestore show} bdef
+/Oshow{gsave[1 0 .21 1 0 0]concat show grestore}bdef
+/Outshow{gsave .25 setlinewidth false charpath stroke grestore}bdef
+/shadfreq 100 def
+/Sshow{gsave .06 mul dup neg rmoveto currentscreen 3 -1 roll
+shadfreq ge{pop pop}{shadfreq 3 1 roll setscreen}ifelse
+0.9 setgray dup show grestore show}bdef
+/rgbtaper{frac mul add
+5 -2 roll frac mul add
+4 -2 roll frac mul add
+setrgbcolor}def
+/graytaper{frac mul add setgray}bdef
+/max{2 copy lt{exch}if pop}bdef
+/absmax{2 copy abs exch abs gt{exch}if pop}bdef
+/calcstep
+{/colorfcn load length 7 ge
+{/colorfcn load 1 get /colorfcn load 3 get
+/colorfcn load 5 get absmax absmax}
+{/colorfcn load 1 get}ifelse
+dup 0 ne{graystep div abs}if
+dup /numsteps xdf 1 sub dup 0 eq{pop 1}if /numsteps1 xdf}bdef
+/logtaper{/frac frac 9 mul 1 add log def}bdef
+/radfill{bind /colorfcn xdf /radius xdf /y xdf /x xdf
+calcstep gsave ffcn
+/delta radius numsteps div neg def
+0 1 numsteps{
+numsteps1 div /frac xdf colorfcn
+newpath x y radius 0 360 arc fill
+/radius radius delta add def}for grestore newpath}bdef
+/radialfill{/ffcn{clip}def radfill}bdef
+/eoradialfill{/ffcn{eoclip}def radfill}bdef
+/recfill{bind /colorfcn xdf storerect gsave ffcn
+2 index 2 index translate rotate neg exch neg exch translate calcstep
+/delta top bottom sub numsteps div neg def
+0 1 numsteps{numsteps1 div /frac xdf colorfcn
+/bottom top delta add def rectpath fill
+/top bottom def}for grestore newpath}bdef
+/rectfill{/ffcn{clip}def recfill}bdef
+/eorectfill{/ffcn{eoclip}def recfill}bdef
+%%EndProlog
+/f0 /Symbol FF def
+/f1 /|______Times-Roman dup RF findfont def
+/layersave save def
+gsave
+[1 0 0 1 354 594] concat
+newpath
+0 0 moveto
+0 0 0 setrgbcolor
+%%ChangeFont: Times-Roman
+f1 [24 0 0 24 0 0] makefont setfont
+save(CAML)[ 0 16.01 33.33 54.67]{show}stringShow restore
+grestore
+newpath
+335 603.5 moveto
+335 622.5 359 638 388.5 638 curveto
+418 638 442 622.5 442 603.5 curveto
+442 584.5 418 569 388.5 569 curveto
+359 569 335 584.5 335 603.5 curveto
+closepath
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+469 521 moveto
+469 521 469 521 469 521 curveto
+469 521 469 521 469 521 curveto
+469 521 469 521 469 521 curveto
+469 521 469 521 469 521 curveto
+closepath
+gsave
+469 521 0 {1 -1 1 -1 1 -1 rgbtaper} radialfill
+grestore
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+388 558 moveto
+388 558 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+390 440 moveto
+390 440 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+385 542 moveto
+385 427 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+gsave
+[1 0 0 1 346 363] concat
+newpath
+0 0 moveto
+0 0 0 setrgbcolor
+%%ChangeFont: Times-Roman
+f1 [24 0 0 24 0 0] makefont setfont
+save(Output)[ 16 33.33 45.33 51.99 63.99 75.99]{show}stringShow restore
+0 -24 moveto
+save(PostScript)[ 0 13.34 25.34 34.68 41.34 54.69 65.34 73.32 79.99 91.99]{show}stringShow restore
+0 -48 moveto
+save(file)[ 33.34 41.33 48 54.67]{show}stringShow restore
+grestore
+newpath
+335 394 moveto
+456 394 lineto
+456 296 lineto
+335 296 lineto
+closepath
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+510 294 moveto
+510 294 lineto
+510 294 lineto
+510 294 lineto
+closepath
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+-198 558 moveto
+-198 558 lineto
+-198 558 lineto
+-198 558 lineto
+closepath
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+385 427 moveto
+385 427 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+398 438 moveto
+398 438 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+-215 479 moveto
+-215 479 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+385 425 moveto
+385 425 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+gsave
+[1 0 0 1 54 602] concat
+newpath
+0 0 moveto
+0 0 0 setrgbcolor
+%%ChangeFont: Times-Roman
+f1 [24 0 0 24 0 0] makefont setfont
+save(PostScript)[ 0 13.34 25.34 34.68 41.34 54.69 65.34 73.32 79.99 91.99]{show}stringShow restore
+0 -24 moveto
+save(interpretor)[ 0 6.67 18.67 25.34 35.99 43.97 55.97 63.96 74.61 81.28 93.28]{show}stringShow restore
+grestore
+newpath
+31 599 moveto
+31 622.7 63.3 642 103 642 curveto
+142.7 642 175 622.7 175 599 curveto
+175 575.3 142.7 556 103 556 curveto
+63.3 556 31 575.3 31 599 curveto
+closepath
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+190 629 moveto
+190 629 lineto
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+190 629 moveto
+335 629 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+190 573 moveto
+333 573 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+-75 544 moveto
+-75 544 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+gsave
+[1 0 0 1 48 363] concat
+newpath
+0 0 moveto
+0 0 0 setrgbcolor
+%%ChangeFont: Times-Roman
+f1 [24 0 0 24 0 0] makefont setfont
+save(visualization)[ 0 12 18.67 28 40 50.65 57.32 63.99 74.64 85.29 91.96 98.63 110.63]{show}stringShow restore
+grestore
+newpath
+42 388 moveto
+181 388 lineto
+181 354 lineto
+42 354 lineto
+closepath
+gsave
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+grestore
+newpath
+133 308 moveto
+133 308 lineto
+133 308 lineto
+133 308 lineto
+closepath
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+102 542 moveto
+102 415 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+63 479 moveto
+63 479 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+396 418 moveto
+396 418 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+389 435 moveto
+389 435 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+398 421 moveto
+398 421 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+newpath
+400 406 moveto
+400 406 lineto
+gsave
+[4 4] 0 setdash
+1 setlinewidth 0 setlinecap 0 setlinejoin 3.86 setmiterlimit 0 0 0 setrgbcolor stroke
+[] 0 setdash
+grestore
+layersave restore
+end

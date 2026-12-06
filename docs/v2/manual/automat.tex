@@ -1,0 +1,843 @@
+\chapter{Automata}
+\index{Automata}
+\paragraph\ 
+This package provides a kit to build file scanners.
+It is still under design but may be very useful as soon as you have to
+operate on file from inside the CAML system. It is a very convenient
+alternative to use ``automat'' instead of a new complete program using
+the stream features of CAML, since you have not to 
+``rediscover the powder'' (see example at the end of the chapter
+describing the stream system).
+Be aware of the size of this package (it is rather large),
+and thus it needs some time to load it.
+
+We start by a brief description of the fonctionalities, and then we give
+detailed explanations and examples.
+
+%Some examples of this chapter will define non-abstraction recursive values,
+%so we need to evaluate:
+\begin{caml_eval}
+#open compilation true;;
+\end{caml_eval}
+
+\section{Scanning automata}
+\paragraph\ 
+In this package an ``automaton'' is just a file scanner, that is a list of
+commands which are repeatedly executed until the end of the file is reached.
+
+While an ``automaton'' is running through the file, it maintains some
+global variables:
+\begin{itemize}
+\item the ``pattern found'': the last search string found by a command.
+\item the ``character found'': the last character found by a command which
+searches characters.
+\item the ``accu'': a string buffer, where the user may accumulate
+ strings found during the scanning.
+\item an internal mark on the file, which is moved when searching patterns.
+\end{itemize}
+
+A command is either:
+\begin{enumerate}
+\item a scanning command (an action which is performed
+while looking for some string patterns)
+\item a simple command (which performs no scanning: the mark does not move).
+\end{enumerate}
+
+\subsection{Scanning commands}
+\paragraph\ 
+A scanning command has two parts: a scanning order which precises what has to
+be searched, and a scanning action which is performed while executing the
+scanning order. For example:
+\begin{caml}
+do_until_word "bar" copy
+\end{caml}
+The scanning order is \verb|do_until_word "bar"|, and the scanning action
+is \verb"copy". The semantics is that the input of the automaton will be
+copied into the output, until the word \verb"bar" is encountered.
+
+Scanning orders are prefixed by \verb"do_", scanning actions are not.
+
+Main scanning actions are:
+\begin{itemize}
+\item \verb"copy"
+\item \verb"ignore"
+\item \verb"accumulate"
+\end{itemize}
+
+
+There are several families of scanning orders, acting respectively on
+characters (e.g. \verb"do_until_char"), simple words (e.g. 
+\verb"do_until_word"), or list of words (e.g. \verb"do_until").
+
+\subsection{Simple commands}
+\paragraph\ 
+Simple commands may act either:
+\begin{itemize}
+\item On the accumulator (e.g. \verb"copy_accu").
+\item On the pattern found (e.g. \verb"copy_pattern").
+\item On an immediate string argument (e.g. \verb"copy_string").
+\end{itemize}
+
+Simple commands may be more complex, and take functions or
+scanning actions as argument.
+For instance \verb"do_thru_pattern ignore", will advance the mark after the
+pattern found.
+
+An important example is the command \verb"do_when_found": it applies
+the last string pattern found by the automaton to a function which
+will perform other commands depending on the pattern found. For instance
+\begin{caml}
+do_when_found
+ (fun "a" -> copy_string "aa"
+   |  "b" -> do_thru_pattern ignore
+   |   _  -> copy_pattern)
+\end{caml}
+will copy the string \verb"aa" into the output if the pattern found is
+\verb"a" (and the mark is not moved), will ignore the pattern if it is
+\verb"b", and otherwise will copy it.
+
+All these commands, scanning orders and action are detailed below.
+
+\section{Primitives provided to built automata}
+\paragraph\ 
+An automaton is build from a list of functions to be applied repeatedly
+in turn, while scanning a file. The functions are scanning actions
+involving patterns to be recognized in the file and
+actions (which are still functions) to be performed when (or until or before)
+ a pattern is found.
+\begin{caml_primitive}
+make_automaton
+make_automaton_with
+\end{caml_primitive}
+\verb"make_automaton" is the standard function to build automata: it takes
+a list of actions to execute in turn (and \begin{em}repeatedly\end{em})
+while scanning and returns an automaton. This automaton will repeatedly
+perform the list of actions until it reaches the end of the file.
+For user's convenience \verb"make_automaton_with" takes as arguments a
+list of actions to be performed at the
+beginning of the file (i.e. before starting to scan the file),
+ a list of rules,  and a list of actions to perform at the end of
+the file.
+The scanning rules may involved characters (strings of length 1), words
+(i.e. a single string) or patterns (i.e. list of strings matched
+in parallel).
+\par\noindent
+\begin{bf}
+Beware :
+\end{bf}
+\par\noindent
+\verb"--" Due to the way automata are implemented \begin{bf}only one\end{bf}
+ automaton can be in use at any time during a session.
+\par\noindent
+\verb"--" At the beginning you may be rather confused by the messages
+given by the CAML typechecker while writing automata: a good way to
+get better informations is to evaluate at the beginning of your session
+a declaration like the following one (evidently, suited to your own
+taste):
+\begin{caml}
+type command == void -> void
+and 'a action == 'a -> void
+and 'a rule == void -> 'a
+and 'a rules == ('a rule) list
+and automaton == (instream & outstream) -> void;;
+\end{caml}
+Now for instance:
+\begin{verbatim}
+#make_automaton;;
+- : ('a rules -> automaton)
+
+#make_automaton_with;;
+- : (void rules -> 'a rules -> void rules -> automaton)
+
+#let rec find_string =
+# [do_thru_char "\"" ignore; copy_string "\"";
+#  do_copy_string; find_string];;
+
+ill-typed phrase :
+[(do_thru_char "\"" ignore); (copy_string "\""); 
+ do_copy_string; find_string]
+has an instance of type : void rules
+which should match type : command in
+let rec find_string = 
+    [(do_thru_char "\"" ignore); (copy_string "\""); 
+      do_copy_string; find_string]
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+Instead of the message:
+\begin{verbatim}
+ill-typed phrase :
+[do_thru_char "\"" ignore; copy_string "\"";
+ do_copy_string; find_string]
+has an instance of type : (void -> void) list
+which should match type : (void -> void) in
+let rec find_string =
+ [do_thru_char "\"" ignore; copy_string "\""; do_copy_string; 
+  find_string]
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" All well typed phrases are not always suitable for automata
+(as for all other CAML programs) : you
+should be careful of the evaluation order. For instance:
+\begin{caml_example}
+let auto = make_automaton_with
+           [K (message"Copying ...")]
+           [do_to_end_of_file copy]
+           [K (message"Done !")];;
+\end{caml_example}
+The application of the combinator \verb"K" ensures a good typechecking, since
+\begin{caml_example}
+K ();;
+\end{caml_example}
+But the side effects are done at the building phase of the automaton,
+when evaluating the arguments of \verb"K", which (presumably) is not what 
+the user intends to get, since the message will be displayed not 
+when the automaton is used but when it is built.
+
+To correct this you may use:
+
+\begin{caml_example}
+let auto = make_automaton_with
+           [do_act message "Copying ..."]
+           [do_to_end_of_file copy]
+           [do_act message "Done !"];;
+\end{caml_example}
+
+\section{Scanning chars}
+\index{Scanning on chars}
+We may scan the input to find a character belonging (or not belonging)
+to a given string.
+\begin{caml_primitive}
+do_until_char
+do_while_char_until
+do_thru_char
+do_while_char_thru
+\end{caml_primitive}
+The general idea is that (for instance) \verb|do_until_char str act|
+performs \verb"act" on the input until one of the characters belonging
+to the string \verb"str" is found. Then this character is the
+``character found''.
+In this package ``thru'' stands for: do \verb"act" to just
+\begin{em}after\end{em} the character found. ``until'' is the converse:
+\verb"act" is executed until just {\em before} the character found.
+
+``while'' stands for the negation of until (something like until {\em not}
+the following pattern). So, knowing that \verb"ignore" is the action
+that does nothing, \verb|do_while_char_thru "ab" ignore| will do nothing
+while the characters are either an ``\verb"a"'' or a ``\verb"b"'' and the
+following character will be ignored too.
+
+\begin{caml_primitive}
+do_on_char
+do_skip_chars
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"do_on_char" skips the following char and performs \verb"action".
+\item \verb"do_skip_chars n action" will do \verb"action" after skiping the
+following \verb"n" chars.
+\end{itemize}
+
+\subsection{Scanning words}
+With these functions the input is matched against a single string (we
+call it a word). To satisfy this kind of pattern all the characters
+of the word must be present consecutively in the input in the same order.
+\begin{caml_primitive}
+do_until_word
+do_thru_word
+\end{caml_primitive}
+\verb"do_until word act",\verb"do_thru word act"
+stop to process the input with \verb"act"
+ before \verb"word" (until) or after \verb"word" (thru) is encountered.
+These functions update the ``pattern found'' with the word they have
+found.
+Algorithm used is:
+\begin{enumerate}
+\item Find the first character of \verb"word".
+\item Ensure that at least enough chars remain in the buffer
+ (\verb"length_string word" characters).
+\item Find if \verb"word" is present at the current character position.
+\end{enumerate}
+
+\subsection{Operating on string patterns}
+\begin{caml_primitive}
+do_until
+do_thru
+\end{caml_primitive}
+These are analogous to the functions on words and characters, but they
+may be used for a list of strings. They find the longest possible
+string belonging to their string list argument, as soon as a prefix of
+one of these is detected in the input. When they have found a string
+matching one of the strings of the list, ``pattern found'' is updated
+with this string.
+Example
+\verb|do_thru ["oui";"\Lnon";"oui\L"]| will find the first occurrence of one
+of the following: either the string \verb"non"
+at the beginning of a line, or the string \verb"oui" anywhere in the file,
+or the string
+\verb"oui" ending a line. If the first occurrence of one of these strings
+is \verb"oui" and if this string ends the line then the end-of-line
+will be in the ``pattern found''.
+\begin{caml_primitive}
+do_until_match
+do_thru_match
+\end{caml_primitive}
+These are analogous to \verb"do_until" and \verb"do_thru", but
+a function is associated with each pattern.
+When a pattern has been found, mark is set
+(before or after the pattern according to the meaning of \verb-until- and
+\verb-thru-), action is performed, and the function associated with the
+pattern found is applied to the pattern. In short 
+\begin{caml}
+do_until_match
+ ["a", (fun x -> action1);
+  "b", (fun x -> action2)] scanning_act
+\end{caml}
+is a short hand for the sequence of commands:
+\begin{caml}
+do_until ["a";"b"] scanning_act;
+do_when_found
+ (fun "a" -> action1
+    | "b" -> action2)
+\end{caml}
+
+
+\begin{caml_primitive}
+do_find_pat_until
+do_find_pat_thru
+\end{caml_primitive}
+Find which pattern of their string list argument matches the current
+ position in 
+the character input stream, and set the ``pattern found'' to the appropriate
+value (which may be \verb|""|, if none of the given patterns matches).
+
+\section{Scanning Actions}
+
+When you have provided a pattern to the scanning functions, you must
+provide a ``scanning action'' i.e. what has to be done while looking
+for the pattern.
+\subsection{Common actions}
+\begin{caml_primitive}
+ignore
+copy
+copy_char
+\end{caml_primitive}
+The meaning of \verb-ignore- is obvious: it is a ``do nothing".
+\verb|do_until_char "a" copy| will copy the input into the output stream of
+the automaton until just before the
+first \verb"a" present in the input.
+
+Function \verb-copy_char- takes the next char from the input, puts the mark
+after it, and copies it into the output.
+
+\subsection{Accumulating}
+You may accumulate strings in the buffer provided by the package.
+\begin{caml_primitive}
+accumulate
+copy_accumulate
+\end{caml_primitive}
+
+The first function stores the input in the buffer, the second one stores the
+input and copies it into the output stream.
+
+\begin{caml_primitive}
+accu_flush
+accu_dump
+accu_clear
+\end{caml_primitive}
+\verb"accu_dump" returns a string which is a copy of the content of the
+accumulator, \verb"accu_clear" clears the accumulator, and \verb"accu_flush"
+does the both.
+
+\begin{caml_primitive}
+copy_accu
+copy_flush_accu
+\end{caml_primitive}
+\verb"copy_accu" will copy the accumulator in the current output.
+\verb"copy_flush_accu" does the same and flushes the accumulator as well.
+
+Advanced users may notice that:
+\begin{verbatim}
+copy_flush_accu = copy_string o accu_flush
+\end{verbatim}
+or (see the description of \verb"do_seq" below)
+\begin{verbatim}
+copy_flush_accu = do_seq [copy_accu; accu_clear]
+\end{verbatim}
+
+\section{String Actions}
+You must provide string arguments (not found in the input of the automaton)
+ to the following functions.
+\begin{caml_primitive}
+copy_string
+message_string
+accumulate_string
+copy_accumulate_string
+\end{caml_primitive}
+
+
+\section{Acting on pattern found}
+As soon as a scanning action has succeeded you may use the pattern
+found with the following functions.
+\begin{caml_primitive}
+copy_pattern
+copy_char_found
+\end{caml_primitive}
+Of course they copy into the output stream the pattern or the character that
+has just been found.
+
+\begin{caml_primitive}
+do_on_pattern
+do_on_char_found
+\end{caml_primitive}
+They perform an action that uses as first argument the pattern or character
+found.
+
+\begin{caml_primitive}
+do_thru_pattern
+do_thru_char_found
+\end{caml_primitive}
+They skip the pattern or character found before performing an action.
+
+Advanced users may notice the following:
+\begin{verbatim}
+do_on_pattern copy = copy_pattern
+\end{verbatim}
+
+\begin{caml_primitive}
+do_when_found
+do_when_char_found
+do_when_ascii_found
+\end{caml_primitive}
+They apply a CAML function, defined by cases, to the found pattern.
+For instance the following sequence:
+\begin{caml}
+do_until ["oui";"non"] accumulate;
+do_when_found (fun "oui" -> accumulate_string " monsieur"
+                |  _     -> accumulate_string " madame")
+\end{caml}
+will accumulate the string \verb|" monsieur"| if the pattern \verb|"oui"|
+has been found, and
+will accumulate the string \verb|" madame"| otherwise.
+
+
+\section{To stop}
+These are functions used to stop processing (or to continue to the end
+with the same action).
+\begin{caml_primitive}
+do_to_end_of_file
+ignore_to_end_of_file
+copy_to_end_of_file
+\end{caml_primitive}
+These continue to do the corresponding actions until end of file is encountered.
+
+\begin{caml}
+let ignore_to_end_of_file = do_to_end_of_file ignore
+and copy_to_end_of_file = do_to_end_of_file copy_rest;;
+\end{caml}
+
+For instance to copy a file you just define:
+\begin{caml}
+let copy_file = make_automaton [copy_to_end_of_file];;
+\end{caml}
+
+% Faut-il mettre do_thru_end_of_file ?
+
+\begin{caml_primitive}
+do_end
+\end{caml_primitive}
+\verb"do_end" aborts processing.
+
+\section{Combining actions}
+\begin{caml_primitive}
+do_act
+do_seq
+do_repeat
+\end{caml_primitive}
+\begin{itemize}
+\item you may apply some CAML function \verb"f" with argument
+\verb"arg" using \verb"do_act f arg".
+\item \verb"do_seq action_list" is used to execute a sequence of actions.
+\item \verb"do_repeat action" will repeat the action
+until the end-of-file is encountered.
+\end{itemize}
+
+One may be surprised that we use \verb"do_act f arg" and not
+\verb"f arg" to evaluate \verb"f arg". This is because we need some delay
+when building the automaton:
+\begin{verbatim}
+make_automaton
+ [message"debut";
+  ...
+ ];;
+\end{verbatim}
+
+The intention is certainly not that the evaluation of \verb|message"debut"|
+ occurs when the automaton is built, but when it runs. Hence
+the \verb|do_act message "debut"|, which is evaluated when building but
+displays the message when running.
+
+\section{Using an automaton}
+Automata produced using \verb"automat.ml" must be provided with a pair
+of streams (one input stream and one output stream).
+It is very important to define the automaton whithout these arguments,
+since the automaton is ``compiled'' using partial evaluation.
+Thus:
+\begin{caml}
+let echo_file s =
+ make_automaton [copy_to_end_of_file] (open_in s,std_out);;
+\end{caml}
+is not equivalent to
+\begin{caml}
+let echo_gen = make_automaton [copy_to_end_of_file];;
+let echo_file s = echo_gen (open_in s,std_out);;
+\end{caml}
+For so simple an example there is not a great difference, but in case of
+complex pattern matching the second version will be very much faster
+than the first, since all optimisations and analysis on patterns are
+done once for all.
+
+\section{Examples}
+
+\subsection{Simple Examples}
+Here is a simple program to pick up CAML comments in a file:
+one skips the input {\em until} ``word'' \verb"(*" is found, then copy
+{\em thru} \verb"*)":
+\begin{caml_example}
+(* find comments in a file (naive algorithm) *)
+let find_comment =
+ make_automaton
+  [do_until_word "(*" ignore;
+   do_thru_word "*)" copy];;
+let comments_of s = find_comment (open_in s,std_out);;
+\end{caml_example}
+
+This must be a little more complicated if one consider the second kind of
+comments (any sequence of characters surrounded by \verb"%"):
+\begin{itemize}
+\item one must ignore the input {\em until} either \verb"(*" or \verb"%".
+\item if the {\em pattern found} is \verb"(*" we just copy {\em thru} the
+closing \verb"*)", else we copy {\em twice} thru \verb"%" (since dot is
+``{\em until}'' the first \verb"%" starting the comment).
+\item finally we copy a newline to get the comments on separated lines.
+\end{itemize}
+\begin{caml_example}
+(* find comments in a file (simple algorithm) *)
+let find_comment =
+ make_automaton
+  [do_until ["(*";"%"] ignore;
+   do_when_found
+    (fun "(*" -> do_thru_word "*)" copy
+       | "%"  -> do_seq [do_thru_char "%" copy;
+                         do_thru_char "%" copy]);
+   copy_string "\L"];;
+let comments_of s = find_comment (open_in s,std_out);;
+\end{caml_example}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" It is very easy to build a looping automaton (i.e. an
+automaton which seems to do nothing): you must be careful to always
+advance the mark when the process goes on \ldots
+For instance this function also intended to {\em skip} all the old CAML comments 
+(which are arbitrary sequences of characters surrounded by \verb"%")
+ will loop on the first character \verb"%" encountered in the file:
+\begin{caml}
+let skip_old_comments = 
+ make_automaton [do_until_char "%" copy;
+               do_until_char "%" ignore]
+\end{caml}
+in effect, the two actions \verb"do_until_char" do not pass through
+the pattern \verb"%" they have found, since the first stops {\em before}
+the first \verb"%" encountered in the input stream, and set the mark
+here. Then the second action is performed and it does nothing at all,
+since it finds at once a \verb"%", it resets the mark at the same place
+(and \verb"ignore" will ignore an empty sequence of characters). Then
+the first action is redone and so on \ldots
+
+One may be tempted to correct this with:
+\begin{caml}
+let skip_old_comments = 
+ make_automaton [do_until_char "%" copy;
+               do_thru_char "%" ignore]
+\end{caml}
+but a little thought shows that this automaton just removes
+ all the characters \verb"%" found in the
+file scanned \ldots
+
+To definitively correct this, you may use:
+\begin{caml}
+let skip_old_comments =
+ make_automaton [do_until_char "%" copy;
+               (* To skip the "%" found by
+                  the preceding action *)
+               do_thru_char "%" ignore;
+               (* To skip all the stuff, including
+                  the next character "%" *)
+               do_thru_char "%" ignore];;
+\end{caml}
+Or equivalently
+\begin{caml_example}
+let skip_old_comments =
+ make_automaton [do_until_char "%" copy;
+               (* skip the "%" just found *)
+               do_thru_pattern ignore;
+               do_thru_char "%" ignore];;
+\end{caml_example}
+
+
+\verb"-- " When writting an automaton you may notice that you still
+benefit from the CAML full functionality: a scanning action may have a
+functional parameter to achieve a greater degree of generality.
+
+Thus \verb"skip_old_comments" may be simply defined with:
+\begin{caml_example}
+let do_on_comments action =
+ [do_until_char "%" action;do_thru_pattern ignore];;
+let skip_old_comments =
+ make_automaton (do_on_comments copy @ do_on_comments ignore);;
+\end{caml_example}
+
+\subsection{Advanced Examples}
+Using this kind of automata this program finds the CAML strings
+in a file:
+\begin{caml_example}
+(* Mark is supposed to be after the double quote beginning
+   the string.
+   Action is performed on all the following string including
+   the double quote ending the string *)
+let rec do_on_string action = do_seq
+    [do_thru ["\\\\";"\\\"";"\""] action;
+     do_when_found
+      (fun "\\\\" -> do_on_string action
+       |   "\\\"" -> do_on_string action
+       |   _ -> action)];;
+(* Now do_on_string may be used to copy or ignore a string *)
+let do_copy_string = do_on_string copy;;
+let do_ignore_string = do_on_string ignore;;
+let rec find_string =
+ do_seq ([do_thru_char "\"" ignore; copy_string "\"";
+          do_copy_string] @ [find_string]);;
+let find_strings = make_automaton [find_string];;
+\end{caml_example}
+
+In the same vein, here is a program which scans a CAML file,
+finding all the CAML phrases in turn, while copying comments between
+the phrases. Then an auxiliary function (not provided here)
+\verb"pretty_string" is used to pretty-print the CAML phrase found:
+\begin{caml}
+let rec do_on_comment action = do_seq
+   [do_thru ["(*";"*)";"%";"\""] action ;
+    do_when_found
+     (fun "(*" -> do_seq[do_on_comment action;do_on_comment action]
+      |   "*)" -> action
+      |   "%" -> do_seq[do_on_old_comment action;
+                        do_on_comment action]
+      |   _   -> do_seq[do_on_string action;do_on_comment action])]
+
+ and do_on_old_comment = do_thru_char "%"
+
+ and do_on_string action = do_seq
+    [do_thru ["\\\\";"\\\"";"\""] action;
+     do_when_found
+      (fun "\\\\" -> do_on_string action
+       |   "\\\"" -> do_on_string action
+       |   _ -> action)]
+
+and do_on_spaces = do_while_char_until " \T\L";;
+
+
+let rec find_caml_phrase =
+do_seq
+[do_until ["(*";"%";"\"";";;"] accumulate;
+ do_when_found
+      (fun "(*" -> do_seq [do_thru_pattern ignore;
+			   do_on_comment ignore;find_caml_phrase]
+       |   "%" -> do_seq [do_thru_pattern ignore;
+			  do_on_old_comment ignore;find_caml_phrase]
+       |   "\"" -> do_seq [do_thru_pattern accumulate;
+			   do_on_string accumulate;find_caml_phrase]
+       |   _    -> do_seq [do_thru_pattern accumulate;
+                           accumulate_string "\L"])];;
+
+(* To copy comments between phrases *)
+let rec copy_comments = do_seq [
+ do_on_spaces copy;
+ do_find_pat_thru ["(*";"%"] copy;
+ do_when_found
+  (fun "(*" -> do_seq [do_on_comment copy;copy_comments]
+    |  "%" -> do_seq [do_on_old_comment copy;copy_comments]
+    |  _   -> ignore)];;
+
+let pretty_phrase =
+ [copy_comments;
+  find_caml_phrase;
+  pretty_string o accu_flush];;
+
+let pp_file = make_automaton pretty_phrase;;
+
+(* Auxiliary function to open properly the streams *)
+let pretty_file_gen (s1,s2) =
+ let is = open_in s1 in
+ let os = try open_out s2 with _ -> close_in is reraise in
+ message ("Processing "^s1);
+ print_to os;
+ pp_file (is,os);
+ print_to std_out;
+ message (s1 ^ " processed");;
+
+(* The modified file gets extension ".pp" *)
+let pretty_file s =
+ pretty_file_gen ((s^".ml"),(s^".pp"));;
+\end{caml}
+
+\subsection{A part of the CAML ``latex'' automaton}
+\paragraph\ 
+Here we give another example which is taken from the CAML ``latex'' utility.
+All these functions are the scanning ones: their purpose is only to get
+a string which is then passed to a function which performs the
+appropriate action. For instance \verb"treat_caml_include" will find
+in turn all the files which have to be included into the latex file and
+pass their names in turn to the function:
+\par\noindent
+ \verb"caml_include : string -> void"
+\par\noindent
+which copies the text of this file into the latex file.
+
+Useless to say that this example is recursively defined with the chapter
+concerning the Latex Interface.
+\begin{caml}
+let rec treat_caml_include =
+do_seq
+[do_until ["\L";"\\end{caml_include}\L"] accumulate;
+ do_when_found
+  (fun "\L" -> do_seq [do_thru_pattern ignore;
+	               caml_include o accu_flush;
+		       treat_caml_include]
+   |   _ -> do_thru_pattern ignore)];;
+\end{caml}
+Notice here the use of \verb-do_seq-: \verb-treat_caml_include- is a single
+action and may thus be recursively inserted in the list of actions to be
+performed.
+
+\begin{caml}
+(* To find a CAML phrase to be evaluated (quietly) *)
+let rec treat_caml_eval =
+do_seq
+[do_until [";;\L";"\\end{caml_eval}\L"] accumulate;
+ do_when_found
+  (fun ";;\L" -> do_seq [do_thru_pattern accumulate;
+		         caml_eval o accu_flush;
+		         treat_caml_eval]
+   |   _      -> do_thru_pattern ignore)];;
+
+(* Find a CAML phrase to be evaluated with its output reported *)
+let rec treat_caml_example =
+do_seq
+[do_until [";;\L";"\\end{caml_example}\L"] accumulate;
+ do_when_found
+  (fun ";;\L" -> do_seq [do_thru_pattern ignore;
+                         accumulate_string ";;";
+		         caml_example o accu_flush;
+		         treat_caml_example]
+   |  _       -> do_thru_pattern ignore)];;
+
+let rec treat_caml_verify =
+do_seq
+[do_until [";;\L";"\\end{caml_verify}\L"] accumulate;
+ do_when_found
+  (fun ";;\L" -> do_seq [do_thru_pattern ignore;
+			 accumulate_string ";;";
+		         caml_verify o accu_flush;
+		         treat_caml_verify]
+   |   _      -> do_thru_pattern ignore)];;
+
+let rec treat_caml_type_of =
+do_seq
+[do_until ["\L";"\\end{caml_type_of}\L"] accumulate;
+ do_when_found
+  (fun "\L" -> do_seq [do_thru_pattern ignore;
+		       caml_type_of o accu_flush;
+		       treat_caml_type_of]
+   |   _    -> do_thru_pattern ignore)];;
+
+
+(* just copy ! (in the future may be more sophisticated) *)
+let treat_caml =
+ do_seq [do_until ["\\end{caml}\L"] copy;do_thru_pattern ignore]
+;;
+
+let treat_caml_primitive =
+ do_seq [do_until_word "\\end{caml_primitive}\L" accumulate;
+         do_thru_pattern ignore;
+         caml_primitive o accu_flush]
+;;
+
+(* Mark is supposed to be after "\begin{caml" *)
+let treat_caml_parts =
+ [do_find_pat_thru
+          ["_example}\L"; "_type_of}\L"; "_primitive}\L";
+           "_eval}\L"; "_verify}\L";
+           "_include}\L"; "}\L"]
+	  ignore;
+  do_when_found
+   (fun "_example}\L" ->
+        do_seq [copy_string begin_verbatim;
+                treat_caml_example;
+                copy_string end_verb_newline]
+     |  "_type_of}\L" ->
+        do_seq [copy_string begin_verb_newline;
+                treat_caml_type_of;
+                copy_string end_verb_newline]
+     |  "_primitive}\L" -> treat_caml_primitive
+     |  "_eval}\L" -> treat_caml_eval
+     |  "_verify}\L" ->
+        do_seq [copy_string begin_verb_newline;
+                treat_caml_verify;
+                copy_string end_verb_newline]
+     |  "_include}\L" ->
+        do_seq [copy_string begin_verb_newline;
+                treat_caml_include;
+                copy_string end_verb_newline]
+     |  "}\L" ->
+        do_seq [copy_string begin_verb_newline;
+                treat_caml;
+                copy_string end_verb_newline]
+     |   _   -> copy_string begin_caml);
+  accu_clear];;
+
+(* Copy the file until "\begin{caml", then treat this
+   "CAML part" and loop *)
+let latex_gen =
+ let treat_file = 
+  [do_until [begin_caml] copy;
+   do_thru_pattern ignore] @
+  treat_caml_parts in
+ make_automaton treat_file;;
+\end{caml}
+
+Notice that in this example \verb"begin_caml" is bound to the string
+\verb|"\begin{caml"|,\\
+and the same for \verb"begin_verbatim"
+(\verb"\begin{verbatim}") and \verb"begin_verb_newline"
+(\verb"\begin{verbatim}\L").
+The careful reader may have noticed too the particular use of
+``let rec'' in these examples \ldots
+\begin{caml_eval}
+#open compilation false;;
+\end{caml_eval}
+
+%\section{Automat concrete syntax}
+
+%\subsection{Syntax file}
+
+%\subsection{Examples Revisited}

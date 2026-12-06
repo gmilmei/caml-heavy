@@ -1,0 +1,278 @@
+% postscript.tex 12 Aout 1988 (Emmanuel Chailloux)
+% exemple \figureps toto.ps {4.5cm} (b,c) [h] <voiture>
+
+\typeout{include PostScript files. Released 30 November 1988}
+
+{
+% @ pour atteindre les macros LaTeX cache'es
+% &      specialiser les macros et les variables definies
+% 2 macros accessibles : \pictureps et \figureps
+
+\catcode`@=11
+\catcode`&=11
+
+\newread\&psfile			% pour le fichier *.ps.box 
+
+\gdef\pictureps#1 #2{			% sans utiliser l'environnement figure
+\&readoptbis{#1} {#2}}
+
+\gdef\&readoptbis#1 #2{
+\@ifnextchar({\&intpost{#1} {#2} }
+             {\&intpost{#1} {#2} (n,c) }}
+
+
+\gdef\figureps#1 #2{			% utilisant l'environnement figure
+\&readopt{#1} {#2}}
+
+
+\gdef\&readopt#1 #2{
+\@ifnextchar({\&readfigps{#1} {#2} }
+             {\&readfigps{#1} {#2} (n,c) }}
+
+
+\gdef\&readfigps#1 #2 (#3,#4){
+\@ifnextchar[{\&readcapps#1 #2 (#3,#4) } 
+	    {\&readcapps#1 #2 (#3,#4) {[hbt]} }}
+
+\gdef\&readcapps#1 #2 (#3,#4) #5 {
+\@ifnextchar<{\&figpostcap#1 #2 (#3,#4) #5 }
+	    {\&figpostscript#1 #2 (#3,#4) #5 }}
+
+
+% figure avec legende
+
+\gdef\&figpostcap#1 #2  (#3,#4) #5 <#6>
+{
+{
+\begin{figure}#5
+  \&intpost#1 #2 (#3,#4)
+  \caption {#6}
+\end{figure}
+}
+}
+
+% figure sans legende
+
+\gdef\&figpostscript#1 #2 (#3,#4) #5 
+{
+{
+\begin{figure}#5
+  \&intpost#1 #2 (#3,#4)
+\end{figure}
+}
+}
+
+% macro intermediare de lecture de la taille du dessin
+
+\newdimen\&vdu
+\newdimen\&vdd
+\newdimen\&vdt
+\newdimen\&vdq
+
+
+\gdef\&intpost#1 #2 (#3,#4) 
+{
+{
+  \openin\&psfile #1.box
+  \ifeof\&psfile  
+    \typeout {#1.box file not found}
+    \&post  #1 #2 {0.pt} {0.pt} {596.pt} {846.pt} (#3,#4)
+  \else  
+    \read\&psfile to \&vdu
+    \read\&psfile to \&vdd
+    \read\&psfile to \&vdt
+    \read\&psfile to \&vdq
+    \closein\&psfile
+    \&post #1 #2 {\&vdu} {\&vdd} {\&vdt} {\&vdq} (#3,#4)
+  \fi
+}
+}
+
+
+% macro principale 
+
+% #1 nom du fichier
+% #2 hauteur voulue pour le dessin
+% #3 #4 #5 #6 = boite enveloppante cgx cgy cdx cdy
+% (#7,#8)     = (nslb,lcr) pour :
+
+% #7			n -> normal
+%			s -> segment en haut et bas
+%			l -> ligne   "  "    "  "
+%			b -> boite  autour du dessin
+			
+% #8			l -> a` gauche
+%			c -> centre'
+%			r -> a` droite
+
+% variables globales local[Aes a` cette macro
+ \newdimen\&hun
+ \newdimen\&lx
+ \newdimen\&ly
+ \newdimen\&rx
+ \newdimen\&ry
+ \newdimen\&wzero
+ \newbox\&optun
+ \newbox\&optdeux
+ \newdimen\&deltax
+ \newdimen\&sy
+ \newdimen\&deltay
+ \newdimen\&sx
+ \newdimen\&wun
+ \newdimen\&wd
+ \newdimen\&hoff
+ \newdimen\&voff
+ \newdimen\&posx
+ \newdimen\&posy
+ \newdimen\&pospic
+
+
+\gdef\&post#1 #2 #3 #4 #5 #6 (#7,#8) 
+{
+{
+
+
+\&hun=#2
+\&lx=#3
+\&ly=#4
+\&rx=#5
+\&ry=#6
+
+\message{include postscript file : #1}
+\&wzero=\the\columnwidth
+
+\let\&optun=#7
+\let\&optdeux=#8
+\&deltax=\the\&rx
+\advance\&deltax by -\the\&lx
+
+\&deltay=\the\&ry
+\advance\&deltay by -\the\&ly
+
+
+\&sy=\the\&hun
+\divide\&sy by \dimentocount\&deltay
+\&sx=\the\&sy
+
+
+
+\&wun=\the\&deltax
+\divide\&wun by \dimentocount\&deltay
+\multiply\&wun by \dimentocount\&hun
+
+\&posy=0pt
+
+\ifdim\&wun>\&wzero
+   \message{too wide}
+   \&wun=\the\&wzero
+   \&sx=\the\&wun
+   \divide\&sx by \dimentocount\&deltax
+   \&sy=\the\&sx
+   \&posy=-\the\&sy
+   \multiply\&posy by \dimentocount\&deltay
+   \advance\&posy by \the\&hun
+   \divide\&posy by 2
+
+\fi
+
+
+\&wd=\the\&wzero
+\advance\&wd by -\the\&wun
+
+
+\&hoff=\the\&sx
+\multiply\&hoff by -\dimentocount\&lx
+
+
+\&voff=\the\&sy
+\multiply\&voff by -\dimentocount\&ly
+
+\&pospic=\the\columnwidth
+
+
+% (?,lcr)
+
+\if\&optdeux l
+  \&posx=0.0pt
+\else
+  \if\&optdeux c
+    \&posx=\the\&wd
+    \divide\&posx by 2
+  \else
+    \if\&optdeux r
+       \&posx=\the\&wd
+    \else
+       \message{Bad parameter : #8 }
+    \fi
+  \fi
+\fi
+
+
+% (nslb,?)
+
+\advance\&hoff by \the\&posx
+\advance\&voff by \the\&posy
+
+\if\&optun n
+
+    \vspace{\the\&hun}
+    \special{psfile=#1 \space hscale=\dimentoreal\&sx \space 
+              vscale=\dimentoreal\&sy \space hoffset=\dimentoreal\&hoff
+              \space voffset=\dimentoreal\&voff}
+\else
+  \if\&optun l
+
+      \begin{picture}(\dimentoreal\&pospic,\dimentoreal\&hun)(0,0)
+         \put(0,0){\line(1,0){\dimentoreal\&pospic}}
+         \put(0,\dimentoreal\&hun){\line(1,0){\dimentoreal\&pospic}}
+         \put(\dimentoreal\&posx,0){}
+         \special{psfile=#1 \space hscale=\dimentoreal\&sx \space 
+                   vscale=\dimentoreal\&sy \space hoffset=\dimentoreal\&hoff
+                   \space voffset=\dimentoreal\&voff}
+          \end{picture}
+  \else
+    \if\&optun s
+
+      \begin{picture}(\dimentoreal\&pospic,\dimentoreal\&hun)(0,0)
+         \put(\dimentoreal\&posx,0){\line(1,0){\dimentoreal\&wun}}
+         \put(\dimentoreal\&posx,\dimentoreal\&hun){\line(1,0){\dimentoreal\&wun}}
+         \put(\dimentoreal\&posx,0){}
+         \special{psfile=#1 \space hscale=\dimentoreal\&sx \space 
+                   vscale=\dimentoreal\&sy \space hoffset=\dimentoreal\&hoff
+                   \space voffset=\dimentoreal\&voff}
+
+    \end{picture}
+
+   \else
+     \if\&optun b
+
+    \begin{picture}(\dimentoreal\&pospic,\dimentoreal\&hun)(0,0)
+       \put(\dimentoreal\&posx,0){\framebox(\dimentoreal\&wun,\dimentoreal\&hun){}}
+       \special{psfile=#1 \space hscale=\dimentoreal\&sx \space 
+                 vscale=\dimentoreal\&sy \space hoffset=\dimentoreal\&hoff
+                 \space voffset=\dimentoreal\&voff}
+    \end{picture}
+
+    \else
+	\message{Bad parameter : #7}
+  \fi
+\fi
+\fi
+\fi
+
+}
+}
+
+}
+
+
+% macros de conversion
+
+{\catcode`p=12 \catcode`t=12 \gdef\gefac#1pt{#1}}
+\let\getfactor=\gefac
+\gdef\dimentoreal#1{\expandafter\getfactor\the#1}
+
+{\catcode`.=12 \catcode`p=12 \catcode`t=12 \gdef\hefac#1.#2pt{#1}}
+\let\hetfactor=\hefac
+\gdef\dimentocount#1{\expandafter\hetfactor\the#1}
+

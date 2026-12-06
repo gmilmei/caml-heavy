@@ -1,0 +1,37 @@
+%               The CAML Interfaces
+
+\documentstyle[11pt,vaxfullpage,titlepage]{book}
+\pagestyle{headings}
+\input{syntax_macro}
+\makeindex
+\makeglossary
+
+%Inclusion de postscript dans du latex%
+\input{figure_ps.tex}
+
+%============================================================================
+
+
+\begin{document}
+
+\include{titre_interface}
+
+\tableofcontents
+
+\newpage
+
+% Interface Maple %
+\include{maple.ml}
+
+% Interface Postscript %
+\include{cps_doc1.ml}
+\input{cps_doc1err.ml.tex}
+\include{cps_doc2.ml}
+
+% Interface CAML - C %
+\include{xdr.ml}
+
+\include{interface.glo}
+\include{interface.idx}
+
+\end{document}

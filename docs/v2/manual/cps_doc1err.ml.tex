@@ -1,0 +1,38 @@
+
+\subsection{Errors}
+\paragraph\ 
+The PostScript errors are caught by CAML in interactive mode
+(immediately in debug mode, or else at the first reading). 
+There are two kinds
+of errors. The PostScript errors:
+
+\begin{verbatim}
+#moveto_PS (2,3);;
+() : unit
+
+#currentpoint_PS();;
+(2,3.00003) : (num * num)
+
+#stroke_PS();;
+() : unit
+
+#currentpoint_PS();;
+
+Evaluation Failed: Error in currentpoint with [ /currentpoint ( current point is undefined ) ]
+\end{verbatim}
+
+after \verb"stroke_PS", the current point disapears and \verb"currentpoint"
+gives the ``nocurrentpoint'' error.
+
+The errors from the communication and management level between 
+PostScript and CAML:
+\begin{verbatim}
+#findfont_PS "Helvetica";;
+(PS_FONT " G1 ") : ps_font
+
+#repeat 451 findfont_PS "Helvetica";;
+
+Evaluation Failed: Error in /Helvetica findfont sts with [ 10 /gensymoverflow ( too many symbols ) ]
+\end{verbatim}
+the number of created symbols is greater than the possible maximum
+(in this case 10).

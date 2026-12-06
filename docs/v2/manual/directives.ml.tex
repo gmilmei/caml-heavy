@@ -1,0 +1,527 @@
+\chapter{Directives and Pragmas}
+\index{Directives}
+\index{Pragmas}\label{directives}
+
+Directives and Pragmas are commands given to the toplevel environment.  For
+example, they can be used to set up compilation modes or to define new infix
+identifiers.
+%or macros.
+
+We first describe the different kinds of CAML toplevel loops, and then
+give the difference between directives, pragmas and usual toplevel
+expressions.
+
+\section{Toplevel modes}
+
+The CAML toplevel can be in one of the following modes:
+\begin{itemize}
+\item interactive mode
+\item code loading mode
+\item compiling mode
+\item pseudo-loading mode
+\end{itemize}
+
+The interactive mode is the toplevel loop you get when beginning a
+session or loading a source file.
+
+The code loading mode is entered when loading a code file.
+
+In both interactive and code loading modes, expressions are evaluated
+and the symbol table is updated with the values of symbols.
+The first one inputs CAML syntax, the second one inputs code.
+
+The compiling mode is a mode where toplevel expressions are compiled
+but not evaluated: the code is not executed. Only types and exceptions
+declarations are evaluated, and the symbol table is temporarily updated, but
+no value is assigned to symbols. Once one gets out of the compilation mode,
+no trace of the compilation is left in the symbol table.
+Such a loop is entered
+when compiling a source file: code is written in the compiled file.
+
+The pseudo-loading mode is a mode where only types and exceptions
+declarations are executed. Code of expressions or other declarations is
+neither loaded nor executed. As in compilation mode, the symbol table is
+temporarily updated,
+but no value is assigned to symbols. This mode is entered by the system,
+for example when compiling a file which \verb"use"s another file: the
+file \verb"use"d is not really loaded (but pseudo-loaded):
+ just what is useful to be
+able to compile the file which contains the \verb"use" directive is loaded.
+
+The compiling mode is to the interactive mode what the pseudo-loading
+mode is to the code loading mode.
+
+A directive is a toplevel command to be executed whatever the current mode is.
+It is a kind of {\em eval-when load compile} facility.
+A pragma is a command to be executed only in compilation mode
+({\em eval-when compile}).
+
+Directives and Pragmas are syntactically distinguished from usual toplevel
+expressions by starting with \verb"#".
+Following a \verb"#", directive and pragma expressions follow essentially
+the same syntax as CAML phrases enriched by some new keywords (standing
+as abbreviations for the most usual commands).
+
+Directives and Pragmas have their own symbol tables.  Values declared as
+directives (resp.  pragmas) are stored in the directive (resp. pragma)
+table; evaluation of directive expressions (resp. pragma) are (roughly
+speaking) done in that table.
+
+Since the \verb"directive" and \verb"pragma" keywords may be followed by any
+legal CAML phrase, there is a notion of environment attached to directives
+and pragmas. Pragmas and directives together with their corresponding 
+environments make sense in compilation and loading modes,
+they are only extended to interactive mode for consistency's sake.
+
+First of all, one should keep in mind that when a toplevel loop asks for
+compiling a file, the CAML system pushes another toplevel loop which will
+takes its input from the file and will be popped when the compilation will
+terminate.
+
+The directive and pragma environments should be seen as extensions of
+the {\em calling} environment, extensions being valid only during the
+compilating (and loading, in case of directives) phase.
+
+The directive environment is {\em linked} to the system environment (the
+environment you get when you call the caml command) in the following way:
+when typing an expression, free variables are searched first in the
+directive environment, and then in the system environment. So, the directive
+environment is on top of the system environment.
+
+The pragma environment is on top of the directive environment, in the same
+way.
+
+These environments exist in interactive mode, and some new ones are allocated
+as soon as you compile a file. In this case, a new directive environment is
+pushed on top of directive environments, a new pragma environment is
+pushed on top of the old one which is itself pushed on top of the new
+directive environment.
+
+
+\section{Syntax of directives and pragmas}
+\index{Syntax of directives and pragmas}
+\index{\verb"#directive"}
+\index{\verb"#pragma"}
+\index{\verb"#use"}
+\index{\verb"#load"}
+\index{\verb"#compile"}
+\index{\verb"autoload"}
+\index{\verb"#infix"}
+\index{\verb"#uninfix"}
+\index{\verb"#fast_arith"}
+\index{\verb"#open_compilation"}
+\index{\verb"#set_default_ol"}
+%\index{\verb"#set_ol_value"}
+%\index{\verb"#set_ol_syntax"}
+\index{\verb"#printer"}
+\index{\verb"#sharing"}
+\index{\verb"#default printer"}
+\index{\verb"#quit"}
+\index{\verb"directive"}
+\index{\verb"pragma"}
+\index{\verb"use"}
+\index{\verb"load"}
+\index{\verb"compile"}
+\index{\verb"autoload"}
+\index{\verb"infix"}
+\index{\verb"uninfix"}
+\index{\verb"fast_arith"}
+\index{\verb"open_compilation"}
+\index{\verb"set_default_ol"}
+%\index{\verb"set_ol_value"}
+%\index{\verb"set_ol_syntax"}
+\index{\verb"printer"}
+\index{\verb"sharing"}
+\index{\verb"default printer"}
+\index{\verb"quit"}
+\paragraph\ 
+The syntax of directives uses the keyword \verb"directive", followed by
+any expression:
+
+\begin{verbatim}
+#directive use "another_file";;
+\end{verbatim}
+
+is an example of directive meaning that what will follow uses a file named
+\verb|"another_file"|, expressing their dependency.
+
+In any mode, such dependencies have to be taken in account.
+
+There are predefined directives and pragmas, with the following syntax:
+
+\syncat{Directives\_or\_Pragmas} {\affect} \kwd{\#} \syncat{Command} \kwd{;;}
+
+\begin{tabular}{ll}
+\syncat{Command} & {\affect} \kwd{directive} \syncat{declaration or expression} \\
+
+	& {\gramor} \kwd{pragma} \syncat{declaration or expression} \\
+
+	& {\gramor} \kwd{use} \syncat{string}  \\
+
+	& {\gramor} \kwd{load} \syncat{string}  \\
+
+	& {\gramor} \kwd{compile} \syncat{string}  \\
+
+	& {\gramor} \kwd{infix} \syncat{identifier}  \\
+
+	& {\gramor} \kwd{uninfix} \syncat{identifier}  \\
+
+	& {\gramor} \kwd{open} \kwd{compilation} \syncat{boolean} \\
+	& {\gramor} \kwd{open} \kwd{overloading} \syncat{boolean} \\
+	& {\gramor} \kwd{open} \kwd{printing} \syncat{boolean} \\
+	& {\gramor} \kwd{open} \kwd{module} \syncat{boolean} \\
+	& {\gramor} \kwd{open} \kwd{optimization} \syncat{number} \\
+
+	& {\gramor} \kwd{fast} \kwd{arith} \syncat{boolean}  \\
+
+	& {\gramor} \kwd{default} \kwd{grammar} \\
+	& {\gramor} \kwd{set} \kwd{default} \kwd{grammar} \syncat{syntax} \\
+
+	& {\gramor} \kwd{eval} \kwd{when} \kwd{print} \syncat{boolean} \\
+
+	& {\gramor} \kwd{printer} \syncat{identifier} \\
+
+	& {\gramor} \kwd{sharing} \kwd{printer} \kwd{for} \kwd{type} \syncat{type} \\
+	& {\gramor} \kwd{default} \kwd{printer} \kwd{for} \kwd{type} \syncat{type} \\
+
+	& {\gramor} \kwd{quit} \\
+
+	\verb";" & \\
+\end{tabular}
+
+\begin{tabular}{ll}
+%\syncat{string\_or\_macro} & {\affect} \syncat{string} \\
+%
+%	& {\gramor} \kwd{\#} \syncat{identifier} \\
+%
+%	\verb";" & \\
+
+\syncat{constraint list} & {\affect} \syncat{identifier} \kwd{:} \syncat{type} \\
+
+	& {\gramor} \syncat{constraint list} \kwd{and} \syncat{constraint list} \\
+
+	\verb";" & \\
+
+\syncat{syntax} & {\affect} \syncat{identifier} \\
+
+	& {\gramor} \syncat{identifier} \kwd{:} \syncat{identifier} \\
+
+	\verb";" & \\
+
+\end{tabular}
+
+\section{Semantics of directives and pragmas}
+\index{\verb"#directive"}
+\index{\verb"#pragma"}
+The \verb"#directive ...;;" and \verb"#pragma ...;;" constructs cover all
+the other cases not listed above.
+
+Other constructs are directives (except the ones concerning printers, which
+have the same behaviour as usual toplevel commands). They usually
+correspond to a function call, and calling that function as a pragma may be
+useful (particularly functions concerning compilation modes and infixes).
+Many functions modifying the compiling environment (\verb"load", \verb"use"
+or \verb"autoload") are secure when used as directives but are not as
+pragmas!
+
+The \verb"#use ...;;" construct calls the \verb"use" facility described in
+the  section about ``{\em Using files}''.
+Note that \verb"use" is available as a function in the directive
+environment.
+
+\begin{verbatim}
+##directive use;;
+Directive <fun> : (string -> unit)
+\end{verbatim}
+
+The \verb"#load ...;;" (resp. \verb"#compile ...;;") constructs call the
+\verb"load" (resp. \verb"compile") function on their
+argument which must be a file name.
+
+The \verb"#infix ...;;" construct calls the \verb"infix" function. One
+should use \verb"#pragma infix ...;;" if the identifier has to be treated as an
+infix only locally.
+
+The \verb"#uninfix ...;;" construct undoes what has been done by an
+\verb"infix" directive.
+
+The \verb"#fast arith ...;;" directive tells the compiler that from now on,
+it has to generate tests as least as possible.
+For instance in this mode, arithmetic is supposed to be done with
+``small'' integers and addition is translated into a single machine
+instruction. When accessing vectors or strings tests for range are ellipsed
+as well.
+
+The \verb"fast_arith" flag is
+global, so it can be sometimes hard to guess the real state of the system.
+The \verb"compile_fast" function should be easier to use.
+
+\index{Optimization}
+The \verb"#open optimization ...;;" directive tells the compiler to optimize
+the compiled code:
+\begin{itemize}
+\item Optimization level 0 is no optimizations at all (and is a safe mode).
+\item Optimization level 1 is as \verb"fast_arith true"
+ (and thus may be unsafe when accessing outside vectors or strings).
+\item Optimization level 2 (or equivalently more than 2) optimizes as much
+ as possible. It is {\em experimental and not secure}:
+in addition with arithmetic and accesses,
+ recursive function calls are optimized.
+\item Negative optimization level is equivalent to level 0.
+\end{itemize}
+
+The \verb"#open compilation ...;;" directive ellipses
+ tests concerning the building of recursive objects
+(which now does not lead to compilation errors).
+ This mode is thus unsafe, since the generated code may be uncorrect.
+
+The \verb"#open overloading ...;;" directive tells the typechecker not to
+reject CAML phrases which present completely ambigous parts. It uses instead
+a default strategy to give a type to these ambigous parts which is generally
+the last declared type compatible with the typechecking constraints (more
+exactly: among those types which allow the resolution of the first
+ambigous type constraint, the last declared type is chosen. Then
+typecheking goes on, and the same process
+is applied for every overloading ambiguity that may appear).
+
+The \verb"#set default grammar ...;;" construct specifies what will be the default
+object syntax used in the sequel. This is again a global value, and may lead
+to the same kind of problems as the \verb"fast_arith" facility.
+
+The \verb"#default grammar;;" construct returns the name of the default
+object syntax and its default entry point.
+
+
+The \verb"#open printing ...;;" directive allows the system to print values
+of abstract types as much as possible, even if it involves to print labels or
+constructors out of scope.
+
+The \verb"#open module ...;;" directive tells the system to export
+all the values and types of a module regardless of its export part. This is 
+only used for debugging.
+
+The \verb"#eval when print ...;;" directive is used to automatically
+force lazy values when printing them.
+
+\label{Printers}
+The \verb"#printer ... for ...;;" construct defines a function as a new
+{\em printer} for objects of its domain with a syntax name (which may be
+unspecified, giving the appearance of a default syntax).
+
+The \verb"#default printer for type ...;;" removes a (maybe) existing
+printer on the specified type, or tells the system to print objects of the
+type as it usually does.
+
+The \verb"#sharing printer for type ...;;" tells the CAML system to show
+the sharing of structures of a given type.
+\begin{verbatim}
+#type 'a shared = Nil_shared | Shared of 'a * 'a shared;;
+Type shared defined
+     Nil_shared : 'a shared
+   | Shared : ('a * 'a shared -> 'a shared)
+
+##open compilation true;;
+Directive () : unit
+
+#let rec x = Shared (1,x);;
+Warning: unsafe recursive declaration
+Value x =
+      (Shared
+       (1,
+        (Shared
+         (1,
+          (Shared
+           (1,
+            (Shared
+             (1,
+              (Shared
+               (1,
+                (Shared
+                 (1,
+                  (Shared
+                   (1,
+                    (Shared
+                     (1,
+                      (Shared
+                       (1,
+                        (Shared
+                         (1,
+                          (Shared
+                           (1,
+                            (Shared
+                             (1,
+                              (Shared
+                               (1,
+                                (Shared
+                                 (1,
+                                  (Shared
+                                   (1,
+                                    (Shared
+                                     (1,
+                                      (Shared
+                                       (..................... ...
+
+limit_print_depth exceeded
+ : num shared
+
+##sharing printer for type num shared;;
+() : unit
+
+#x;;
+shared0
+ where shared0 = (Shared (1,shared0)) : num shared
+
+#(* The sharing is specific to a type instance *)
+#let rec y = Shared ("foo",y);;
+Warning: unsafe recursive declaration
+Value y =
+      (Shared
+       ("foo",
+        (Shared
+         ("foo",
+          (Shared
+           ("foo",
+            (Shared
+             ("foo",
+              (Shared
+               ("foo",
+                (Shared
+                 ("foo",
+                  (Shared
+                   ("foo",
+                    (Shared
+                     ("foo",
+                      (Shared
+                       ("foo",
+                        (Shared
+                         ("foo",
+                          (Shared
+                           ("foo",
+                            (Shared
+                             ("foo",
+                              (Shared
+                               ("foo",
+                                (Shared
+                                 ("foo",
+                                  (Shared
+                                   ("foo",
+                                    (Shared
+                                     ("foo",
+                                      (Shared
+                                       (..................... ...
+
+limit_print_depth exceeded
+ : string shared
+\end{verbatim}
+
+\section{Autoload}
+\index{autoload functions}
+\index{\verb"autoload"}
+\label{autoloads}
+\subsection{Autoload functions}
+\paragraph\ 
+It is very convenient to ``pseudo'' define a function needing a large
+piece of code, as an ``autoload'' identifier. The code will be loaded
+from a (compiled) file, 
+automatically and silently, at the first invocation to the function.
+This evidently spares code zone of the memory, if the function is never used.
+
+Numerous functions of the CAML system are defined ``autoload''
+(including the \verb"trace" function), that is why you may think that 
+some of them run very slowly: in fact you wait the time needed to load
+their corresponding files.
+
+In order to guarantee that compilation and loading of files containing 
+``autoloading'' declarations will behave properly, \verb"autoload" needs to 
+declare symbols
+at compile time, and then it must be executed as a directive. Actually,
+autoload is a syntatic construction belonging to the CAML directive's
+meta-language. Its informal syntax is:
+
+\par\noindent
+\kwd{autoload} \syncat{function\_constraints\_list} \kwd{from} \syncat{filename} 
+
+where
+\syncat{filename} is a string denoting a filename:
+
+\syncat{filename} {\affect} \syncat{Caml expression}
+
+and \syncat{function\_constraint\_list}
+is given by:
+
+\syncat{function\_constraint\_list} {\affect}
+\syncat{function\_name} \kwd{:} \syncat{type}
+{\gramor} \syncat{function\_constraint\_list} \kwd{and}
+\syncat{function\_constraint\_list}
+
+\verb"autoload" takes as last argument a file name, and complains if
+it does not exist or has no corresponding code file. The first argument
+is a list of type constraints of functions declared autoload.
+
+\begin{verbatim}
+#autoload toto : num -> num 
+#     and tata : num -> num -> void
+#from "foo";;
+Warning: (autoload) foo.lo not found
+Forward tata : (num -> num -> unit)
+Forward toto : (num -> num)
+Directive () : unit
+
+#toto;;
+<fun> : (num -> num)
+
+#tata;;
+<fun> : (num -> num -> unit)
+\end{verbatim}
+declares the \verb"toto" and \verb"tata" functions to be autoloaded
+from the file \verb|"foo.lo"|.
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" Autoload call fails if:
+\begin{itemize}
+\item if one of the function constraints does not correspond to a functional
+types.
+\end{itemize}
+\par\noindent
+\verb"--" If a file is loaded, an (autoloaded) function call fails if
+\begin{itemize}
+\item the function called is not defined in file.
+\item the type of the function loaded from the file is different from the
+     function definition type.
+\item the file has already been loaded by the user.
+\end{itemize}
+
+\subsection{Autoload grammars}
+\index{Autoload grammars}
+\index{Grammars (autoload)}
+\paragraph\ 
+The autoload principle is extended to grammars. The syntax is as follows:
+
+\par\noindent
+\kwd{autoload} \kwd{grammar} \lxm{Ident} \kwd{with}
+\syncat{Entries} \verb"from" \syncat{filename}
+
+\syncat{Entries} {\affect} \syncat{Entry} {{\gramor}} \syncat{Entry} \kwd{and}
+\syncat{Entries}
+
+\syncat{Entry} {\affect} \lxm{String} \kwd{at} \kwd{entry} \lxm{String}
+
+\syncat{filename} {\affect} \syncat{Caml expression}
+
+For instance:
+\begin{verbatim}
+#autoload grammar foo
+#with parse_expr at entry Expr
+# and parse_decl at entry Decl
+#from "foobar";;
+Warning: (autoload) foobar.lo not found
+Forward parse_decl : (unit -> ML)
+Forward parse_expr : (unit -> ML)
+Grammar foo (autoload) defined
+   with entries Expr Decl
+Directive () : unit
+\end{verbatim}

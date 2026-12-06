@@ -1,0 +1,95 @@
+\chapter{Memo mechanism}
+\index{Memo mechanism}
+
+\begin{caml_eval}
+(* To be able to typecheck functions !*)
+#use"memo";;
+\end{caml_eval}
+
+This package allows automatic transformation of a function into a
+so-called ``memo-function''.
+This kind of function generally spares some computation when it is
+called twice with the same argument since it does not forget their results.
+That is to say that a table is built by the function and is updated
+each time it is called, remembering that certain arguments lead to
+certain results, so that a further call to the function with the same argument
+directly returns the desired result without more computation than a search in
+the table of previously obtained results.
+
+
+\section{Standard memo primitives}
+\begin{caml_primitive}
+memo
+no_memo_fun
+no_memo
+\end{caml_primitive}
+As in the trace function one may provide the name of the function to be
+``memoized'', say f, to the function \verb"memo",
+then f becomes a memo-function.
+
+\begin{itemize}
+\item \verb"no_memo_fun" reverts this mechanism: the closure whose name is
+argument becomes a ``standard'' closure.
+\item \verb"no_memo" suppresses the effect of all previous memo commands.
+\end{itemize}
+\begin{caml_eval}
+gc true;;
+\end{caml_eval}
+\begin{caml_example}
+timer true;;
+let rec fib (1 | 2) = 1
+      | fib n       = fib (pred n) + fib (n-2);;
+fib 20;;
+memo "fib";;
+fib 20;;
+fib 100;;
+fib 100;;
+\end{caml_example}
+Remark that in this case, without ``memos'', it should be impossible to
+compute \verb"fib 100" in a recursive way,
+ since the result is exactly the number of
+recursive calls needed in the non ``memoized'' version, which is
+evidently much too large ! In this case the memo mechanism
+converts an exponential algorithm into an (almost) linear one.
+
+\section{Other memo primitives}
+
+\begin{caml_primitive}
+memoq
+memo_args_if
+\end{caml_primitive}
+With \verb"memoq", you get ``memoization'' with the \verb"eq"
+(physicall equality) primitive, instead of \verb"=". This is convenient
+for closures or cyclic data structures, or references. In the same vein
+you can use \verb"memo_args_if" when you want to provide your own
+equality to the memo mechanism (for instance the first argument may be
+searched with \verb"eq", the second with "=" and the third by a user's
+defined predicate) in a similar way used for \verb"trace_args_if".
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" Unconsidered use of this feature may completely overflow the memory
+since very large lists may be built and maintened (i.e. garbage is never 
+collected). To prevent this overflow, you may evaluate
+\verb|no_memo_fun "f";memo "f"| to reset the association list enclosed
+in the memoized function \verb"f", as soon as you are sure that you 
+no longer need the previously computed results.
+
+\verb"--" Moreover a memo function may run more slowly than its original
+version, typically when the overhead to retrieve the result is much
+bigger than to recompute it. Consider for example the memo version
+associated with:
+\begin{caml_verify}
+let is_one = fun 1 -> true | _ -> false;;
+\end{caml_verify}
+If memoized, the function \verb"is_one" will spend much more time to record
+its results than to compute directly the result.
+The story is even worse when a recursive function never
+\begin{em}reuses\ \end{em} a previously computed result (the so-called Ackerman
+function leads to this category of problems).
+
+Nevertheless the memo mechanism may be still very useful in appropriate
+cases.

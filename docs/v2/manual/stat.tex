@@ -1,0 +1,143 @@
+\chapter{Statistics}
+\index{Statistics}
+In order to improve efficiency it is often the case that the programmer
+needs to detect which parts of his source text is the more often used.
+Then he may center his efforts on these parts to produce efficient code.
+This package offers the possibility of recording the number of calls of
+functions, and the computational time spent inside them.
+
+\section{Statistics on number of calls}
+\index{Statistics on number of calls}
+
+\begin{caml_eval}
+lib_load"stat";;
+\end{caml_eval}
+
+\subsection{Primitives for call statistics}
+\paragraph\ 
+There are three functions provided:
+\begin{caml_primitive}
+stat
+no_stat
+no_stat_fun
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"stat" is an ``autoload'' function predefined in the CAML system,
+which, given the name of the function \verb"foo",
+ will record all the calls to \verb"foo"
+and report these statistics (if any) for each phrase evaluated at top-level.
+\item \verb"no_stat_fun" reverts this process for a single function.
+\item \verb"no_stat" cancells all statistics currently active and reverts the
+ old behaviour of ``statted'' functions.
+\end{itemize}
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" if no calls to any functions you have put statistics on are
+performed during the evaluation of a CAML phrase, the CAML toplevel will
+nevertheless display \verb"Statistics:".
+This is designed because the statistics tend to slow down
+the functions and you have to remember to ``unstat'', in order to return to
+the normal speed of computation.
+
+
+\subsection{Examples of statistics}
+\begin{caml_example}
+let rec map f = map_rec where rec 
+ map_rec = fun [] -> [] | (h::t) -> f h :: map_rec t;;
+stat "map";;
+(* Note that calls at different levels are reported separately *)
+let g = map succ in g (replicate 100 1);();;
+(* Don't forget that statistics are in action somewhere *)
+print_string "CAML";;
+no_stat_fun "map";;
+\end{caml_example}
+\begin{caml_eval}
+gc true;;
+\end{caml_eval}
+\begin{caml_example}
+(* Statistics slow down computation *)
+timer true;;
+let g = map succ in g (replicate 1000 1);();;
+stat "map";;
+let g = map succ in g (replicate 1000 1);();;
+(* Back to standard performance *)
+no_stat();;
+let g = map succ in g (replicate 1000 1);();;
+\end{caml_example}
+
+\begin{caml_eval}
+timer false;;
+\end{caml_eval}
+
+\section{Recording Runtimes}
+\index{Recording Runtimes}
+To complete the preceding statistics on the dynamic behaviour of functions,
+we describe now how to record the amount of computational time spent in a
+given function.
+
+\section*{Primitives for timing}
+\index{Primitives for timing}
+\begin{caml_eval}
+#use(lib_directory^"timing");;
+\end{caml_eval}
+\begin{caml_primitive}
+timing
+no_timing_fun
+no_timing
+\end{caml_primitive}
+These are strictly analogous to statistics on calls.
+
+Notice that for efficiency purposes a recursive function is not ``timed''
+as soon as
+it is currently running (i.e.: it has been already called for some argument).
+This prevents the overhead of recording times becoming prohibitive.
+Without this restriction, the functions which do a very small amount of
+ work for each recursive call (e.g. \verb"fib"), would become completely
+inefficient.
+For the same reasons only the functions of a single argument can be
+``timed''.
+
+\section*{Printing messages when reporting times}
+\index{Printing messages when reporting times}
+\begin{caml_primitive}
+set_timing_message
+timing_with_message
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"timing_with_message" allow to put time recording on a function
+and simultaneously to fix a message which will be display when
+reporting runtimes of the function. For example CAML uses this
+possibility to print \verb"Runtime:" when timer is on.
+\item \verb"set_timing_message"  fixes (or changes) the reporting message of a
+ function with runtime statistics.
+\end{itemize}
+
+\section*{Timing examples}
+\begin{caml_example}
+let rec fib = fun (1|2) -> 1 | n -> fib (pred n) + fib (n-2);;
+let rec fact = fun 0 -> 1 | n -> n * fact (pred n);;
+timer true;;
+timing"fact";;
+timing"fib";;
+fib 20;fact (fib 10);fact (fib 9);;
+no_timing();;
+timer true;;
+fib 20;fact (fib 10);fact (fib 9);;
+\end{caml_example}
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"-- no_timing" switches off the CAML timer since this timer is just
+a particular case using the timing package !
+
+
+\begin{caml_eval}
+no_timing();;
+\end{caml_eval}

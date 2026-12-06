@@ -1,0 +1,1567 @@
+%\includeonly{chapter2}
+
+%\batchmode
+% Manuel de graphique caml
+
+% Guy Cousineau
+
+% Process in caml with:
+% latex_file "cours"
+% Warning : dont add extra empty lines inside a caml_example, since
+%  it is treated as a toplevel return and results in a bad extra #
+\documentstyle[11pt,A4,epsf]{report}
+\let\DVITOPS=\dvips
+
+%\textwidth=15cm
+%\input{cours_macros}
+%\input{ /usr/local/caml/V2-6.1/doc/macros/figure_ps}
+\makeindex
+\makeglossary
+
+\begin{document}
+
+\title{A proposal for graphics in caml}
+
+\author{Emmanuel Chailloux \& Guy Cousineau}
+\maketitle
+
+\tableofcontents
+
+\chapter*{Introduction}
+
+This document presents a proposal for a graphic library
+in caml. The graphic model used here has been strongly
+influenced by Postscript and the available implementation
+relies on a translation to Postscript. However, the Postscript
+concepts are interpreted in a functional spirit
+and nothing remains from the Postscript language or from
+Postscript imperative notions such as "current point" or
+"current path" etc.  Moreover, the translation to Postscript
+is only one possible back end for this library.
+
+Every graphic notion corresponds here to a Caml type. The functions
+operating on graphic objects are true functions (non-destructive)
+except the one that modifies a bitmap pixel.
+All visible graphic objects are of type "picture". 
+Pictures are arbitrarily located in the plane
+with no coordinate restrictions. 
+They are subjects to arbitrary linear transformations and
+in particular can be freely translated, rotated and scaled. 
+They are constructed from more basic objects such as sketches
+(sets of pure lines without width or color), texts or bitmaps.
+They can be combined in various ways.
+In order to be displayed on a screen or on paper they have
+to be submitted to a final transformation that makes them
+appear on the displayed page i.e. in the rectangle defined
+by left bottom corner (0,0) and upper right corner
+(page width,page height) expressed in points (1/72 of an inch).
+
+There are two ways of obtaining pictures in this system.
+You either produce Postscript files that you can then send
+to devices such as a laser\_writer or dxpsview or have an
+interactive Postscript interpretor running in parallel with
+caml in order to see you pictures as the immediate result of
+a caml execution. Unfortunately, no Postscript interpretor
+that we know of is really reliable at the moment. We hope that
+one will appear soon. Of course, this system should be particulary
+pleasant on NeXT machine where PostScript is used for standard display.
+The system will work in color as soon as color is available.
+
+Comments are welcome  on the design, on the implementation
+and on the terminology.
+
+At present, this manual is not self-contained and the reader will
+need a Postscript manual to supply the missing information. We intend
+however to make it self-contained in the future (as part of the
+documentation of caml).
+
+
+\chapter{Presentation of the system}
+
+
+\section{Basic Geometric Notions}
+
+The most basic notion is that of a point which corresponds
+to the following caml type:
+\index{point}
+\begin{verbatim}
+type point = {xc:float;yc:float}
+\end{verbatim}
+\verb|O:point| is the origin of the coordinate system.
+
+\subsection{Geometric elements}
+A geometric element is either a polygonal line represented by a 
+sequence of points or a circle arc represented by a center, a radius
+and two angles or a Beziers curve represented by a start point,
+an end point and two control points. The corresponding caml type
+is the following:
+\index{geometric_element}
+\begin{verbatim}
+type geom_element =
+  Seg of point list
+| Arc of point * float * float * float   
+| Curve of point * point * point * point
+\end{verbatim}
+
+\subsection{Transformations}
+\index{transformation}
+A transformation is represented by a $3 \times 3$ matrix which has shape:
+\[ \left(
+   \begin{array}{ccc}
+    m_{11}&   m_{12}&   m_{13}\\
+    m_{21}&   m_{22}&   m_{23}\\
+    0&	    0&	    1
+   \end{array}
+   \right)
+\]
+It operates on vectors
+\[ \left(
+   \begin{array}{c}
+    x\\
+    y\\
+    1
+   \end{array}
+   \right)
+\]
+that represent points with coordinates (x,y).
+
+The library offers various function to build transformations:
+
+\glossary{id_trans}
+\glossary{translation}
+\glossary{rotation}
+\glossary{Orotation}
+\glossary{scaling}
+\glossary{symetry}
+\glossary{vsymetry}
+\glossary{hsymetry}
+\glossary{handle_transform}
+\glossary{make_transformation}
+
+\begin{verbatim}
+id_trans : transformation
+translation : float * float -> transformation
+rotation : point -> float -> transformation
+Orotation : float -> transformation
+scaling : float * float -> transformation
+symetry : float * float -> transformation
+vsymetry : float -> transformation
+hsymetry : float -> transformation
+handle_transform :
+point * point -> point * point -> transformation
+make_transformation :
+float * float * float * float * float * float ->
+ transformation
+\end{verbatim}
+
+\begin{itemize}
+
+\item 
+\verb|id_trans| is the identity transformation.
+
+\item 
+\index{translation}
+\verb|translation(a,b)| builds a transformation which performs displacement
+a on the x-coordinate and displacement b on the y-coordinate.
+
+\item
+\index{rotation}
+\verb|rotation pt alpha| builds a rotation of center pt and angle alpha.
+
+\item
+\verb|Orotation alpha| builds a rotation of center O and angle alpha.
+Angles are expressed in degrees.
+
+\item
+\index{scaling}
+\verb|scaling (a,b)| builds a scaling transformation which uses scale f
+actor a on
+the x-coordinate and scale factor b on y-coordinate.
+
+\item
+\index{symetry}
+\verb|symetry (a,b)| builds a symetry according to the line $y=ax+b$.
+
+\item
+\verb|vsymetry a| builds a symetry according to the line $x=a$.
+
+\item
+\verb|hsymetry a| builds a symetry according to the line $y=a$.
+
+\item
+\verb|handle_transform (pt1,pt2) (pt3,pt4)| builds a linear transformation
+that maps pt1 to pt3 and pt2 to pt4. It fails if pt1=pt2 or pt3=pt4.
+Normally, the user will use this function only implicitly
+when performing higher level picture composition using ports.
+(cf. section \ref{ports}).
+
+\item
+\verb|make_transformation(a,b,c,d,e,f)| creates a transformation
+with matrix
+\[ \left(
+   \begin{array}{ccc}
+    a&   b&   c\\
+    d&   e&   f\\
+    0&	 0&   1
+   \end{array}
+   \right)
+\]
+\end{itemize}
+
+\noindent
+The available operations on transformations are the followings:
+\index{transformation composition}
+\glossary{compose_transformation}
+\glossary{prefix CT}
+\glossary{inverse_transformation}
+\glossary{INV}
+
+\begin{verbatim}
+compose_transformation :
+transformation -> transformation -> transformation
+prefix CT :
+transformation * transformation -> transformation
+inverse_transformation : transformation -> transformation
+INV : transformation -> transformation
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|compose_transformation T1 T2| produces the composition of transformations
+T1 and T2. 
+
+\item
+\verb|CT| is an infix version of the same function.
+
+\item
+\verb|inverse_transformation T| produces the inverse of transformation T 
+provided that it is invertible. 
+
+\item
+\verb|INV| is an abbreviated name for the same function.
+
+\end{itemize}
+
+
+\section{Sketches}
+\index{sketch}
+A sketch is basically a sequence of geometric elements. It corresponds
+to what is called a ``path'' in the Postscript terminology. A sketch
+can be later made into a picture by drawing it with given linestyle
+and color or filling it with given fillstyle and color. Or it can be used
+to clip part of a picture. Before being used to produce pictures, they can
+be composed and transformed. Only elementary composition of sketches is
+described in this section. More elaborate composition operations are
+described in section \ref{composition}.
+
+\glossary{make_sketch}
+\glossary{join_sketches}
+\glossary{prefix JSK}
+\glossary{transform_sketch}
+
+\begin{verbatim}
+make_sketch : geom_element list -> sketch
+join_sketches : sketch -> sketch -> sketch
+prefix JSK : sketch * sketch -> sketch
+transform_sketch : transformation -> sketch -> sketch
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|make_sketch| builds an object of type sketch from a list of geometric
+elements.
+
+\item
+{sketch composition}
+\verb|join_sketches| puts together two sketches without moving any of them.
+It has an infix version \verb|JSK|.
+
+\item
+\index{sketch transformation}
+\verb|transform_sketch T sk| applies transformation T to sketch sk. 
+It is a fast
+operation since it invokes at most one matrix multiplication.
+The transformation on the elements of the sketch are normally performed
+only at display time.
+
+\end{itemize}
+
+\section{Painting Information}
+The painting information uses the following types:
+
+\index{color}
+\index{linecap}
+\index{linejoin}
+\index{linestyle}
+\index{fillstyle}
+\index{clipstyle}
+
+\begin{verbatim}
+type color = Rgb of float * float * float
+           | Hsb of float * float * float
+           | Gra of float
+
+type linecap = Buttcap | Squarecap | Roundcap
+
+type linejoin = Beveljoin | Roundjoin | Miterjoin
+
+type linestyle = {linewidth:float;
+                  linecap:linecap;
+                  linejoin:linejoin;
+                  dashpattern:int list}
+
+type fillstyle = Nzfill | Eofill
+type clipstyle  = Nzclip | Eoclip
+\end{verbatim}
+
+\section{Pictures}
+\index{picture}
+Pictures can be built from sketches, bitmaps and texts. They can be
+composed and transformed in elaborated ways. In this section, we describe
+how pictures can be made from sketches and give only elementary composition
+and transformation operations. The rest is described in the following
+sections.
+
+Here are the two functions that make pictures from sketches:
+
+\glossary{make_draw_picture}
+\glossary{make_fill_picture}
+
+\begin{verbatim}
+make_draw_picture : linestyle * color -> sketch -> picture
+make_fill_picture : fillstyle * color -> sketch -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|make_draw_picture| produces a picture from a sketch by giving uniformly
+a linestyle and a color to its elements.
+
+\item
+\verb|make_fill_picture| produces a picture from a sketch by filling its interior
+defined accordingly to the given fillstyle with paint of the given color.
+In order for this to work, the sketch has to be a closed line or a set
+of closed line. If it is not, then it will be closed at display time
+in the same way as Postscrip closes pathes.
+
+\end{itemize}
+
+\glossary{change_color_picture}
+\glossary{change_linestyle_picture}
+\glossary{change_linewidth_picture}
+
+\begin{verbatim}
+change_color_picture : color -> picture -> picture
+change_linestyle_picture : linestyle -> picture -> picture
+change_linewidth_picture : float -> picture -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|change_color_picture c p| produces a new picture which is
+similar to \verb|p| except for the color. It does not work on pictures
+that have been obtained by composing different pictures since those
+might contain different colors and it should be meaningless to
+change them in a uniform way.
+
+\item
+\verb|change_linestyle_picture lsty p| 
+and \verb|change_linewidth_picture n p| change respectively
+linestyle and linewidth. They work only on picture that have
+been created by \verb|make_draw_picture| or
+\verb|make_default_draw_picture|.
+
+\end{itemize}
+
+\glossary{clip_picture}
+\glossary{transform_picture}
+\glossary{join_pictures}
+\glossary{prefix JPICT}
+\glossary{join_picture_list}
+
+\begin{verbatim}
+clip_picture : clipstyle -> sketch -> picture -> picture
+transform_picture : transformation -> picture -> picture
+join_pictures : picture -> picture -> picture
+prefix JPICT : picture * picture -> picture
+join_picture_list : picture list -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\index{clipping}
+\verb|clip_picture clipsty sk pict| builds a picture containing what in
+picture pict is inside sketch sk according to clipping rule clipsty.
+
+\item
+\index{picture transformation}
+\verb|transform_picture T pict| applies transformation T to picture pict.
+If pict contains draw pictures, their linewidth is modified according
+to the transformation.
+
+\item
+\index{picture composition}
+\verb|join_pictures pict1 pict2| makes a unique picture by putting together
+pict1 and pict2 without performing any coordinate modification on them.
+If pict1 and pict2 overlap, pict2 is painted over pict1.
+
+\item
+\verb|JPICT| is an infix form of the same function.
+
+\item
+\verb|join_picture_list| iterates a join\_pictures operation on all elements
+of a picture list from left to right.
+
+\end{itemize}
+
+
+\section{Picture Composition}
+\label{composition}
+\index{picture composition}
+In this section, we describe more elaborate picture compositions in which
+some transformation is performed in order to make the involved pictures
+fit together in a particular way. These kinds of composition come in
+two flavors. The first one uses rectangular frames and adjust pictures
+such that their frames fit nicely together either side by side or one on
+top of the other. The second one uses sets of handles provided by the user
+in order to determine how pictures should be positionally related.
+We describe the two approaches in the two following subsections.
+
+\subsection{Composition using Frames}
+\index{frame}
+The caml graphic system maintains a frame information for graphic objects.
+A frame for a sketch or a picture is a rectangle with sides parallel to
+the axes that contains it. It is not guaranteed to be always the smallest
+rectangle containing the object since during transformations, the new frame
+is computed using the old frame and not all the object points. Moreover,
+the user can choose to determine the frame of an object by himself and under
+his own responsibility. Frames provide the basis to define various
+operations such as  rotation of an object  around its center 
+(defined as its frame center), horizontal and vertical flip operations,
+changing the size of an object to fit it in a different frame or
+putting an object besides or over another object adjusting their frame
+width and frame height.
+
+Frames are object of the following caml type:
+\begin{verbatim}
+type frame = {xmin:float; xmax:float; ymin:float; ymax:float}
+\end{verbatim}
+
+The following functions operate on frames
+
+\glossary{frame_center}
+\glossary{extend_frame}
+\glossary{transform_frame}
+\glossary{frame_to_frame_transform}
+
+\begin{verbatim}
+frame_center : frame -> point
+extend_frame : extension -> float -> frame -> frame
+transform_frame : transformation -> frame -> frame
+frame_to_frame_transform : frame -> frame -> transformation
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|frame_center| computes the center of a frame.
+
+\item
+\verb|extend_frame str k fr| performs an extension of the frame fr 
+using proportion k of the width in horizontal direction and
+proportion k of the height in vertical direction.
+This extension will be done in all directions, or only horizontally
+or only vertically or only to the left, right, top or bottom
+depending on the value of string \verb|str| which can be
+\verb|"all","horiz","vertic","left","right","top","bottom"|.
+
+\item
+\verb|transform_frame T fr| performs transformation T on frame fr.
+
+\item
+\verb|frame_to_frame_transform  fr1 fr2| computes the linear 
+transformation that transforms frame fr1 to frame fr2.
+
+\end{itemize}
+
+\noindent
+The following functions relate frames, sketches and pictures:
+
+\glossary{sketch_frame}
+\glossary{picture_frame}
+\glossary{sketch_center}
+\glossary{picture_center}
+\glossary{fit_sketch_in_frame}
+\glossary{fit_picture_in_frame}
+\glossary{force_sketch_in_frame}
+\glossary{force_picture_in_frame}
+\glossary{extend_sketch_frame}
+\glossary{extend_picture_frame}
+\glossary{add_frame_to_picture}
+
+\begin{verbatim}
+sketch_frame : sketch -> frame
+picture_frame : picture -> frame
+sketch_center : sketch -> point
+picture_center : picture -> point
+fit_sketch_in_frame : sketch -> frame -> sketch
+fit_picture_in_frame : picture -> frame -> picture
+force_sketch_in_frame : frame -> sketch -> sketch
+force_picture_in_frame : frame -> picture -> picture
+extend_sketch_frame :
+extension -> float -> sketch -> sketch
+extend_picture_frame :
+extension -> float -> picture -> picture
+add_frame_to_picture :
+linestyle * color -> picture -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|sketch_frame| and \verb|picture_frame| give access 
+to the frame of sketch or picture.
+
+\item
+\verb|fit_sketch_in_frame| and \verb|fit_picture_in_frame| scale 
+and translate a
+sketch or a picture in order to make its frame coincide with the
+given frame.
+
+\item
+\verb|force_sketch_in_frame| and \verb|force_picture_in_frame| 
+give an arbitrary
+frame to a sketch or a picture.
+
+\item
+\verb|extend_sketch_frame| and \verb|extend_picture_frame| 
+apply the extend\_frame
+function to the frame of a sketch or a picture.
+
+\item
+\verb|add_frame_to_picture| makes the frame a part of
+the picture i.e. make it visible.
+\end{itemize}
+
+\noindent
+The following transformations operate according to the frame of a sketch or a
+picture.
+
+\glossary{vflip_sketch}
+\glossary{vflip_picture}
+\glossary{hflip_sketch}
+\glossary{hflip_picture}
+\glossary{rotate_sketch}
+\glossary{rotate_picture}
+
+\begin{verbatim}
+vflip_sketch : sketch -> sketch
+vflip_picture : picture -> picture
+hflip_sketch : sketch -> sketch
+hflip_picture : picture -> picture
+rotate_sketch : float -> sketch -> sketch
+rotate_picture : float -> picture -> picture
+\end{verbatim}
+
+\begin{itemize}
+\index{sketch transformation}
+\index{picture transformation}
+\item
+\verb|vflip_sketch| and 
+\verb|vflip_picture| apply a symetry with respect to the
+vertical symetry axis of the frame.
+
+\item
+\verb|hflip_sketch| and 
+\verb|hflip_picture| apply a symetry with respect to the
+horizontal symetry axis of the frame.
+
+\item
+\verb|rotate_sketch| and 
+\verb|rotate_picture| apply a rotation with respect to
+the center of the frame.
+
+\end{itemize}
+
+\noindent
+The following composition functions use frames to build new objects by
+placing them side by side or one over the other.
+
+\glossary{besides_sketch}
+\glossary{besides_picture}
+\glossary{prefix BSK}
+\glossary{prefix BPICT}
+\glossary{over_sketch}
+\glossary{over_picture}
+\glossary{prefix OSK}
+\glossary{prefix OPICT}
+\glossary{prefix BPICT'}
+\glossary{prefix OPICT'}
+
+\begin{verbatim}
+besides_sketch : sketch -> sketch -> sketch
+besides_picture : picture -> picture -> picture
+prefix BSK : sketch * sketch -> sketch
+prefix BPICT : picture * picture -> picture
+over_sketch : sketch -> sketch -> sketch
+over_picture : picture -> picture -> picture
+prefix OSK : sketch * sketch -> sketch
+prefix OPICT : picture * picture -> picture
+prefix BPICT' : picture * picture -> picture
+prefix OPICT' : picture * picture -> picture
+\end{verbatim}
+
+\begin{itemize}
+\index{sketch composition}
+\index{picture composition}
+\item
+\verb|besides_sketch| and 
+\verb|besides_picture| scale their second argument in 
+order to make its frame height coincide with the frame height of
+its first argument and translate it so that the left edge of the
+second argument frame coincide with the right edge of the first
+argument frame.
+
+\item
+\verb|over_sketch| and 
+\verb|over_picture| scale their second argument in 
+order to make its frame width coincide with the frame width of
+its first argument and translate it so that the top edge of the
+second argument frame coincide with the bottom edge of the first
+argument frame.
+
+\item
+\verb|BSK, BPICT, OSK, OPICT| are infix versions.
+
+\item
+\verb|BPICT'| and \verb|OPICT'| act as \verb|BPICT|
+and \verb|OPICT| except that the second argument is not
+scaled. Only its frame is.
+
+\end{itemize}
+
+\subsection{Composition using Handles}
+\index{interface}
+Pictures can be given handles in order to combine in specific ways to
+other pictures. Sets of (possibly named) handles are implemented as
+the following caml type:
+\label{ports}
+\begin{verbatim}
+type interface = no_port | one_port of point * point
+                        | ports of (string * port) list
+\end{verbatim}
+\index{port}
+So an interface can offer either no port or one port  or a tree of ports
+in which each port is refered to by a list of strings which describes
+the path leading to it.
+
+Every picture has an input interface and an output interface.
+By default, their value is ``no\_port''.
+They are set and accessed by the following functions:
+
+\glossary{picture_input_interface}
+\glossary{picture_output_interface}
+\glossary{set_picture_interfaces}
+
+\begin{verbatim}
+picture_input_interface : picture -> interface
+picture_output_interface : picture -> interface
+set_picture_interfaces :
+picture -> interface * interface -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|set_picture_interfaces (in,out) p| builds a picture similar to p
+but with in and out as input and output interfaces.
+
+\end{itemize}
+
+Pictures having at most one input port and one output port
+can be composed easily using the function:
+\glossary{attach_pictures}
+\glossary{prefix APICT}
+
+\begin{verbatim}
+attach_pictures : picture * picture -> picture
+\end{verbatim}
+or
+\begin{verbatim}
+prefix APICT : picture * picture -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\index{picture composition}
+\verb|attach_pictures p1 p2| uses the function 
+\verb|handle_transform| to
+transform picture p2 so that its input port coincide with the
+output port of picture p1. The combined picture takes the input
+port of p1 as its input port and the (transformed) output port
+of p2 as its output port.
+
+\end{itemize}
+
+
+If what you need is to attach a picture to several other pictures
+then you should give it an input or/and output interface with
+several (named) ports and use the function:
+
+\glossary{named_attach_pictures}
+
+\begin{verbatim}
+named_attach_pictures :
+picture * picture -> string list * string list -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\index{picture composition}
+\verb|named_attach_pictures (p1,p2) (a1,a2)| uses the function
+\verb|handle_transform| to transform picture p2 so that its
+input port denoted by path a2 coincide with the output port
+of picture p1 denoted by path a1.
+The combined picture takes as its input interface the input 
+interface of p1 and as its output interface a combination
+of the output interface of p1 and of the output interface of p2
+which is obtained by substituting in the output interface of p1
+the port denoted by a1 by the output interface of p2 in which
+all ports have been transformed according to the transformation
+operated on p2.
+
+\end{itemize}
+
+
+\section{Bitmaps}
+\index{bitmap}
+A bitmap is basically a two dimensional array of pixels. It has a height,
+a width and a depth. The depth is the number of bits used for pixels.
+Possible values are 1,2,4 or 8. It also has a position which is given by its
+lower left corner. These informations are given by the functions:
+
+\glossary{bitmap_width}
+\glossary{bitmap_height}
+\glossary{bitmap_depth}
+\glossary{get_pixel}
+
+\begin{verbatim}
+bitmap_width : bitmap -> int
+bitmap_height : bitmap -> int
+bitmap_depth : bitmap -> int
+get_pixel : bitmap -> int -> int -> int
+\end{verbatim}
+
+Bitmaps can be created using the following functions:
+
+\glossary{create_bitmap}
+\glossary{set_bitmap_point}
+\glossary{read_bitmap}
+
+\begin{verbatim}
+create_bitmap : int -> int -> int -> bitmap
+set_pixel : bitmap -> int -> int -> int -> unit
+read_bitmap : int -> string -> bitmap
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|create_bitmap x y w h d| creates a bimap with width w, heigt h, depth d,
+color white everywhere and with lower left corner at point (x,y).
+
+\item
+\verb|set_bitmap_point b x y n| sets point (x,y) in bitmap b to the value n.
+
+\item
+\verb|read_hexastring_bitmap filename| reads from the file filename
+a black and white bitmap (with depth 1) coded using hexadecimal
+character e.g. a black and white bitmap in Postscript format
+(You can obtain such a bitmap by dumping a window in the X-window system).
+The bitmap might look strange on its right edge because
+some of the last bits of the representation of each line
+might be non significant. To get an exact representation of the bitmap,
+you must use function \verb|read_hexastring_bitmap_with_width|
+to which you have to provide the exact width.
+When reading a bitmap file you will probably ignore the exact width.
+You will then first use \verb|read_hexastring_bitmap|, then read
+the width of what you have obtained and guess the real one
+
+\end{itemize}
+
+\noindent
+Bitmaps can be transformed using the following functions:
+
+\glossary{map_bitmap}
+\glossary{convert_bitmap}
+
+\begin{verbatim}
+map_bitmap : (int -> int) -> bitmap -> bitmap
+convert_bitmap : int * (int -> int) -> bitmap -> bitmap
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|map_bitmap f b| applies function f to each pixel of a bitmap
+to produce a new bitmap with the same width, height and depth.
+Function \verb|f| should be defined to produce values
+smaller than this depth.
+
+\item
+\verb|convert_bitmap (n,f) b| creates a bitmap with same width 
+and height but with depth n, setting each pixel \verb|(i,j)| to
+the value \verb|f b i j|. This extends the function 
+\verb|map_bitmap| in two ways. First the new bitmap can have a different
+depth. Second the point \verb|(i,j)| in the new bitmap may depend
+on more than just point \verb|(i,j)| of the old bitmap: it might
+for instance use some neighborhood of this point.
+
+\end{itemize}
+
+\noindent
+A bitmap is transformed into a picture using function
+\glossary{make_bitmap_picture}
+
+\begin{verbatim}
+make_bitmap_picture : bitmap -> picture
+\end{verbatim}
+It can then be used as any other picture.
+
+
+\section{Texts}
+\index{text}
+Picture texts are strings of characters that will be displayed in a given
+font style and a given size at a given position. To make a text picture,
+use the folowing functions:
+
+\glossary{make_font}
+\glossary{make_text_picture}
+\glossary{make_default_text_picture}
+
+\begin{verbatim}
+make_font : string -> float -> font
+make_text_picture : string -> font -> color -> picture
+make_default_text_picture : string -> picture
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|make_font fontstyle size| builds a font with given
+font style and given size
+
+\item
+\verb|make_text_picture pt str font| builds  a 
+text picture with the given characteristics.
+
+\item
+\verb|make_default_text_picture pt str| builds a text picture 
+with the given characteristics and
+default\_font.
+
+\end{itemize}
+
+Font size is measure in points (1/72 inch) and can be any number.
+
+The list of available font styles are obtained using function:
+
+\glossary{print_font_list}
+
+\index{fonts}
+\begin{verbatim}
+print_font_list : unit -> unit
+\end{verbatim}
+This list is dependant on the device and sofware used for display.
+For a laser\_writer, the list might be
+
+\begin{verbatim}
+#print_font_list();;
+Default font is Courier
+Available fonts are: Default
+Courier
+Courier-Oblique
+Courier-Bold
+Courier-BoldOblique
+Times-Roman
+Times-Bold
+Times-Italic
+Times-BoldItalic
+Helvetica
+Helvetica-Bold
+Helvetica-Oblique
+Helvetica-BoldOblique
+Symbol
+() : unit
+\end{verbatim}
+
+\section{Defaults}
+
+Some functions use default graphic options.
+The defaults are:
+
+\begin{verbatim}
+linewidth = 1.0
+linecap = Roundcap
+linejoin = Roundjoin
+dashpattern=[]
+fillstyle = Eofill
+clipstyle = Eoclip
+color = gra 0.0
+display_frame =
+\end{verbatim}
+
+Current defaults can be accessed by the following functions:
+
+\glossary{default_color }
+\glossary{default_fillstyle}
+\glossary{default_linestyle}
+
+\index{defaults}
+\begin{verbatim}
+default_color  : unit -> color
+default_fillstyle : unit -> fillstyle
+default_linestyle : unit -> linestyle
+\end{verbatim}
+
+Current defaults can be modified by the folllowing functions:
+
+\glossary{set_default_color}
+\glossary{set_default_linewidth}
+\glossary{set_default_linecap}
+\glossary{set_default_linejoin}
+\glossary{set_default_dashpattern}
+
+\begin{verbatim}
+set_default_color : color -> color
+set_default_linewidth : float -> float
+set_default_linecap : linecap -> linecap
+set_default_linejoin : linejoin -> linejoin
+set_default_dashpattern : int list -> int list
+\end{verbatim}
+
+The functions that use defaults are the followings:
+
+\glossary{make_default_draw_picture}
+\glossary{make_default_fill_picture}
+
+\begin{verbatim}
+make_default_draw_picture : sketch -> picture
+make_default_fill_picture : sketch -> picture
+\end{verbatim}
+
+\section{Display functions}
+\index{display}
+The functions described in this section produce a Postscript translation
+for a picture. If there is a postscript\_channel open, this 
+translation will be written into a file
+and, if there is a Postscript interpretor running, the result will
+displayed on your screen. See next section for a description
+of the different facilities.
+
+The main display functions are the followings:
+
+\glossary{display_picture}
+\glossary{show_picture}
+
+\begin{verbatim}
+display_picture : picture -> unit
+show_picture : picture -> unit
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|display_picture p| just produces a Postscript translation for
+your picture without checking whether it fits on the display page.
+You can use it several times to display different pictures on
+the same page
+
+\item
+\verb|show_picture p| in addition scales and translates your
+picture to make it appear in the center of a new page. The scaling
+respects the proportions of your picture and leaves a minimal margin
+on each side that can be set using function 
+\verb|set_display_margin|.
+
+\end{itemize}
+
+These functions have variants that make the frame visible:
+
+\glossary{display_picture_with_frame}
+\glossary{show_picture_with_frame}
+
+\begin{verbatim}
+display_picture_with_frame : picture -> unit
+show_picture_with_frame : picture -> unit
+\end{verbatim}
+
+Functions that make handles visibles are not implemented yet.
+
+Finally, to have your pictures printed on a laser\_writer or to
+insert them in a Latex document, you can use the following
+functions:
+
+\glossary{laser}
+
+\begin{verbatim}
+laser : (picture -> unit) -> string -> picture -> unit
+latex_picture : picture -> string -> unit
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\index{laser printer}
+\verb|laser print_command display_function pict| will produce a Postscript
+translation of picture pict using the chosen display\_function and write
+it into a file, then send the file to a printer using the chosen
+print\_command. For instance, you might define your favorite printing function
+as
+\begin{verbatim}
+#let show_on_laser = laser show_picture "lpr";;
+Value show_on_laser is <fun> : picture -> unit
+\end{verbatim}
+
+\item
+\index{latex}
+\verb|latex_picture p filename| creates a filename.ps file and
+a filename.ps.box file. Together with the "latex\_file" facility
+and the latex macros "epsf"
+%pictureps" and "figureps" 
+it provides
+an easy way to have caml pictures in a latex document as the
+one you are reading.
+
+\end{itemize}
+
+
+\section{Producing Postscript files}
+
+If what you want is to produce a Postscript file that contains
+the Postscript translation of your pictures, you have to
+use the following functions:
+
+\glossary{open_PS}
+\glossary{close_PS}
+
+\begin{verbatim}
+open_PS : string -> ps_channel
+close_PS : unit -> ps_channel
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|open_PS filemane| opens a channel to the file 
+\verb|filename.ps| that will be used by all display function
+until the channel is closed by \verb|close_PS()|.
+The file can then be sent to your favorite Postscript interpretor.
+
+\end{itemize}
+
+\section{Interaction with a Postscript interpretor}
+
+It's more convenient to visualize in real time the picture building 
+on a video screen  by
+a direct execution of the graphic operators by a PostScript 
+interpretor. 
+In this case, CAML can to ask to PostScript some informations
+about its graphic state.
+Another advantage you get by directly using a PostScript 
+interpretor is a facility to trap PostScript errors (debug mode).
+
+
+
+\subsection{Initialization}
+
+If the two system environment variables \verb|OPTY| and 
+\verb|IPTY| are defined, 
+CAML supposes
+that there is a PostScript interpretor running, and the PostScript
+ standard 
+input and output are redirected to  \verb|$IPTY| and  \verb|$OPTY|.
+
+
+\begin{verbatim}
+open_PS : string -> ps_channel
+close_PS : unit -> ps_channel
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|open_PS filename| detects the presence of a PostScript interpretor 
+running. If yes then  \verb|open_PS|  initializes the communication and  loads 
+a prelude file. In any case opens a channel to the file \verb|filename.ps|.
+
+The actual prelude file accepts four PostScript interpretors~:
+smscript 10.46, psh 1.1 (NeWS), sunPS 1.4, ghostscript 2.1 anf pft (NeXT).
+
+\item
+\verb|close_PS| closes the output file but does not closed the communication
+channel.
+
+\end{itemize}
+
+\subsection{Debug mode}
+
+
+\glossary{begin_debug_mode_PS}
+\glossary{end_debug_mode_PS}
+
+\begin{verbatim}
+begin_debug_mode_PS : unit -> bool
+end_debug_mode_PS : unit -> bool
+\end{verbatim}
+
+\begin{itemize}
+
+\item
+\verb|begin_debug_mode_PS| starts and \verb|end_debug_mode_PS| stops the
+debug mode. In this mode PostScript errors are detected on the fly. For
+each PostScript instruction, the interpretor checks if an error occurs.
+This is the reason why the speed is slow down in debug mode. In normal
+mode, errors are only detected at the first CAML reading in the Postscript
+output channel.
+\end{itemize}
+
+\chapter{Examples}
+
+
+
+\section{Faces}
+
+
+
+
+A face is built by eight segments corresponding to eyes,  nose, 
+lips, hair and perimeter.
+Each segment is represented by a global variable \verb|fi|. The picture
+\verb|p_face| has the default color black and the default line width 1.
+The picture \verb|bp_face| has a larger line width 10.
+
+
+\begin{verbatim}
+#let s_face = (make_sketch [f1;f2;f3;f4;f5;f6;f7;f8]);;
+Value s_face : sketch
+
+#let p_face = make_default_draw_picture s_face;;
+Value p_face : picture
+
+#let bp_face = change_linewidth_picture 10.0 p_face;;
+Value bp_face : picture
+\end{verbatim}
+
+
+The \verb|face| picture is composed with two faces built using the same
+sketch but with different colors and linewidths. The first is \verb|bp_face|.
+The second is white and has linewidth 5.
+The white one is painted over the black one.
+\begin{verbatim}
+#let face =  
+#   let p = change_color_picture (Gra 1.0)
+#                 (change_linewidth_picture 5.0 p_face)
+#      in
+#        bp_face JPICT p;;
+Value face : picture
+\end{verbatim}
+
+
+\newpage
+Here are \verb|bp_face| and \verb|face|~:
+\vspace{15mm}
+\begin{center}
+\epsf{FIGe2.ps}
+\end{center}
+
+%\pictureps FIGe2.ps {6cm} (n,c)
+
+
+\newpage
+\section{A Rose}
+
+
+This example builds a {\em rose} as you would do it by hand with
+compasses. The drawing of six border circles on a central
+circle separated by 60.0 degres each, gives a {\em rose} at the intersection
+of the circles. the definition of a clipping zone permits to visualize 
+only  the region of interest (the {\em rose}), inside the central circle.
+
+
+
+The complete drawing of each border circle gives this picture (black\_ring)~:
+
+\begin{center}
+\epsf{FIGe3.ps}(hsize=0,vsize=200)
+\end{center}
+%\pictureps FIGe3.ps {7cm} (n,c)
+
+To get only the {\em rose}~:
+
+
+\begin{verbatim}
+#let rose  = 
+#  central_circle JPICT (clip_picture Nzclip circle black_ring);;
+Value rose : picture
+\end{verbatim}
+
+The infix operator \verb|JPICT| joins a drawing central circle with
+the {\em rose}. This one uses only the part of black\_ring (the 
+last picture) inside the central circle.
+
+
+\begin{center}
+\epsf{FIGe4.ps}(hsize=0,vsize=150)
+\end{center}
+%\pictureps FIGe4.ps {5cm} (n,c)
+
+\newpage
+\section{Infinite spiral of bitmaps}
+
+
+This example demonstrates how to uses simple picture interfaces.
+A bitmap is considered as a square of one unit by side. Each square
+has two handles. The input handle is the segment ((0.0,0.0),(1.0,0.0)) at the bottom
+of the picture. The ouput handle is the segment ((1.0,1.0),(1.0,2.0-$\phi$)) where
+$\phi$ is the golden number~:$(1.0 + \sqrt{5.0})/2.0$. 
+
+
+\begin{verbatim}
+#let caml_picture = set_picture_interfaces caml_pict
+#                       (One_port ({xc=0.0;yc=0.0},{xc=1.0;yc=0.0}),
+#                        One_port({xc=1.0;yc=1.0},{xc=1.0;yc=2.0-phi}));;
+Value caml_picture : picture
+
+#let rec gold_spiral  = function 0 -> caml_picture
+#                        |    n -> (gold_spiral(n-1)) APICT caml_picture;;
+Value gold_spiral : int -> picture
+\end{verbatim}
+
+
+\begin{center}
+\epsf{FIGe5.ps}(hsize=0,vsize=300)
+\end{center}
+
+%\pictureps FIGe5.ps {10cm} (n,c)
+
+
+\section{Text on a circle}
+
+Here is a function \verb|circletexttop| that write text
+clockwise on a circle, centering it at the top.
+
+
+
+\begin{verbatim}
+#let circletexttop fnt  str ce radius =
+#  let l= text_width fnt str
+#  in
+#    if l >= 2.0*Pi*radius
+#       then failwith "text is longer than circumference"
+#       else let start_angle = (Pi/2.0) + l/(2.0*radius)
+#            and ll= explode str
+#             in
+#               let  al = start_angle:: (rev (tl (snd
+#                        (it_list (fun (a,l) w -> let aa = a-w/radius
+#                                                 in  (aa, aa::l))
+#                               (start_angle,[]) 
+#                               (map (text_width fnt) ll)))))
+#              and mkp  (s,a) =
+#                let T1 = rotation ce ((a-Pi/2.0)*180.0/Pi)
+#                and T2 = translation (ce.xc,ce.yc+radius)
+#                 in transform_picture (T1 CT T2)
+#                   (make_text_picture s fnt (Gra 0.0))
+#                      
+#              in
+#                 join_picture_list
+#                    (map mkp (combine (ll,al)));;
+Value circletexttop :
+      font -> string -> point -> float -> picture
+\end{verbatim}
+\noindent
+this function is used in the next section.
+
+\newpage
+\section{The Title Page}
+
+Here is the program that describes our title page:
+
+\begin{verbatim}
+#echo_values false;;
+ : unit
+
+#let sk = make_sketch [Arc({xc=0.0;yc=0.0},200.0,0.0,360.0)];;
+Value sk : sketch
+
+#let p= make_fill_picture(Nzfill,Gra 0.0) sk;;
+Value p : picture
+
+#let P= set_picture_interfaces p 
+#           (One_port({xc=175.0 ;yc=105.0 },{xc=175.0 ;yc=-5.0 }),
+#            One_port({xc=175.0 ;yc=100.0 },{xc=175.0 ;yc=0.0 }));;
+Value P : picture
+
+#
+#(* read_bitmap 8 "Manu_bitmap";;*)
+# (*read_bitmap 8 "Guy_bitmap";;*)
+#
+#let caml = read_bitmap 1 "caml_bitmap4" ;;
+Value caml : bitmap
+
+#let manu = caml ;;
+Value manu : bitmap
+
+#let guy  = caml ;;
+Value guy : bitmap
+
+#
+#
+#let Manu = scale_picture (0.333,0.333) (make_bitmap_picture manu);;
+Value Manu : picture
+
+#let Guy = scale_picture (0.333,0.333) (make_bitmap_picture guy);;
+Value Guy : picture
+
+#
+#
+#let Caml = scale_picture (3.0,3.0) 
+#           (make_bitmap_picture 
+#             (convert_bitmap (4,fun 0->15|1->12) caml));;
+
+line 5:
+The match:
+   0 -> case number 1
+ | 1 -> case number 2
+is not exhaustive
+Warning: 1 partial match in this phrase
+Value Caml : picture
+
+#
+#
+#
+#let P'= (change_color_picture (Gra 0.8) P)
+#        JPICT
+#        (circletexttop (make_font "Helvetica-Bold" 40.0)
+#                        "Graphics  in  Caml" {xc=0.0;yc=0.0} 160.0)
+#        JPICT
+#        (circletextbottom (make_font "Helvetica-Bold" 40.0)
+#                        "A proposal" {xc=0.0;yc=0.0} 180.0)
+#        JPICT
+#        (transform_picture T (vflip_picture Caml)
+#           where T= let {xc=x1;yc=y1} = picture_center Caml
+#                     in translation (-x1,-y1-20.0))
+#;;
+Value P' : picture
+
+#
+#
+#let disks = (map (fun n -> change_color_picture (Gra n) P)
+#             [0.0;0.1;0.2;0.3;0.4;0.5;0.6;0.7]) @ [P'];;
+Value disks : picture list
+
+#
+#let Disks = it_list (fun p1 p2 -> p1 APICT p2)
+#                (hd disks)
+#                (tl disks);;
+Value Disks : picture
+
+#
+#
+#let authors = (make_text_picture "E. Chailloux"
+#                                (make_font "Helvetica" 14.0)
+#                                (Gra 0.0))
+#              OPICT
+#              (make_text_picture "G. Cousineau"
+#                                (make_font "Helvetica" 14.0)
+#                                (Gra 0.0));;
+Value authors : picture
+
+#
+#
+#
+#let author_block = ( Manu
+#                    BPICT'
+#                    (extend_picture_frame Horiz_ext 0.5 authors))
+#                   BPICT
+#                    Guy;;
+Value author_block : picture
+
+#
+#
+#
+#let border = make_draw_picture
+#                 ({linewidth= 10.0;linecap=Squarecap;
+#                   linejoin=Roundjoin; dashpattern=[]}
+#                  ,Gra 0.4)
+#                (make_sketch [Seg[{xc=25.0;yc=25.0};{xc=565.0;yc=25.0};{xc=565.0;yc=795.0};
+#                                  {xc=25.0;yc=795.0};{xc=25.0;yc=25.0}]]);;
+Value border : picture
+
+#
+#
+#let title_page = (transform_picture (translation (300.0,500.0)) Disks)
+#                 JPICT
+#                 (transform_picture (translation (150.0,150.0)) author_block)
+#                 JPICT
+#                 border;;
+Value title_page : picture
+\end{verbatim}
+
+\noindent
+This example reaches the limits of the current implementation
+because operations on bitmaps like authors pictures which
+have width 246, height 312 and depth 8 are time and space greedy.
+It has been processed with a \verb|caml 80|.
+
+\newpage
+\section{Escher Square Limit picture}
+
+This section describes how Escher "Square Limit" picture
+can be programmed using caml graphic library.
+A programmed version of this picture has been given
+by Henderson in \cite{Henderson}. A detailed account of
+Henderson's approach is also given in Course Notes by
+Cousot {\cite{Cousot}. The version presented here uses
+the same basic pictures but builds the final picture
+in a different way.
+
+The building blocks of the final picture are four basic pictures
+\verb|A,B,C,D| and three functions named \verb|trio|,
+\verb|quartet| and \verb|cycle|. 
+
+Here are the four basic pictures:
+\vspace{1cm}
+\begin{center}
+\epsf{fig1.ps}(hsize=0,vsize=340)
+\end{center}
+%\pictureps fig1.ps {12cm}(n,c)
+
+\newpage
+\noindent
+The three basic functions are defined in the following way:
+
+\begin{verbatim}
+#let rot = rotate_picture 90.0;;
+Value rot is <fun> : picture -> picture
+
+#let trio(p1,p2,p3) =
+#   (p1 BPICT p2) OPICT p3;;
+Value trio is <fun> :
+      picture * picture * picture -> picture
+
+#let quartet (p1,p2,p3,p4) =
+#    (p1 BPICT p2) OPICT (p3 BPICT p4);;
+Value quartet is <fun> :
+      picture * picture * picture * picture -> picture
+
+#let cycle p =
+#    (p BPICT (rot (rot (rot p)))) 
+#    OPICT 
+#    ((rot p) BPICT (rot(rot p)));;
+Value cycle is <fun> : picture -> picture
+\end{verbatim}
+
+
+Here is a description of what these functions do:
+
+\begin{center}
+\epsf{fig2.ps}[xscale=1/2,yscale=1/2]
+\end{center}
+%\pictureps fig2.ps {200pt}(n,c)
+
+\noindent
+The caml definition of the picture construction is:
+\begin{verbatim}
+#let small = scale_picture (0.5,0.5);;
+Value small is <fun> : picture -> picture
+
+#let square_limit n (P,Q,R,S) =
+#   let TT=quartet(P,Q,R,S)
+#   and UU=cycle (rot Q)
+#     in
+#       let stepon(C,L,T) =
+#          (quartet(small C
+#                  ,small(L BPICT T)
+#                  ,small((rot T)OPICT(rot L))
+#                  ,UU)
+#          ,trio(small L,small T,rot TT)
+#          ,trio(small L,small T, TT))
+#
+#       and final_step(C,L,T) = 
+#           quartet(small C,small L, small(rot T),rot Q)
+#       in
+#
+#           cycle(final_step(iterate stepon n (T,rot T,U)));;
+Value square_limit is <fun> :
+      int ->
+       picture * picture * picture * picture -> picture
+\end{verbatim}
+
+Here are \verb|TT| and \verb|UU| for basic picture A,B,C,D:
+
+\begin{center}
+\epsf{fig3.ps}(hsize=0,vsize=200)
+\end{center}
+%\pictureps fig3.ps {200pt}(n,c)
+
+
+\newpage
+
+\noindent
+The picture corresponding to the original Escher etching is\\
+\verb|square_limit 2 (A,B,C,D)|.
+\vspace{1cm}
+\begin{center}
+\epsf{fig4.ps}(hsize=0,vsize=400)
+\end{center}
+%\pictureps fig4.ps {400pt}(n,c)
+
+\newpage
+\noindent
+Here is its structural description:
+\vspace{1cm}
+\begin{center}
+\epsf{fig5.ps}(hsize=0,vsize=400)
+\end{center}
+%\pictureps fig5.ps {400pt}(n,c)
+
+
+
+
+
+\include{glossary}
+
+
+\include{index}
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Cousot}
+P. Cousot. Cours d'Informatique de l'Ecole Polytechnique.
+
+\bibitem{Henderson}
+P. Henderson. Functional Geometry. 
+ACM Lisp and Functional Programming Conference (1982)
+
+\bibitem{Post1}
+Adobe Systems Inc. Postscript Language Reference Manual.
+Addison Wesley
+
+\bibitem{Post2}
+Adobe Systems Inc. Postscript Language Tutorial and Cookbook.
+Addison Wesley
+
+\end{thebibliography}
+
+\end{document}
+
+

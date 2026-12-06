@@ -1,0 +1,453 @@
+\chapter{Dynamic values}
+\label{dynamics}
+\paragraph\ 
+In statically typed languages admitting user-defined types, some useful
+functions cannot be typed. Although the CAML type system is quite
+powerful, there exist functions which cannot be typed in the ``core type
+system''.
+
+As an example, consider a function \verb"extern" which writes its argument
+into a file. Since that function must be able to write a boolean value
+and also an integer, it must be universal (i.e. must work on any type of value).
+Consider now the inverse
+function \verb"intern" which reads an object from a file and returns its value.
+The type of the \verb"intern" function must be (\verb"string ->" $\tau$).
+Since the value returned may be of any type, the type $\tau $ cannot be
+an usual CAML type because it can be:
+\begin{itemize}
+\item neither a particular type without excluding all other types,
+\item nor the polymorphic type \verb"'a", because this would mean that
+a value returned by the function possesses {\em all the types} which is not the
+case: we only know that the value will have
+{\em one type}\footnote{Note that such a value may of course possess several
+type instances if its type is polymorphic.}.
+\end{itemize}
+We do not need polymorphism here (the value returned does not possess
+{\em all types}) but a type being the {\em disjoint union of all types}
+(meaning that the value returned possesses {\em one type} amongst all the
+possible types).
+
+Thus the idea to maintain the type of the value close to the value itself,
+ so that \verb"intern" will return a value {\bf with its corresponding type}
+ (as previously written by the function \verb''extern'').
+
+So, roughly speaking, we need a type for values composed of a value {\em and} its type.
+We call such values {\em dynamic values}.
+A type for dynamic values may also be useful to a universal printing function. A
+printing function must be applicable to values of any type
+but needs to know the type of its argument to
+be able to print it: some values may have identical internal
+representations while being of completely different types, and thus have
+different external representations.
+
+For the next example, dynamic values are
+essential. We consider a CAML function which, when given a piece of CAML
+abstract syntax (i.e. a CAML expression), evaluates it and returns the
+value of that expression. Of
+course, the domain of such a function must be the type of abstract
+syntax trees of the language, but its codomain is the type of dynamic
+values since the result of a CAML evaluation is a value together with its
+type\footnote{We see here an analogy between top-level values and dynamic values.}.
+
+We can see the type of dynamic values as being an infinite disjoint union
+indexed by all possible CAML types. The type of dynamic values is
+implemented as the {\protect\verb"dyn"} CAML type.
+\par\noindent
+The representation of
+a value
+of type \verb"dyn" is composed of:
+\begin{itemize}
+\item the representation of a value $v$ and
+\item the representation of a type $\tau $ such
+that $v:\tau$.
+\end{itemize}
+Obviously, only the type-checker is able to construct a
+dynamic value (i.e. values of type \verb"dyn") since it is the
+only part of the system which is able to know whether it is safe or 
+not to decide if $v$ is of type $\tau $.
+
+Once dynamic values are  created, we want to be able to extract their
+internal value typed with their internal type. This process is called
+{\em coercion}, and is integrated into pattern-matching. A coercion of a
+dynamic value $d$ with internal value $v$ and internal type $\tau $ into
+a value of type $\tau'$ succeeds if the type $\tau '$ is an {\em
+instance} of the type $\tau $. Moreover, it is possible to accept the
+coercion only if the value $v$ is matched by a specific pattern.
+
+Dynamic values all have the same type, it is thus possible to build
+heterogeneous lists for example simply by gathering each element with
+its type into a dynamic value. We often know the different types we
+want to build lists with, and defining a type as being the finite disjoint
+union of these types is usually sufficient.
+
+\section{Creating dynamic values}
+\paragraph\ 
+There is only one way to build dynamic values: the
+\index{dynamic} keyword \kwd{dynamic} is used in order to transform the
+value of an expression into a dynamic value. Syntactically, this is
+written as a function application:
+\begin{verbatim}
+#dynamic 1;;
+(dynamic (1 : num)) : dyn
+
+#dynamic (hd [true;false]);;
+(dynamic (true : bool)) : dyn
+
+#dynamic succ;;
+(dynamic (<fun> : (num -> num))) : dyn
+
+#[dynamic 1; dynamic true];;
+[(dynamic (1 : num)); (dynamic (true : bool))] : dyn list
+\end{verbatim}
+Building a dynamic value from an expression succeeds if that expression
+is typable, and if
+that type is completely {\em generalizable}.
+This is
+because the compiler must know statically what type representation it
+has to compile. For example, this is not the case of the following function:
+\begin{verbatim}
+#let mk_dyn = function x -> dynamic x;;
+
+line 1: cannot generalize type 'a
+for dynamic expression: dynamic x
+1 error in typechecking
+
+Typecheck Failed
+\end{verbatim}
+Type checking failed because the code for the \verb"mk_dyn" function
+should dynamically depend of the type of the \verb"x" parameter (and we don't want
+that code to be dynamically updated). Here, the type of \verb"x" was {\em
+not} generic.
+\par\noindent
+It is still possible to build
+dynamic values with generic internal types such as:
+\begin{verbatim}
+#dynamic (function x -> x,x);;
+(dynamic (<fun> : ('a -> 'a * 'a))) : dyn
+\end{verbatim}
+Here, the type of the function \verb"(function x -> x,x)" is generic
+(there are no external type constraint on the \verb"x" formal parameter).
+
+The constraint about type variables occurring in the internal type of a
+dynamic value is similar to the one concerning top-level values: since
+values defined at top-level must be either monomorphic (i.e. their type
+contains no type variable) or generic, the type-checker refuses top-level
+type variables representing unknown types coming for example from the
+type of a modifiable value.
+
+As top-level values can be used with different type instances in their
+scope\footnote{This is also true for local values introduced by the
+\verb"let" (\verb"rec") construct.}, dynamic values with internal polymorphic types are still
+polymorphic when coerced (see the following section).
+
+\subsection*{Summary}
+\begin{itemize}
+\item A dynamic value is composed of the representation of a value
+$v$ together with the representation
+of a type $\tau $ such that $v:\tau $.
+\item Dynamic values are created by using the \kwd{dynamic} \syncat{Expression}
+syntactic construct (from a syntactical
+point of view, analoguous to a function or constructor application).
+\item Creation succeeds if the expression is typable and its type is
+completely generalizable.
+\end{itemize}
+
+\section{Coercion}
+\paragraph\ 
+As mentioned above, the fact of retrieving a value typed in the usual way
+from a dynamic value is called {\em coercion}\index{coercion}. This facility is
+integrated to usual pattern-matching. The class of patterns is extended
+by the following rule:\\
+\begin{tabular}{lrl}
+\syncat{Pattern} & \affect & \ldots\\
+& \gramor & \kwd{dynamic} \kwd{(} \syncat{Pattern} \kwd{)}
+\end{tabular}\\
+Syntactically, the
+keyword \kwd{dynamic} is used as a constructor and parentheses may be
+unnecessary in some cases (depending of the pattern following
+\kwd{dynamic}).
+Such patterns will be called {\em dynamic patterns} in the following.
+
+A dynamic pattern may appear everywhere a pattern is legal, particularly
+inside of another pattern.
+
+A coercion means {\em coercion to a particular type}. With the syntax above,
+since type constraints are legal inside patterns,
+it is possible to specify a type into which the dynamic values have to be
+coerced using these constraints. However, sometimes the type constraint
+is redundant because the pattern which is supposed to match the (value part of the)
+dynamic value can be sufficiently explicit. For example, in \verb"(dynamic 1)",
+there is no need of \verb"(1 : num)". So, the type-checker infers  by itself 
+the ``internal'' type
+of a dynamic pattern, but needs sometimes a type constraint in
+order to produce a coercion into a more specific type. We will see below
+that the more specific are internal types of dynamic patterns, the
+more values they match.\\
+The dynamic pattern \verb"(dynamic x)", which is equivalent to
+\verb"(dynamic (x : 'a))"
+{\em will never match any value}\footnote{This happens also with the pattern \verb"dynamic (x : empty)" where the type \verb"empty"
+is defined by: \verb"type empty = E of empty".}!
+ The point is that type variables
+and value variables in patterns play totally different roles.
+
+From now on, we will note $(p:\tau)$ a dynamic pattern
+\verb"dynamic" $(p)$ where $p$ has type $\tau$.
+
+\subsection{Matching with dynamic patterns}
+\paragraph\ 
+During the process of matching a value $d$ against a dynamic
+pattern $p:\tau $, $d$ must be of type \verb"dyn". Let $v_d$ be the
+internal value of $d$ and $\tau_d$ be the type denoted by the type part
+of $d$.
+If the type $\tau $ is not
+an instance of $\tau _d$
+then the next rule is tried or the matching fails
+if the current rule was the last one. If $\tau $ is an instance of $\tau _d$,
+then $v_d$ is matched against
+the pattern $p$. If that matching succeeds, then the matching of $d$
+against the dynamic pattern succeeds, otherwise it fails and execution
+proceeds as usual.
+
+In the following example, the second rule is chosen:
+\begin{verbatim}
+#match dynamic (2+3) with dynamic true -> 1
+#                       | dynamic 5    -> 2
+#                       | dynamic 6    -> 3;;
+Warning: 1 partial match in this phrase
+2 : num
+\end{verbatim}
+Notice that, in this example,
+matching rules are not exhaustive and that the only way to
+write a total
+match is to add a rule with a pattern restricted to a  variable
+or a ``catch all'' rule
+as in:
+\begin{verbatim}
+#match dynamic (2+3) with dynamic (_ : bool) -> 1
+#                       | dynamic (n : num) -> n
+#                       | _ -> 0;;
+5 : num
+\end{verbatim}
+Even if the patterns are exhaustive for each internal type considered, the
+only way of being exhaustive on the internal types is to add a rule
+matching all possible internal types. It is easy to see that only a
+variable fulfills this role.
+
+\subsection{Polymorphism}
+\paragraph\ 
+A dynamic pattern of type $\tau$ will match only dynamic values whose type part is more
+general than $\tau$. Thus the variables bound by a dynamic pattern are
+polymorphic.
+For example, we may write:
+\begin{verbatim}
+#let f = function dynamic (I : 'a -> 'a) -> (I true, I I)
+#               | _ -> failwith "was waiting for identity";;
+Value f = <fun> : (dyn -> bool * ('a -> 'a))
+\end{verbatim}
+where the bound variable \verb"I" has different type instances in its scope.
+We may now write:
+\begin{verbatim}
+#f (dynamic I);;
+(true,<fun>) : (bool * ('a -> 'a))
+
+#f (dynamic succ);;
+
+Evaluation Failed: was waiting for identity
+\end{verbatim}
+
+\subsection{Order of match rules}
+\paragraph\ 
+As in usual pattern-matching, the textual order of match rules is important,
+but may be counter-intuitive in presence of dynamic
+patterns.
+Some match rules may be ignored by the compiler if it detects that the
+considered rule will never be used. Rules containing too specific dynamic
+patterns (corresponding to more general types) may
+be ignored if more general patterns (using types instances) precede them.
+For example, the second case of the following function will always
+be ignored:
+\begin{verbatim}
+#function dynamic (L : num list) -> L
+#       | dynamic (L : 'a  list) -> L ;;
+Warning: 1 partial match in this phrase
+<fun> : (dyn -> num list)
+\end{verbatim}
+That function first tries to match a list of numbers,
+and, in case of failure, should try
+to find a  value with type \verb"'a list". It is easy to see that if the argument
+was such a value, then it would have been matched by the first rule, hence
+the second rule may be ignored.
+
+The value part of dynamic
+patterns has also to be considered. The following function does not have any
+unused match case:
+\begin{verbatim}
+#function ((_::_ as L) : num list) -> L
+#       | (L : 'a list) -> L;;
+<fun> : (num list -> num list)
+\end{verbatim}
+The second rule will be chosen when the argument is the dynamic
+empty list of type \verb"'a list".
+
+
+\subsection*{Summary}
+\begin{itemize}
+\item Coercion of dynamic values into usual values is integrated into
+pattern-matching. A new kind of patterns is introduced. They are written:
+\begin{quote}
+\kwd{dynamic} \kwd{(} \syncat{Pattern} \kwd{)}
+\end{quote}
+\item Matching a dynamic value $d$ against a dynamic patterns $p:\tau $ consists in
+checking that $\tau $ is an instance of the internal type of $d$ {\em
+and} that $p$ matches the internal value of $d$. If one of these fails,
+then the pattern-matching fails.
+\item All variables bound by a dynamic pattern are polymorphic.
+\end{itemize}
+
+%\section{Dynamic typing}
+%
+%It is also possible to use type informations held by dynamic objects
+%to realize some dynamic type checking. The only dynamic type checking
+%admitted works through the \verb"dyn_apply" function. This function tries to
+%transform a functional dynamic object into a function from \verb"dyn" to
+%\verb"dyn". The function produced may then be applied to any
+%dynamic object in a secure way since that function will first check the type
+%of its argument before executing the application. One gets the type-free
+%world with that function, but a price has to be paid: execution is slowed
+%down by type tests, and security of typed programming is
+%lost.
+%
+%When \verb"dyn_apply" detects dynamic type errors, it
+%raises the predefined exception \verb"dynamic_typing".
+%\begin{caml_example}%
+%let dyn_sq = dynamic (fun x -> x*x);;
+%let sq_dyn = dyn_apply dyn_sq;;
+%sq_dyn (dynamic 5);;
+%sq_dyn (dynamic true);;
+%\end{caml_example}%
+%Here is an example of a function working over dynamic values. It can be used
+%to flatten a list of arbitrary depth:
+%\begin{caml_example}%
+%flat;;
+%let rec deep_flat =
+%    let dyn_flat = dyn_apply (dynamic flat) in 
+%    function d -> try deep_flat(dyn_flat d)
+%                  with dynamic_typing _ -> d;;
+%deep_flat (dynamic [[[1;2];[3;4]];[];[[5];[6]];[[7;8];[9;10]]]);;
+%\end{caml_example}%
+%but also:
+%\begin{caml_example}%
+%deep_flat (dynamic 1);;
+%\end{caml_example}%
+
+\section{Functions manipulating dynamic values}
+\paragraph\ 
+Several functions need to use the type \verb"dyn" in order to be
+typable. For each function below, the reader will find more information
+about it in the section following its name.
+
+\index{\verb"print"}
+\glossary{\verb"print : (dyn -> unit)"}
+\index{\verb"print_dyn"}
+\glossary{\verb"print_dyn : (dyn -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+print : (dyn -> unit)
+print_dyn : (dyn -> unit)
+\end{verbatim}
+\verb"print" prints its (dynamic) argument in the standard output.
+\begin{verbatim}
+#print_dyn (dynamic 1);;
+(dynamic (1 : num))() : unit
+
+#print (dynamic 1);;
+1() : unit
+\end{verbatim}
+\verb"print" can be used as a generic printing routine (with typing
+restrictions due to building of dynamic values) (see \ref{print}).
+
+\index{\verb"eval_syntax"}
+\glossary{\verb"eval_syntax : (ML -> dyn)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+eval_syntax : (ML -> dyn)
+\end{verbatim}
+\verb"eval_syntax" evaluates a CAML abstract
+syntax tree (of type \verb"ML") into a dynamic value (see \ref{eval_syntax}).
+\begin{verbatim}
+#eval_syntax <:Caml:Expr<1+2>>;;
+(dynamic (3 : num)) : dyn
+\end{verbatim}
+
+\index{\verb"eval_string"}
+\glossary{\verb"eval_string : (string -> dyn)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+eval_string : (string -> dyn)
+\end{verbatim}
+\verb"eval_string" evaluates a string which is
+a CAML expression in concrete syntax (of type \verb"string") into a dynamic
+value (see \ref{eval_string}).
+\begin{verbatim}
+#eval_string"1+2";;
+(dynamic (3 : num)) : dyn
+\end{verbatim}
+
+\index{\verb"extern"}
+\glossary{\verb"extern : (string -> dyn -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+extern : (string -> dyn -> unit)
+\end{verbatim}
+\verb"extern" writes a (non functional) dynamic
+value onto persistent storage (in a file) (see \ref{extern}).
+
+\index{\verb"intern"}
+\glossary{\verb"intern : (string -> dyn)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+intern : (string -> dyn)
+\end{verbatim}
+\verb"intern" restores a dynamic value
+in the current session from persistent storage (see \ref{intern}).
+
+\index{\verb"MLquote"}
+\glossary{\verb"MLquote : (dyn -> ML)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+MLquote : (dyn -> ML)
+\end{verbatim}
+\verb"MLquote" is the constructor which builds the CAML
+abstract syntax tree for a constant value (see \ref{MLquote}).
+
+

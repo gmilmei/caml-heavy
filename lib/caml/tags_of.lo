@@ -1,0 +1,241 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "tags_of.lo.tmp")
+(ml_iappl load_import_signature
+ '(#[() () ()]
+))
+(ml_loader '(
+102
+(hpxmov a1 '3 a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"get_tags" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("get_tags"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("tbinding")
+("list" ("memory_tag"))
+))
+(ml_loader '(
+102
+(mov (eval (mlsys "get_global_type")) a2)
+(jcall ml_appl)
+(mov (eval (mlval "get_tags")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"tags_of_type" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("tags_of_type"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("string")
+("list" ("memory_tag"))
+))
+(ml_loader '(
+102
+(push a1)
+(push a1)
+(mov a1 a2)
+(mov '4 a1)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cnbge a2 a3 105)
+103
+(pop a1)
+104
+(mov '(MLconstruct "Vect_tag" "vect" ("int")) a1)
+(return)
+105
+(push a1)
+(mov a1 a2)
+(mov '0 a1)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cnbgt a2 a3 103)
+106
+(brx ((@ 107) (@ 109) (@ 111) (@ 113) (@ 115)) a1)
+115
+(pop a1)
+116
+(mov '(MLconstruct "Float_tag" "float") a1)
+(return)
+113
+(pop a1)
+114
+(mov '(MLconstruct "Int_tag" "int") a1)
+(return)
+111
+(pop a1)
+112
+(mov '(MLconstruct "String_tag" "string") a1)
+(return)
+109
+(pop a1)
+110
+(mov '(MLconstruct "Atom_tag" "bool") a1)
+(return)
+107
+(pop a1)
+108
+(mov '(MLconstruct "Pair_tag" "*" ("int") ("int")) a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+117
+(mov '"constructor_for_tag" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("constructor_for_tag"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("memory_tag")
+("MLconstruct")
+))
+(ml_loader '(
+102
+(push a1)
+(mov (eval (mlsys "map")) a2)
+(mov (eval (mlval "constructor_for_tag")) a1)
+(jcall ml_appl)
+(mov a1 a2)
+(pop a1)
+(jcall ml_appl)
+(mov '() a2)
+(jcall xcons)
+(mov '"dummy" a2)
+(jcall xcons)
+(mov 'MLconcrete_type a2)
+(jcall xcons)
+(mov '() a2)
+(jcall cons)
+(mov 'MLtype a2)
+(jmp xcons)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"type_of_tags" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("type_of_tags"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("memory_tag"))
+("MLdecl")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "tags_of_type")) a2)
+(jcall ml_appl)
+(mov (eval (mlval "type_of_tags")) a2)
+(jcall ml_appl)
+(mov (eval (mlsys "print_decl")) a2)
+(jcall ml_appl)
+(mov '() a1)
+(mov (eval (mlsys "print_newline")) a2)
+(jmp ml_appl)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"shape_for_type" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("shape_for_type"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("string")
+("unit")
+))
+(ml_loader '(
+102
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+103
+(mov (eval (mlsys "typing_decl")) a2)
+(jcall ml_appl)
+(mov a1 (& bp -1))
+104
+(mov (& bp -1) a1)
+(jcall c1adddr)
+(bfcons a1 106)
+105
+(mov (car a1) a1)
+(mov (cdr a1) a1)
+(mov (eval (mlval "get_tags")) a2)
+(jmp ml_appl)
+106
+(mov '"need a type declaration to find tags" a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+107
+(mov '"tags_of_decl" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("tags_of_decl"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("MLdecl")
+("list" ("memory_tag"))
+))
+(ml_iappl end_module
+ '((MLvalue_spec ("tags_of_type" . "a") ("shape_for_type" . "a") ("type_of_tags" . "a") ("tags_of_decl" . "a"))
+))
+(file_loaded "tags_of.lo.tmp")

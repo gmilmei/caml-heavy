@@ -1,0 +1,7194 @@
+%!PS_Adobe-1.0
+%%Creator: cps - CAML V2-6 
+%%Title: cps output
+%%BoundingBox:0 -43 444 435
+%%EndComments
+
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                     Projet      Formel                                *)
+%(*                                                                       *)
+%(*                    CAML: users' library                               *)
+%(*                                                                       *)
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                            Inria                                      *)
+%(*                      Domaine de Voluceau                              *)
+%(*                      78150  Rocquencourt                              *)
+%(*                            France                                     *)
+%(*                                                                       *)
+%(*************************************************************************)
+
+%(* cps_file.ps  The PostScript interface between Caml and PostScript     *)
+%(*              prelude of the output file                               *)
+%(*              Emmanuel Chailloux                                       *)
+
+%(*         -------  begining of the prelude   --------                   *)
+
+%(*  gensym     : automatic genaration of symbols from G1 to Gmaxnumsymb  *)
+
+/maxnumsymb 450 def 
+/numsymb 1 def
+/st (G   ) def
+
+/gensym
+{numsymb maxnumsymb lt  
+ {
+  /sc numsymb (   ) cvs def
+  /sl sc length def
+  st 1 sc putinterval st 0 sl 1 add getinterval   cvx cvn      
+  /numsymb numsymb 1 add def
+ }
+ {[ numsymb /gensymoverflow gensymoverflow]}
+ ifelse
+}
+def
+
+/stack_to_symb { gensym dup 3 2 roll   def } def
+/sts { stack_to_symb} bind def
+
+
+%(* new image operators                                                    *)
+
+/newimage { {currentfile picstr readhexstring pop} image 
+	    currentfile picstr readline pop pop} def
+
+/newimagemask { { currentfile picstr readhexstring pop} imagemask
+                  currentfile picstr readline pop pop} def
+
+
+%(* convertion angle  : unused with standard PostScript                *)
+/ca {} def  
+
+%(* fast find, scale and setfont                                       *)
+/F {findfont exch scalefont setfont} bind def
+
+%(*            -------  end of the prelude   --------                     *)
+
+gsave
+[ 80 0 0 80 0.3950185 698.5575  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -2.5275  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -1.5175  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -0.5075002  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+/skel17
+{
+0 0 moveto
+0 0.25 lineto
+0 0.5 moveto
+0 1 lineto
+0 1 moveto
+0.5 1 lineto
+0.75 1 moveto
+1 1 lineto
+0.125 1 moveto
+0.25 0.6875 lineto
+0.25 1 moveto
+0.375 0.6875 lineto
+0.375 1 moveto
+0.5 0.6875 lineto
+0.5 1 moveto
+0.625 0.625 lineto
+0.25 0.6875 moveto
+0.25 0.5625 lineto
+0.375 0.6875 moveto
+0.375 0.5625 lineto
+0.5 0.6875 moveto
+0.5 0.5 lineto
+0.625 0.625 moveto
+0.625 0.4375 lineto
+0.625 1 moveto
+0.875 0.3125 lineto
+0.75 1 moveto
+0.8125 0.75 lineto
+0.8125 1 moveto
+1 0.625 lineto
+0.875 1 moveto
+1 0.75 lineto
+0.9375 1 moveto
+1 0.875 lineto
+0 0.25 moveto
+0.1875 0.1875 lineto
+0 0.375 moveto
+0.4375 0.3125 lineto
+0 0.5 moveto
+0.25 0.5625 lineto
+0.125 0 moveto
+0.1875 0.1875 lineto
+0.1875 0.1875 moveto
+0.3125 0.125 lineto
+0.3125 0.125 moveto
+0.25 0 lineto
+0.3125 0.125 moveto
+0.4375 0.0625 lineto
+0.4375 0.0625 moveto
+0.5 0 lineto
+0.5 0.0625 moveto
+0.6875 0.0625 lineto
+0.6875 0.0625 moveto
+0.5625 0.1875 lineto
+0.5625 0.1875 moveto
+0.5 0.0625 lineto
+0.5625 0.25 moveto
+0.75 0.25 lineto
+0.75 0.25 moveto
+0.625 0.375 lineto
+0.625 0.375 moveto
+0.5625 0.25 lineto
+1 0 moveto
+0.75 0.375 lineto
+0.375 0 moveto
+0.4375 0.0625 lineto
+0.75 0.375 moveto
+0.375 0.5625 lineto
+0.375 0.5625 moveto
+0.25 0.5625 lineto
+1 0 moveto
+0.9375 0.375 lineto
+0.9375 0.375 moveto
+1 0.5 lineto
+1 0.5 moveto
+0.8125 0.75 lineto
+} def
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.0075 -0.5075004  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+/skel18
+{
+0 0.8125 moveto
+0 0.5 lineto
+0 0.8125 moveto
+0.1875 0.75 lineto
+0.75 0 moveto
+0.8125 0.0625 lineto
+0.1875 0.75 moveto
+0 0.5 lineto
+0.375 1 moveto
+0.25 0.75 lineto
+0.25 0.6875 moveto
+0.4375 0.625 lineto
+0.25 0.6875 moveto
+0.25 0.375 lineto
+0.4375 0.625 moveto
+0.25 0.375 lineto
+0.6875 1 moveto
+0.625 0.75 lineto
+0.6875 1 moveto
+0.875 0.875 lineto
+0.875 0.875 moveto
+1 0.875 lineto
+0.625 0.75 moveto
+0.8125 0.6875 lineto
+0.8125 0.6875 moveto
+1 0.75 lineto
+0.625 0.75 moveto
+0.5 0.5 lineto
+0.5625 0.625 moveto
+0.75 0.5625 lineto
+0.75 0.5625 moveto
+1 0.625 lineto
+0.5 0.5 moveto
+0.75 0.4375 lineto
+0.75 0.4375 moveto
+1 0.5 lineto
+0.5 0.5 moveto
+0.25 0.1875 lineto
+0.25 0.1875 moveto
+0 0 lineto
+0.5 0.25 moveto
+1 0.375 lineto
+1 0.25 moveto
+0.75 0.25 lineto
+0.75 0.25 moveto
+0.5 0 lineto
+0.5 0 moveto
+0.375 0.0625 lineto
+0.375 0.0625 moveto
+0 0 lineto
+0.625 0 moveto
+0.75 0.125 lineto
+0.75 0.125 moveto
+1 0.1875 lineto
+1 0.125 moveto
+0.8125 0.0625 lineto
+1 0.0625 moveto
+0.875 0 lineto
+} def
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+/skel19
+{
+0.5 0.5 moveto
+0.125 0.25 lineto
+0.125 0.25 moveto
+0 0 lineto
+0 0.5 moveto
+0.125 0.25 lineto
+0 0.25 moveto
+0.0625 0.125 lineto
+0 1 moveto
+0.5 0.5 lineto
+0 0.75 moveto
+0.3125 0.375 lineto
+0.0625 0.9375 moveto
+0.25 1 lineto
+0.125 0.875 moveto
+0.5 1 lineto
+0.1875 0.8125 moveto
+0.5 0.875 lineto
+0.3125 0.6875 moveto
+0.75 0.8125 lineto
+0.5 0.875 moveto
+0.75 1 lineto
+0.75 0.8125 moveto
+1 1 lineto
+0.5 0.5 moveto
+0.875 0.625 lineto
+1 0.625 moveto
+0.6875 0.375 lineto
+0.6875 0.375 moveto
+0.375 0 lineto
+1 0.5 moveto
+0.75 0.25 lineto
+1 0.75 moveto
+0.875 0.625 lineto
+0.75 0.25 moveto
+0.6875 0 lineto
+0.75 0.25 moveto
+1 0 lineto
+1 0.375 moveto
+0.8125 0.1875 lineto
+1 0.25 moveto
+0.875 0.125 lineto
+1 0.125 moveto
+0.9375 0.0625 lineto
+} def
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+/skel20
+{
+0 1 moveto
+0.25 0.875 lineto
+0.125 0.9375 moveto
+0 0.75 lineto
+0.25 0.875 moveto
+0.5 0.875 lineto
+0.5 0.875 moveto
+1 1 lineto
+1 1 moveto
+0.625 0.75 lineto
+0.625 0.75 moveto
+0.5 0.625 lineto
+0 0.625 moveto
+0.4375 0.75 lineto
+0 0.5 moveto
+0.5 0.625 lineto
+0 0.375 moveto
+0.4375 0.5 lineto
+0 0.25 moveto
+0.4375 0.375 lineto
+0 0.125 moveto
+0.4375 0.1875 lineto
+0.5 0.625 moveto
+0.4375 0.5 lineto
+0.4375 0.5 moveto
+0.4375 0.1875 lineto
+0.4375 0.1875 moveto
+0.5 0 lineto
+0.625 0 moveto
+0.6875 0.375 lineto
+0.75 0 moveto
+0.8125 0.1875 lineto
+0.8125 0.1875 moveto
+0.9375 0.4375 lineto
+0.9375 0.4375 moveto
+1 0.5 lineto
+1 0.125 moveto
+0.8125 0.1875 lineto
+1 0.25 moveto
+0.875 0.3125 lineto
+1 0.375 moveto
+0.9375 0.4375 lineto
+0.75 0.5625 moveto
+0.75 0.75 lineto
+0.75 0.75 moveto
+0.625 0.625 lineto
+0.625 0.625 moveto
+0.75 0.5625 lineto
+0.8125 0.5625 moveto
+0.9375 0.5 lineto
+0.9375 0.5 moveto
+0.9375 0.6875 lineto
+0.9375 0.6875 moveto
+0.8125 0.5625 lineto
+} def
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.02 0.0  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.192093e-07 -9.536743e-07  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.5175  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278327e-07 -6.278327e-07 -0.9999998 2.009999 -2.03  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 1.01 -2.019999  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.5125 -1.517501  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.019999 -4.768372e-07  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999996 0.0 0.0 0.9999998 0.5049996 -0.505003  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.2550001 -2.274999  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -0.5149999 -2.524997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999996 3.139165e-07 -0.5149999 -4.544997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.009999 -3.534998  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.764999 -2.527501  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139163e-07 1.0 -0.9999995 3.139165e-07 0.999999 -5.049998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 0.7574998 -1.767503  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -1.5225 -4.294996  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 -3.557652e-07 -4.039998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 1.009999 -4.292498  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+gsave
+[ -9.417494e-07 -0.9999996 1.0 -9.41749e-07 8.8375 -3.292507  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -2.5275  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -1.5175  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -0.5075002  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.0075 -0.5075004  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.02 0.0  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.192093e-07 -9.536743e-07  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.5175  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278327e-07 -6.278327e-07 -0.9999998 2.009999 -2.03  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 1.01 -2.019999  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.5125 -1.517501  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.019999 -4.768372e-07  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999996 0.0 0.0 0.9999998 0.5049996 -0.505003  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.2550001 -2.274999  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -0.5149999 -2.524997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999996 3.139165e-07 -0.5149999 -4.544997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.009999 -3.534998  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.764999 -2.527501  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139163e-07 1.0 -0.9999995 3.139165e-07 0.999999 -5.049998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 0.7574998 -1.767503  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -1.5225 -4.294996  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 -3.557652e-07 -4.039998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 1.009999 -4.292498  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 3.576279e-07 -2.7775  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -3.292501 -6.059999  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -2.5275  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -1.5175  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -0.5075002  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.0075 -0.5075004  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.02 0.0  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.192093e-07 -9.536743e-07  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.5175  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278327e-07 -6.278327e-07 -0.9999998 2.009999 -2.03  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 1.01 -2.019999  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.5125 -1.517501  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.019999 -4.768372e-07  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999996 0.0 0.0 0.9999998 0.5049996 -0.505003  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.2550001 -2.274999  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -0.5149999 -2.524997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999996 3.139165e-07 -0.5149999 -4.544997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.009999 -3.534998  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.764999 -2.527501  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139163e-07 1.0 -0.9999995 3.139165e-07 0.999999 -5.049998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 0.7574998 -1.767503  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -1.5225 -4.294996  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 -3.557652e-07 -4.039998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 1.009999 -4.292498  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ -1.0 6.278325e-07 -6.278329e-07 -0.9999993 5.544997 -9.352497  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -2.5275  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -1.5175  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500117 -0.5075002  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.0075 -0.5075004  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.02 0.0  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.192093e-07 -9.536743e-07  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.5175  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 0.9999995 -1.009999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ -0.9999998 6.278327e-07 -6.278327e-07 -0.9999998 2.009999 -2.03  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 1.01 -2.019999  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.5125 -1.517501  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 2.019999 -4.768372e-07  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999996 0.0 0.0 0.9999998 0.5049996 -0.505003  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.2550001 -2.274999  ] concat
+gsave
+[ 3.139165e-07 1.0 -1.0 3.139165e-07 -0.5149999 -2.524997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 1.0 -0.9999996 3.139165e-07 -0.5149999 -4.544997  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 1.009999 -3.534998  ] concat
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 -2.384186e-07 1.351025e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 -1.255665e-06 -1.255665e-06 -0.9999993 1.010001 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 2.365559e-07 -1.01  ] concat
+gsave
+[ -1.0 6.278329e-07 6.278329e-07 1.0 0.9999993 -3.576278e-07  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ -9.417494e-07 -0.9999995 -1.0 9.417489e-07 2.01 0.9999988  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.764999 -2.527501  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139163e-07 1.0 -0.9999995 3.139165e-07 0.999999 -5.049998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 1.0 0.7574998 -1.767503  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 -1.5225 -4.294996  ] concat
+gsave
+[ 0.5 0.0 0.0 0.5 -0.002500176 -1.517499  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 3.139164e-07 0.9999998 -0.9999998 3.139164e-07 0.9999993 -3.029998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.4999999 0.0 0.0 0.5000001 1.007499 -1.5175  ] concat
+gsave
+[ 1.569582e-07 0.5 -0.5 1.569582e-07 0.4974996 -1.012499  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.5 0.0 0.0 0.5000001 1.007499 -0.5074998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+gsave
+[ 0.9999998 0.0 0.0 0.9999998 -3.548339e-07 -2.019999  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 0.9999995 0.0 0.0 0.9999998 -3.557652e-07 -4.039998  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel18
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999998 0.0 -1.01  ] concat
+gsave
+[ 1 0 0 -1 0 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel19
+ stroke
+closepath
+grestore
+gsave
+[ 0.9999998 0.0 0.0 -1.0 1.01 0.9999999  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel20
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 3.139165e-07 1.0 1.0 -3.139165e-07 1.009999 -4.292498  ] concat
+0 setgray
+0.01 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel17
+ stroke
+closepath
+grestore
+grestore
+grestore
+grestore
+grestore
+gsave
+[ 1.0 0.0 0.0 0.9999996 188.517 -43.06252  ] concat
+/Helvetica findfont
+12 scalefont setfont
+0 0 moveto
+(Square Limit) show
+grestore
+  

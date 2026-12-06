@@ -1,0 +1,51 @@
+11-6-91 : pretty-print of operators && || and **
+11-6-91 : user's defined parsers for strings, no more fail with eof
+11-7-91 : add an extra argument to constructor 'File in lib/X/make{f,p}.ml
+11-8-91 : tiny bug in the compilation of switches (erroneous sharing)
+11-9-91 *********** Incorporated into ftp distribution ***********
+11-12-91 : input of very big numbers
+11-12-91 : memory overflows may be fatal
+11-18-91 : pretty-printing of directives and pragmas
+11-18-91 : precedence of replacement in records and assignment of vectors
+11-27-91 : exponentiation becomes paranoiac
+11-28-91 : the make utility is available independantly of the X interface
+11-28-91 *********** Incorporated into ftp distribution ***********
+12-01-91 : error in caml system when typechecker signals polymorphic references
+12-15-91 *********** Incorporated into ftp distribution ***********
+12-19-91 : succ_num 32767 evaluates to -32768
+12-30-91 *********** Incorporated into ftp distribution ***********
+02-10-92 : printing of values of type num
+02-15-92 : failure when typechecker reports errors with mutable labels
+02-18-92 *********** Incorporated into ftp distribution ***********
+02-20-92 constant constructors declared with a ' sign are not compiled properly
+02-20-92 *********** Incorporated into ftp distribution ***********
+02-24-92 Compiler bug in blocks management. May lead to bus errors
+02-24-92 *********** Incorporated into ftp distribution ***********
+03-23-92 Typechecker errors revisited
+03-23-92 *********** Incorporated into ftp distribution ***********
+03-30-92 Bug into the generic equality (numbers are not handled properly)
+03-30-92 *********** Incorporated into ftp distribution ***********
+03-31-92 Printing of very large numbers
+04-02-92 Output of very large strings in channels
+04-10-92 function repeat is renamed into do_repeat
+04-11-92 exponentiation becomes right associative
+04-15-92 Compilation of pattern matching on numbers
+04-21-92 repeat becomes do_repeat in the spirit of do_list
+04-24-92 *********** Incorporated into ftp distribution ***********
+04-27-92 Compilation of lazy recursive values must raise bottom when necessary
+04-27-92 *********** Incorporated into ftp distribution ***********
+05-12-92 Pretty-printer revisited
+06-01-92 pipe channels may forget some characters
+06-09-92 *********** Incorporated into ftp distribution ***********
+06-18-92 cmn_compil produces wrong object code files
+06-19-92 *********** Incorporated into ftp distribution ***********
+06-22-92 Unread feature for string and pipe channels was erroneous
+06-30-92 *********** Incorporated into ftp distribution ***********
+07-12-92 *********** Access keys for CAML expired (new keys added) *******
+07-13-92 *********** Incorporated into ftp distribution ***********
+08-05-92 Bug in cmn_compil when treating exceptions
+08-05-92 Fonction print_quoted_string was bogous
+08-17-92 *********** Incorporated into ftp distribution ***********
+09-01-92 Printing of rationals
+09-11-92 Annotated value definition must be restrictes
+09-11-92 *********** Incorporated into ftp distribution ***********

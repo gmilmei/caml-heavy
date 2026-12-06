@@ -1,0 +1,29 @@
+.TH CAMLYACC 1 "2026-12-04" "Caml Heavy V3.1.1" "User Commands"
+.SH NAME
+camlyacc \- prepare historical Caml parser tables using Berkeley Yacc
+.SH SYNOPSIS
+.B camlyacc
+.RB [ \-v ]
+.I name
+.SH DESCRIPTION
+Camlyacc reads name.ly and writes name_mly.ml for the Caml Heavy grammar compiler.
+It invokes Berkeley Yacc and converts the generated tables and semantic actions
+to the original Caml parser interface. Token numbering and prefix reductions
+preserve parsers embedded in Caml quotations.
+.PP
+The grammar must contain the lexical and Caml metadata normally emitted by the
+historical grammar compiler. The target is replaced only after successful
+generation and conversion. Errors preserve an existing target.
+.SH OPTIONS
+.TP
+.B \-v
+Enable Berkeley Yacc's verbose generation option. Intermediate files remain in
+a private temporary directory and are removed when the command finishes.
+.TP
+.BR \-h ", " \-\-help
+Show command usage.
+.SH REQUIREMENTS
+The native adapter requires Berkeley Yacc. No Python interpreter is used.
+.SH SEE ALSO
+.BR caml (1),
+.BR byacc (1)

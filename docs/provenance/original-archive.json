@@ -1,0 +1,6 @@
+{
+  "file": "caml.tar.xz",
+  "sha256": "48e7c9747d1e1b08e7386278036db0395e58802469f65a0b2d19c5b1bb6aabb2",
+  "role": "Original user-supplied archive; retained in the workspace, outside the standalone port",
+  "extracted_copy_check": "All 131 extracted files matched the archive before the redundant extraction was removed"
+}

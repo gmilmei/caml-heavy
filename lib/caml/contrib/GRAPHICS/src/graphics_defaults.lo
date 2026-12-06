@@ -1,0 +1,369 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "/home/margaux/formel2/caml/V3.1/user_lib/GRAPHICS/src/graphics_defaults.lo")
+(ml_iappl load_import_signature
+ '(#[(("graphic_state" . #["graphic_state" 0 () (5) (Record_sch 6 ("color" (t . 0) "->" ("color") ("graphic_state")) ("linewidth" (t . 0) "->" ("float") ("graphic_state")) ("linecap" (t . 0) "->" ("linecap") ("graphic_state")) ("linejoin" (t . 0) "->" ("linejoin") ("graphic_state")) ("dashpattern" (t . 0) "->" ("list" ("int")) ("graphic_state")) ("fillstyle" (t . 0) "->" ("fillstyle") ("graphic_state")))]) ("fillstyle" . #["fillstyle" 0 () (3) #[("Nzfill" "Eofill") () () (("Nzfill" #[1 0 Passive ()] "fillstyle") ("Eofill" #[1 1 Passive ()] "fillstyle"))]]) ("linestyle" . #["linestyle" 0 () (5) (Record_sch 4 ("linewidth" (() . 0) "->" ("float") ("linestyle")) ("linecap" (() . 0) "->" ("linecap") ("linestyle")) ("linejoin" (() . 0) "->" ("linejoin") ("linestyle")) ("dashpattern" (() . 0) "->" ("list" ("int")) ("linestyle")))]) ("linejoin" . #["linejoin" 0 () (3) #[("Beveljoin" "Roundjoin" "Miterjoin") () () (("Beveljoin" #[1 0 Passive ()] "linejoin") ("Roundjoin" #[1 1 Passive ()] "linejoin") ("Miterjoin" #[1 2 Passive ()] "linejoin"))]]) ("linecap" . #["linecap" 0 () (3) #[("Buttcap" "Squarecap" "Roundcap") () () (("Buttcap" #[1 0 Passive ()] "linecap") ("Squarecap" #[1 1 Passive ()] "linecap") ("Roundcap" #[1 2 Passive ()] "linecap"))]]) ("color" . #["color" 0 () (0 4) #[() ("Rgb" "Hsb") (("Gra" . 4)) (("Rgb" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("float") ("*" ("float") ("float"))) ("color")) ("Hsb" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("float") ("*" ("float") ("float"))) ("color")) ("Gra" #[1 (Superfluous_constructor 4) Passive ()] "->" ("float") ("color")))]]) ("frame" . #["frame" 0 () (5) (Record_sch 4 ("xmin" (t . 0) "->" ("float") ("frame")) ("xmax" (t . 0) "->" ("float") ("frame")) ("ymin" (t . 0) "->" ("float") ("frame")) ("ymax" (t . 0) "->" ("float") ("frame")))])) () ()]
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '100. a2)
+(mov '4 a1)
+(jcall makevector)
+(mov '500. a2)
+(hpmovx a2 a1 '1)
+(mov '100. a2)
+(hpmovx a2 a1 '2)
+(mov '500. a2)
+(hpmovx a2 a1 '3)
+101
+(mov '"default_display_frame" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("default_display_frame"
+(Value 1 Ordinary_value . Unknown_value)
+"frame"
+))
+(ml_loader '(
+(eval (mlentry))
+(mov '1. a2)
+(mov '6 a1)
+(jcall makevector)
+(mov '2 a2)
+(hpmovx a2 a1 '2)
+(mov '1 a2)
+(hpmovx a2 a1 '3)
+(mov '() a2)
+(hpmovx a2 a1 '4)
+(mov '1 a2)
+(hpmovx a2 a1 '5)
+(mov '0. a2)
+(hpmovx a2 a1 '0)
+101
+(mov '"default_graphic_state" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("default_graphic_state"
+(Value 1 Ordinary_value . Unknown_value)
+"graphic_state"
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a1)
+(hpxmov a1 '0 a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"default_color" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("default_color"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("color")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a1)
+(hpxmov a1 '5 a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"default_fillstyle" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("default_fillstyle"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("fillstyle")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a1)
+103
+(mov a1 a2)
+(hpxmov a2 '1 a2)
+(push a2)
+(mov a1 a2)
+(hpxmov a2 '2 a2)
+(push a2)
+(mov a1 a2)
+(hpxmov a2 '3 a2)
+(push a2)
+(hpxmov a1 '4 a1)
+(mov a1 a2)
+(mov '4 a1)
+(jcall makevector)
+(pop a2)
+(hpmovx a2 a1 '2)
+(pop a2)
+(hpmovx a2 a1 '1)
+(pop a2)
+(hpmovx a2 a1 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"default_linestyle" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("default_linestyle"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("unit")
+("linestyle")
+))
+(ml_loader '(
+102
+(jcall checkstk)
+(push bp)
+(stack bp)
+(push nil)
+(push (fvalq endblock))
+103
+(mov (eval (mlval "default_display_frame")) (& bp -1))
+104
+(push a1)
+(mov a1 a2)
+(mov (& bp -1) a1)
+(jcall xcons)
+105
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(mov (car a1) a1)
+(hpmovx a1 a2 '0)
+(mov (& 0) a1)
+(mov a1 a3)
+(mov (& bp -1) a1)
+(mov a3 a2)
+(jcall xcons)
+106
+(mov (cdr a1) a2)
+(jcall c1adar)
+(hpmovx a1 a2 '1)
+(mov (& 0) a1)
+(mov a1 a3)
+(mov (& bp -1) a1)
+(mov a3 a2)
+(jcall xcons)
+107
+(mov (cdr a1) a2)
+(jcall c1addar)
+(hpmovx a1 a2 '2)
+(pop a1)
+(mov a1 a3)
+(mov (& bp -1) a1)
+(mov a3 a2)
+(jcall xcons)
+108
+(mov (cdr a1) a2)
+(jcall c1dddar)
+(hpmovx a1 a2 '3)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+109
+(mov '"set_default_display_frame" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("set_default_display_frame"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("*" ("float") ("*" ("float") ("*" ("float") ("float"))))
+("float")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a2)
+(jcall cons)
+103
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(hpmovx a1 a2 '0)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"set_default_color" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("set_default_color"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("color")
+("color")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a2)
+(jcall cons)
+103
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(hpmovx a1 a2 '1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"set_default_linewidth" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("set_default_linewidth"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("float")
+("float")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a2)
+(jcall cons)
+103
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(hpmovx a1 a2 '2)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"set_default_linecap" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("set_default_linecap"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("linecap")
+("linecap")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a2)
+(jcall cons)
+103
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(hpmovx a1 a2 '3)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"set_default_linejoin" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("set_default_linejoin"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("linejoin")
+("linejoin")
+))
+(ml_loader '(
+102
+(mov (eval (mlval "default_graphic_state")) a2)
+(jcall cons)
+103
+(mov (cdr a1) a2)
+(mov (car a1) a1)
+(hpmovx a1 a2 '4)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+104
+(mov '"set_default_dashpattern" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("set_default_dashpattern"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("list" ("int"))
+("list" ("int"))
+))
+(ml_iappl end_module
+ '((MLvalue_spec ("default_display_frame" . "a") ("default_graphic_state" . "a") ("default_color" . "a") ("default_linestyle" . "a") ("default_fillstyle" . "a") ("set_default_display_frame" . "a") ("set_default_color" . "a") ("set_default_linewidth" . "a") ("set_default_linecap" . "a") ("set_default_linejoin" . "a") ("set_default_dashpattern" . "a"))
+))
+(file_loaded "/home/margaux/formel2/caml/V3.1/user_lib/GRAPHICS/src/graphics_defaults.lo")

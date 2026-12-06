@@ -1,0 +1,45 @@
+\begin{caml_eval}
+#directive use (lib_directory^"cps");;
+\end{caml_eval}
+
+\subsection{Errors}
+\paragraph\ 
+The PostScript errors are caught by CAML in interactive mode
+(immediately in debug mode, or else at the first reading). 
+There are two kinds
+of errors. The PostScript errors:
+\begin{caml_eval}
+open_PS "cps_tmp";;
+begin_debug_mode_PS();;
+\end{caml_eval}
+
+\begin{caml_example}
+moveto_PS (2,3);;
+currentpoint_PS();;
+stroke_PS();;
+currentpoint_PS();;
+\end{caml_example}
+\begin{caml_eval}
+message"ex8 done!";;
+\end{caml_eval}
+
+\begin{caml_eval}
+close_PS();;
+\end{caml_eval}
+after \verb"stroke_PS", the current point disapears and \verb"currentpoint"
+gives the ``nocurrentpoint'' error.
+
+The errors from the communication and management level between 
+PostScript and CAML:
+\begin{caml_eval}
+open_PS "cps_tmp";;
+\end{caml_eval}
+\begin{caml_example}
+findfont_PS "Helvetica";;
+repeat 451 findfont_PS "Helvetica";;
+\end{caml_example}
+\begin{caml_eval}
+close_PS ();;
+\end{caml_eval}
+the number of created symbols is greater than the possible maximum
+(in this case 10).

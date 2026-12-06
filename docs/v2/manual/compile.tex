@@ -1,0 +1,476 @@
+\chapter{Loading, Compiling and Saving}
+\index{Loading, Compiling and Saving}
+\paragraph\ 
+CAML code can be put in a file exactly in the same way as you 
+would type it at the system toplevel. Such a \begin{em}source file\end{em}
+can be either loaded at the current toplevel, or compiled to get a
+ \begin{em}code file\end{em} which can be loaded afterwards.
+
+At toplevel or while loading source code files, CAML phrases are 
+compiled, loaded and finally executed. Loading compiled code files
+allows to skip the first phase, which is about ten times faster than
+loading source file versions.
+
+In this chapter we start by examining how the CAML system knows where to look
+for files. Next we describe the different kinds of toplevels in CAML and
+how to exploit them, as well as primitives for loading and compiling files,
+for saving sessions and doing separate compilation. Finally we describe
+the \begin{em}very useful\end{em}
+command \verb"use": do not skip this section !
+
+\section{Where to look for files}
+\index{File paths}
+\paragraph\ 
+Some of the commands in this chapter take as arguments
+strings which are interpreted as filenames or directory names following
+some of the UNIX standard conventions. In particular the symbols \verb|"."| and
+ \verb|".."| are interpreted
+as in UNIX when appearing in  strings denoting filenames or directory names  
+(but  \verb|"~"| is not, it is taken as a directory with name
+ \verb|"~"|).
+ 
+\subsection{Search paths}
+\index{Search paths}
+\begin{caml_primitive}
+search_path
+add_path
+delete_path
+\end{caml_primitive}
+
+The CAML system looks up for files according to the value of a search path 
+variable. This variable contains a string list representing the
+ list of directory names for the host operating 
+system. According to its initial value, files are first
+searched in the user's current working directory (the directory
+from which the CAML system was called), and then
+successively in each directory in the path. The default search path also
+contains the system directory where the CAML
+system resides. The function \verb"search_path" returns the current
+value of the search path.  The function \verb"add_path" adds a
+directory in front of the search path, and the function
+\verb"delete_path" deletes a directory name from the search path. Both
+functions return the resulting path.
+
+\subsection{Basic directory manipulation}
+\index{Directories (predefined in CAML)}
+\begin{caml_primitive}
+cd
+pwd
+home_dir
+\end{caml_primitive}
+
+It is possible to ask for the home directory with the command \verb"home_dir"
+and for the current working directory with \verb"pwd". The last one can be
+changed with \verb"cd". 
+
+\begin{caml_example}
+search_path();;
+add_path "..";;
+pwd();;
+home_dir();;
+\end{caml_example}
+\subsection{System directories}
+\index{System directories}
+\begin{caml_primitive}
+system_directory
+lib_directory
+\end{caml_primitive}
+
+These global identifiers are bound respectively to the names of the
+directories where the CAML system files
+and CAML library files reside.
+
+\subsection{Finding files}
+\index{Files (finding)}
+
+\subsubsection{Finding names of files}
+\begin{caml_primitive}
+abs_path
+base_name
+dir_of
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"abs_path" normalizes a file name in the UNIX way.
+\item \verb"base_name", given a file name finds the base name in it without the
+access path.
+\item \verb"dir_of" given a filename, normalizes it and gives as result
+the access path to the \verb"base_name".
+\end{itemize}
+\begin{caml_example}
+abs_path"../../doc/manual/aux/rm_comments0.ml";;
+base_name it;;
+dir_of it;;
+\end{caml_example}
+
+\subsubsection{Testing existence of files}
+\index{Files (testing existence)}
+\begin{caml_primitive}
+find_file
+find_ml_file
+\end{caml_primitive}
+
+\verb"find_file f" returns the absolute path of the first file matching
+the string \verb"f" in the search path (or fails 
+with \verb|"file not found"|).
+
+\verb"find_ml_file" performs the same operation as the previous command for
+CAML files.
+
+
+\subsubsection{Testing anteriority of files}
+\index{Files (testing anteriority)}
+\begin{caml_primitive}
+newest
+\end{caml_primitive}
+
+\verb"newest f1 f2" returns the last modified file when both exist,
+one of them if only that one exist, otherwise fails (with
+\verb|"files not found"|).
+
+\subsubsection{Operating on files}
+\index{File (moving and removing)}
+\begin{caml_primitive}
+mv
+rm
+\end{caml_primitive}
+\begin{itemize}
+\item \verb"rm f" unlinks the file \verb"f".
+\item \verb"mv f1 f2" renames (moves) the file named \verb"f1" into
+ the file \verb"f2".
+\end{itemize}
+
+\section{Loading files}
+\index{Loading files}
+
+It is possible to load CAML code from a file, rather than to type it
+interactively at toplevel. A source CAML file has extension
+\verb".ml" whereas a compiled file has extension \verb".lo".
+
+\subsection{The primitive ``load''}
+This function is the most commonly used for loading code.
+
+\begin{caml_primitive}
+load
+\end{caml_primitive}
+
+\verb"load <string>" reads and evaluates CAML phrases from the input file
+(if it is a source file) exactly as if they had
+been typed by the user at toplevel.  Its  argument can
+be any filename to which the extension \verb".ml" is appended (with
+failure for unacceptable filenames and for non-existent files).
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" In order to always behave as one would expect,
+\verb"load" does some magic:
+
+Suppose there is a file named \verb|"toto.ml"| and its compiled version
+\verb|"toto.lo"| in the current directory.  Then the command \verb|load
+"toto"| will load the compiled file \verb|"toto.lo"|, if it is
+\begin{em}newer\end{em} than \verb|"toto.ml"|, otherwise it will load the
+source version \verb|"toto.ml"|.
+
+Thus as soon as a file has been compiled (and if the source code is not
+ modified afterwards) \verb"load" loads its compiled version.
+
+Nevertheless it is possible to force loading of source or compiled
+version, by appending to the file name the proper extension:
+\verb|load"toto.ml"| will always load the source version, while
+\verb|load"toto.lo"| will load the code version (if it exists !).
+
+Notice that \verb|load"toto"| searches for the file \verb|"toto"|
+ in the whole \verb"search_path", and that as soon as a file \verb|"toto.ml"|
+has been found \verb"load" searches, \begin{em}in the same directory\end{em},
+for a file \verb|"toto.lo"|: if it is newer it is loaded, otherwise
+the source file \verb|"toto.ml"| is loaded. This is designed
+to ensure that a file \verb|"toto.lo"|, staying far away in the search path
+will not be loaded instead of a source file closer, even if
+the source file is older ...
+
+  If any failure occurs during
+loading, the call of \verb"load" fails without the rest of the file being read.
+Calls of \verb"load" can be nested, i.e. a file being input by \verb"load"
+can itself contain calls of \verb"load".
+
+\subsection{Other loading primitives}
+\begin{caml_primitive}
+loadt
+loadf
+\end{caml_primitive}
+
+Commands \verb"loadt" and \verb"loadf" behave exactly as \verb"load" except
+that the printing of information during loading is not affected by
+the current print mode setting of the CAML toplevel.
+With \verb"loadt" results are always printed at toplevel even if echo
+information for types and values have been set to false.
+With \verb"loadf" a single period is printed for every toplevel
+phrase successfully read and evaluated. This save
+computation time (about 10 to 20 percent). These two functions
+look up for files along the search path.
+
+
+\begin{caml_primitive}
+lib_load
+\end{caml_primitive}
+
+This function allows loading packages from the CAML library.
+
+\subsection{System loading primitives}
+\begin{caml_primitive}
+loadc
+loads
+\end{caml_primitive}
+
+\begin{itemize}
+\item \verb"loadc" loads a compiled file whose absolute name is provided (no
+search is done) and to which extension \verb".lo" is appended. \verb|loadc"toto"| performs the same action as \verb|load"toto.lo"|.
+
+\item \verb"loads" loads always source files.
+\end{itemize}
+
+
+\section{Compiling files}
+\index{Compiling files}
+
+Toplevel CAML phrases are always compiled on the fly.
+A CAML file can be compiled and the result put in an object code file.
+
+Separate compilation of interdependent files can be achieved with the
+module mechanism described below. Nevertheless if you chose
+to compile related files without modules, a minimal set of preaution must be
+taken. First of all, and because of the static binding, files must be
+compiled in turn, and of course, loaded in the same order. More generally 
+the environment of compilation and loading
+of each file must be the same, to ensure a correct behaviour.
+Finally, since no type checking is done during execution, when a file
+B depends from a file A that has been recompiled, is advisible to recompile
+B to ensure that it is correctly typed with respect to the new version of
+A. 
+
+The command  \verb"use" described below can be very useful in dealing with
+sets of files.
+
+\subsection{The primitive ``compile''}
+
+\begin{caml_primitive}
+compile
+compil
+\end{caml_primitive}
+
+The conventions are the same as for the \verb"load" command,
+as far as search paths and file names are concerned.
+
+\begin{itemize}
+\item \verb"compile": a  CAML source file is compiled,
+saved, and then loaded and executed. The compiled code (placed in the
+same directory as the source file) may be loaded afterwards,
+by one of the loading commands (e.g. \verb"load" or directive \verb"use").
+\item \verb"compil": a  CAML source file is compiled (without further loading
+nor execution) and the compiled
+code is placed in the same directory as the source file. This command is
+useful to compile modules in files when the interface environment is not
+ready to their loading. Aditionally, it  prevents from  overflow
+in the code zone when compiling
+big systems.
+\end{itemize}
+
+\subsection{Other compilation primitives}
+
+\begin{caml_primitive}
+compilet
+compilef
+compile_fast
+\end{caml_primitive}
+\verb"compilet" and \verb"compilef" print toplevel results in the same
+way as \verb"loadt" and \verb"loadf" respectively do.
+
+\verb"compile_fast" compiles files in \verb"fast_arith" mode
+\verb"true": i.e. the compiler is allowed to optimize arithmetic
+operations (and some other operations involving numbers, strings and vectors).
+
+\subsection{System compilation primitives}   
+
+These primitives are rough and very basic. They are not so smoothly
+protected from user's errors and are not as user friendly as the previous
+primitives.
+In fact, they are not intended
+ for normal use of the CAML system, but
+are provided to sophisticated users to built large sub-systems.
+
+\begin{caml_primitive}
+compil_fast
+\end{caml_primitive}
+
+\verb"compil_fast" : compile files as \verb"compile_fast" above but
+without further loading. It do not perform any search according to the
+current search path (its file name argument is supposed to exist)
+
+\section{Using files}
+\index{Files (using files)}
+\index{\verb"use"}
+\index{\verb"#use"}
+
+\verb"use" is a very useful directive for maintaining programs built up from
+many files. It provides the minimal capacities to build systems with
+both automatic updating of compiled code files when necessary, and recursive
+expression of file dependencies.
+
+Since the same behaviour must be guaranteed at compilation and at loading time,
+\verb"use" is a directive. 
+At loading time \verb"#use" has the same effect as \verb"load",
+ except that the file is loaded only if it has not been
+already loaded during the session (so several \verb"#use" commands for the
+same file are strictly equivalent to just one).
+
+If the file is not compiled, or if it is older than its source version, then
+\verb"#use" \begin{em}automatically recompiles\end{em} it, and then loads
+its compiled version. In this case \verb"#use" displays a warning and
+compilation is performed as usual, in all others cases \verb"#use" works
+silently.
+
+At compile time a \verb|#use "toto"| in the file \verb"titi"
+ensures that the file \verb|"toto"|, if not already loaded, will be
+``pseudo'' loaded: i.e. all the declarations in the file \verb|"toto"|
+will be taken into account before the beginning of the compilation of the
+file \verb|"titi"| (cf. directive description).
+ Pseudo loading is faster than loading and is just
+what the compiler needs to generate the compiled code.
+
+It is good practice to begin every CAML
+file by use directives, expressing the files that are needed for execution
+of the present one: this allows automatic maintenance of compatibility
+between source and compiled versions of your files and ensures that proper
+ environment exists for the present file (remember that CAML
+ uses static binding), both at compile and at loading time.
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" Be careful to describe files dependency ``as flat'' as
+possible: i.e. put all the \verb"use" directives for all the files of your
+system in the main module. Otherwise the CAML system may fail to recompile 
+your system since it needs to open a channel for each compilation currently
+active, and because there are about 8 channels available to compile, the
+ dependency tree of a system must have a depth less than 8.
+
+Example:
+\begin{caml}
+(* Main : file main.ml *)
+#use "titi";;
+#use "tata";;
+#use "toto";;
+
+(* There is the rest of file main.ml *)
+
+(* File titi.ml does not use anything *)
+
+(* File tata.ml *)
+#use "titi";;
+(*rest of the file tata.ml *)
+
+(* File toto.ml *)
+#use "tata";;
+(* rest of toto.ml *)
+\end{caml}
+In this case the CAML system will open at most 2 channels to compile
+the entire system, since files \verb|"titi.ml"|, \verb|"tata.ml"|
+and \verb|"toto.ml"| are compiled \begin{em}in turn\end{em}, while
+compiling \verb|"main.ml"|.
+
+ If we suppose that the two directives
+\verb|#use "titi"| and \verb|#use "tata"| are removed from the head of
+\verb|"main.ml"|, \verb|"main.ml"| becomes:
+\begin{caml}
+(* Main : file main.ml *)
+#use "toto";;
+
+(* There rest of file main.ml *)
+\end{caml}
+For the user point of view this is perfectly equivalent to the previous
+version and this set of files will be correctly handled by the CAML
+system.
+
+But the compiler must now open 4 channels 
+\begin{em}simultaneously\end{em}: one to
+compile \verb|"main.ml"|, then a second channel for the file
+ \verb|"toto.ml"|, which
+leads it to open a third, to start the compilation of \verb|"tata.ml"|,
+in which the \verb"use" directive obliges the compiler now  to open a
+ fourth channel  more for the file \verb|"titi.ml"|.
+
+In case of really large systems, with many files, a bad dependency design
+may lead the number of files \begin{em}simultaneously\end{em} compiled
+to exceed the CAML system capabilities.
+
+\section{Saving and reentering core images}
+\index{Core images}
+\begin{caml_primitive}
+reset
+\end{caml_primitive}
+The primitive \verb"reset" quits the currently running CAML image and calls
+a fresh one. This is useful when the environment is corrupted \ldots
+
+\begin{caml_primitive}
+save_image
+save_caml_image
+restore_image
+\end{caml_primitive}
+
+A core image of the current session is dumped with the command
+\verb"save_image".
+This allows saving the
+complete state of the CAML session as a core image, which may be
+reloaded later with \verb"restore_image" command.
+When evaluated \verb"save_image ()" asks for 2 strings:
+the first string value is the name of the core image (to which \verb".core"
+is appended), and the second is the banner which is displayed when reentering
+the core.
+\begin{verbatim}
+save_image();;
+Core name ? toto
+Banner ? Mon corps
+() : void
+\end{verbatim}
+will store core image \verb|"toto.core"| and then you get:
+\begin{verbatim}
+restore_image "toto";;
+
+Mon corps
+
+#
+\end{verbatim}
+
+\index{reentering core images}
+You can then ask CAML with the option \verb"-r" to directly restore your
+core image. For instance a typical unix command to call the application
+whose core image is \verb"toto.core" would be:
+\begin{verbatim}
+caml -r toto.core
+\end{verbatim}
+
+The function \verb"save_caml_image" is a non interactive version of
+\verb"save_image": it may be used in ``make'' files, when CAML reads
+from standard input.
+
+\par\noindent
+\begin{bf}
+Beware:
+\end{bf}
+\par\noindent
+\verb"--" core images tend to be wasteful of storage.
+ They should be limited to sub-systems.
+\par\noindent
+\verb"--" It is not advisable to put a \verb"save_image" command in a
+file, since this disturbs the CAML toplevel streams: when the core
+image is saved a channel is open to the file, and when it is restored
+the CAML toplevel will try to close it ! Nevertheless the toplevel
+will restore more or less the situation, but it will make a violent 
+protest against this poor programming behaviour ...
+So, please, use this command \begin{em}interactively\end{em} at
+toplevel.

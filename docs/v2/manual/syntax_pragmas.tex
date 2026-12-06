@@ -1,0 +1,62 @@
+\section{Syntax of Pragmas and Directives}
+\paragraph\ 
+Here is the syntax of pragmas and directives. Pragmas and directives may
+take two forms: one is the general form allowing to use any CAML expression and
+declaration only at compile time (pragmas) or both at compile time and load
+time (directives). The second form consists in abbreviations for the first
+form. It permits to have a nicer syntax (one hopes so!) for some basic form.
+
+
+All (toplevel) syntactic constructs described in this section must be
+preceded by a \kwd{\#} recognized by the toplevel CAML parser; they must
+also be followed by \kwd{;;}.
+
+\subsection{Basic forms}
+
+\par\noindent
+\syncat{Basic form of Pragmas}\\
+\begin{tabular}{lcl}
+&  \affect & \kwd{pragma} \syncat{Declaration} \kwd{;;} \\
+&  \gramor & \kwd{pragma} \syncat{Expression} \kwd{;;}
+\end{tabular}
+
+
+\par\noindent
+\syncat{Basic form of Directives}\\
+\begin{tabular}{lcl}
+&  \affect & \kwd{directive} \syncat{Declaration} \\
+&  \gramor & \kwd{directive} \syncat{Expression}
+\end{tabular}
+
+\subsection{Other Pragmas and Directives}
+\paragraph\ 
+We give here the syntax of degenerated forms of pragmas and directives. For
+each of them, we indicate between comment delimitors (at the right hand side
+of the page) whether the current construct is a pragma or a directive.
+
+\par\noindent
+\syncat{Degenerated forms of Pragmas or Directives}\\
+\begin{tabular}{cll}
+\affect & \kwd{use} \syncat{CAML Expression} & (* directive *) \\
+\gramor & \kwd{load} \syncat{CAML Expression}& (* directive *) \\
+\gramor & \kwd{compile} \syncat{CAML Expression}& (* directive *) \\
+\gramor & \kwd{infix} \syncat{IDENT} & (* directive *) \\
+\gramor & \kwd{uninfix} \syncat{IDENT} & (* directive *) \\
+\gramor & \kwd{fast} \kwd{arith} \syncat{CAML Expression} & (* directive *) \\
+\gramor & \kwd{open} \kwd{compilation} \syncat{CAML Expression} & (* directive *) \\
+\gramor & \kwd{open} \kwd{optimization} \syncat{CAML Expression} & (* directive *) \\
+\gramor & \kwd{open} \kwd{printing} \syncat{CAML Expression} & (* directive *) \\
+\gramor & \kwd{open} \kwd{overloading} \syncat{CAML Expression} & (* directive *) \\
+\gramor & \kwd{open} \kwd{module} \syncat{CAML Expression} & (* directive *) \\
+\gramor & \kwd{set} \kwd{default} \kwd{grammar} & \\
+        & (\syncat{STRING} \gramor \syncat{IDENT}) [\kwd{:} \syncat{STRING} \gramor \syncat{IDENT} ] & (* pragma *) \\
+\gramor & \kwd{default} \kwd{grammar} & (* directive *) \\
+\gramor & \kwd{printer} [\syncat{STRING}] (\syncat{STRING} {\gramor} \syncat{IDENT}) [\syncat{STRING}] & (* Caml Expression *) \\
+\gramor & \kwd{default} \kwd{printer} \kwd{for} \kwd{type} \syncat{Caml Type} & (* Caml Expression *) \\
+\gramor & \kwd{eval} \kwd{when} \kwd{print} \syncat{Caml Expression} & (* directive *) \\
+\gramor & \kwd{quit} & (* pragma *)
+\end{tabular}
+
+The syntactic constructs which are indicated as ``(* Caml Expression *)''
+are treated as CAML toplevel expressions (i.e. unevaluated at compile time,
+evaluated at load time).

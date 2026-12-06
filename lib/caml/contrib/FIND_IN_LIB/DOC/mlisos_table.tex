@@ -1,0 +1,63 @@
+% Master File: draft_header.tex
+\newlabel{ax:prod-comm}{{1}{1}}
+\newlabel{ax:prod-assoc}{{2}{1}}
+\newlabel{ax:curry}{{3}{1}}
+\newlabel{ax:arrow-distrib}{{4}{1}}
+\newlabel{ax:01}{{1}{1}}
+\newlabel{ax:02}{{2}{1}}
+\newlabel{ax:03}{{3}{1}}
+\newlabel{ax:04}{{4}{1}}
+\newlabel{ax:09}{{5}{1}}
+\newlabel{ax:10}{{6}{1}}
+\newlabel{ax:11}{{7}{1}}
+\newlabel{ax:05}{{8}{1}} 
+\newlabel{ax:06}{{9}{1}}
+\newlabel{ax:07}{{10}{1}}
+\newlabel{ax:08}{{11}{1}}
+\newlabel{ax:12}{{12}{1}}
+%%%%%%%%%%% table of isos theory
+\begin{table*}[htb]
+\begin{centering}
+%%%French-{\huge Les theories des isomorphismes valides\\ \mbox{} }
+%%%Italian-{\huge Le teorie degli isomorfismi {\em validi}\\ \mbox{} }
+{\renewcommand{\arraystretch}{1.5}
+$$\left. 
+\begin{array}{l}
+\left. \begin{array}{l}
+        	1.\quad \PROD{\Ta}{\Tb} = \PROD{\Tb}{\Ta}	
+        \\	2.\quad \PROD{\Ta}{(\PROD{\Tb}{\Tc})} = \PROD{(\PROD{\Ta}{\Tb})}{\Tc}
+        \\	3.\quad \ARR{(\PROD{\Ta}{\Tb})}{\Tc} = \ARR{\Ta}{(\ARR{\Tb}{\Tc})}
+        \\	4.\quad \ARR{\Ta}{(\PROD{\Tb}{\Tc})} = \PROD{(\ARR{\Ta}{\Tb})}{(\ARR{\Ta}{\Tc})}
+        \\	5.\quad \PROD{\Ta}{\terminal} = \Ta
+        \\	6.\quad \ARR{\Ta}{\terminal} = \terminal
+        \\	7.\quad \ARR{\terminal}{\Ta} = \Ta
+       \end{array}
+\right\}\Tiso\\
+	\begin{array}{l}
+        	8.\quad \ALL{\Xa}{\ALL{\Xb}{\Ta}} = \ALL{\Xb}{\ALL{\Xa}{\Ta}}
+%%%French-        \\	9.\quad\typeout{ax:06} \ALL{\Xa}{\Ta} = \ALL{\Xb}{A\subst{\Xa}{\Xb}}	\quad \mbox{\it (\Xa\ libre pour \Xb\ dans \Ta, \Xb\ pas libre dans \Ta)}
+%%%Italian-        \\	9.\quad\typeout{ax:06} \ALL{\Xa}{\Ta} = \ALL{\Xb}{A\subst{\Xa}{\Xb}}	\quad \mbox{\it (\Xa\ libera per \Xb\ in \Ta, \Xb\ non libera in \Ta)}
+        \\	9.\quad\typeout{ax:06} \ALL{\Xa}{\Ta} = \ALL{\Xb}{A\subst{\Xa}{\Xb}}		\quad \mbox{\it (\Xa\ free for \Xb\ in \Ta, \Xb\ not free in \Ta)}
+	\end{array}\\
+\left. \begin{array}{l}
+%        \\     11.\quad \ALL{\Xa}{\PROD{\Ta}{\Tb}} = \ALL{\Xa}{\PROD{\Ta}{\ALL{\Xa}{\Tb}}}
+
+        \\ (unit) \quad \ALL{\Xa}{\Ta} = \terminal \quad \mbox{if } \Ta = \terminal
+	\\ (split)\quad \ALL{\Xa}{\PROD{\Ta}{\Tb}} = {\ALL{\Xa}{\ALL{\Xb}{\PROD{\Ta}{(\Tb\subst{\Xa}{\Xb})}}}}
+       \end{array}
+\right.
+\end{array}
+\right\} \MLisos
+$$}
+%%%French-\Ta, \Tb, \Tc\ sont types arbitraires et \terminal\  est une constante pour le type {\bf Unit}.\\
+%%%French-L'axiome  {\bf (swap)}    de  \Liso\ est   provable   dans  \Tiso\  en utilisant 
+%%%French-axiomes~\ref{ax:prod-comm} et \ref{ax:curry}.
+%%%French-\\
+%%%Italian-\Ta, \Tb, \Tc\ sono tipi arbitrari e \terminal\  \'e una costante per il tipo {\bf Unit}.\\
+%%%Italian-L'assioma  {\bf (swap)}    di \Liso\ \'e   provabile   in  \Tiso\  usando
+%%%Italian-gi assiomi~\ref{ax:prod-comm} e \ref{ax:curry}.
+\Ta, \Tb, \Tc\ are arbitrary types and \terminal\  a constant for the type {\bf Unit}.\\
+\caption{The theory \MLisos\ of valid isomorphisms for ML-style languages\label{t:isos}}
+\end{centering}
+\end{table*}
+

@@ -1,0 +1,38 @@
+\section{Toplevel grammar}
+\paragraph\ 
+CAML possesses a toplevel grammar with its specific keywords. This grammar
+has to be seen as implementing a parser whose role consists in chosing what
+parser has to be called: directives or pragmas, autoload
+declarations, expressions or declarations, grammar definitions, printer
+definitions.
+
+\par\noindent
+\syncat{Toplevel phrase}\\
+\begin{tabular}{lcl}
+& \affect & \kwd{\#} \syncat{Directive or Pragma}\\
+&  \gramor & \kwd{module} \syncat{Module import statement}\\
+&  \gramor & \kwd{end} \kwd{module} \syncat{Module export statement}\\
+&  \gramor & \kwd{autoload} \syncat{Autoload declaration}\\
+&  \gramor & \kwd{grammar} \syncat{Grammar declaration}\\
+&  \gramor & \kwd{printer} \syncat{Printer declaration}\\
+&  \gramor & \syncat{Expression or Declaration}
+\end{tabular}
+
+
+This toplevel syntax does not recognize macros since the \kwd{\#} sign
+calls the parser for directives and pragmas. Thus, one has to enclose
+toplevel macro calls between parentheses. For example:
+
+\begin{verbatim}
+##pragma let X=<:Caml:Expr<1+2>>;;
+Pragma Value X = <:Caml:Expr<1+2>> : ML
+
+##X+1;;
+
+line 1 Syntax error: 
+Skipping: X + 1 ;; 
+Parse Failed
+
+#(#X)+1;;
+4 : num
+\end{verbatim}

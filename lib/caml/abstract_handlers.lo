@@ -1,0 +1,58 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "abstract_handlers.lo.tmp")
+(ml_loader '(
+102
+(mov (@ 103) a2)
+(jmp xcons)
+103
+(mov (@ 104) a2)
+(jmp xcons)
+104
+(mov (@ 105) a2)
+(mov (@ 110) a3)
+(jmp tryn)
+110
+(mov (car a1) a2)
+(mov (cdr a2) a2)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+105
+(push a1)
+(mov (cdr a1) a1)
+(bfcons a1 109)
+106
+(mov (car a1) a2)
+(pop a1)
+(cabne a2 'parsing 108)
+107
+(jcall c12aaar)
+(mov (cdr a1) a1)
+(mov (cdr a1) a1)
+(jmp ml_appl)
+109
+(pop a1)
+(bra 108)
+108
+(mov (cdr a1) a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+111
+(mov '"parsing_handler" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("parsing_handler"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("->" ("*" ("int") ("*" ("string") ("list" ("string")))) "a")
+("->" ("->" "b" "a") ("->" "b" "a"))
+))
+(file_loaded "abstract_handlers.lo.tmp")

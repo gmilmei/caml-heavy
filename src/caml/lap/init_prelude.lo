@@ -1,0 +1,406 @@
+(check_version "V3.1" "Saint_Jean_Baptiste")
+(loading_file "../lo/init_prelude.lo")
+(ml_iappl load_global_types
+ '(#["obj" 0 () (0 5 1 2 4 3) #[() () (("obj_cons" . 0) ("obj_vect" . 5) ("obj_atom" . 1) ("obj_string" . 2) ("obj_float" . 4) ("obj_int" . 3)) (("obj_int" #[1 (Superfluous_constructor 3) Passive ()] "->" ("int") ("obj")) ("obj_float" #[1 (Superfluous_constructor 4) Passive ()] "->" ("float") ("obj")) ("obj_string" #[1 (Superfluous_constructor 2) Passive ()] "->" ("string") ("obj")) ("obj_atom" #[1 (Superfluous_constructor 1) Passive ()] "->" ("atom") ("obj")) ("obj_vect" #[1 (Superfluous_constructor 5) Passive ()] "->" ("vect" ("obj")) ("obj")) ("obj_cons" #[1 (Superfluous_constructor 0) Passive ()] "->" ("*" ("obj") ("obj")) ("obj")))]]
+))
+(ml_iappl load_global_valtype
+ '("obj_int"
+#[1 (Superfluous_constructor 3) Passive ()]
+"->"
+("int")
+("obj")
+))
+(ml_iappl load_global_valtype
+ '("obj_float"
+#[1 (Superfluous_constructor 4) Passive ()]
+"->"
+("float")
+("obj")
+))
+(ml_iappl load_global_valtype
+ '("obj_string"
+#[1 (Superfluous_constructor 2) Passive ()]
+"->"
+("string")
+("obj")
+))
+(ml_iappl load_global_valtype
+ '("obj_atom"
+#[1 (Superfluous_constructor 1) Passive ()]
+"->"
+("atom")
+("obj")
+))
+(ml_iappl load_global_valtype
+ '("obj_vect"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("vect" ("obj"))
+("obj")
+))
+(ml_iappl load_global_valtype
+ '("obj_cons"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("*" ("obj") ("obj"))
+("obj")
+))
+(ml_iappl load_global_types
+ '(#["big_int" 0 () (0) (CRecord_variant 2 ("Sign" (() . 0) "->" ("int") ("big_int")) ("Abs_Value" (() . 0) "->" ("nat") ("big_int")))]
+))
+(ml_iappl load_global_label
+ '("Sign"
+((0 () . 0) "->" ("int") ("big_int"))
+))
+(ml_iappl load_global_label
+ '("Abs_Value"
+((1 () . 0) "->" ("nat") ("big_int"))
+))
+(ml_iappl load_global_types
+ '(#["ratio" 0 () (5) (CRecord_variant 3 ("Numerator" (t . 0) "->" ("big_int") ("ratio")) ("Denominator" (t . 0) "->" ("big_int") ("ratio")) ("Normalized" (t . 0) "->" ("bool") ("ratio")))]
+))
+(ml_iappl load_global_label
+ '("Numerator"
+((0 t . 0) "->" ("big_int") ("ratio"))
+))
+(ml_iappl load_global_label
+ '("Denominator"
+((1 t . 0) "->" ("big_int") ("ratio"))
+))
+(ml_iappl load_global_label
+ '("Normalized"
+((2 t . 0) "->" ("bool") ("ratio"))
+))
+(ml_iappl load_global_types
+ '(#["num" 0 () (0 5 3) #[() () (("Ratio" . 5) ("Big_int" . 0) ("Int" . 3)) (("Int" #[1 (Superfluous_constructor 3) Passive ()] "->" ("int") ("num")) ("Big_int" #[1 (Superfluous_constructor 0) Passive ()] "->" ("big_int") ("num")) ("Ratio" #[1 (Superfluous_constructor 5) Passive ()] "->" ("ratio") ("num")))]]
+))
+(ml_iappl load_global_valtype
+ '("Int"
+#[1 (Superfluous_constructor 3) Passive ()]
+"->"
+("int")
+("num")
+))
+(ml_iappl load_global_valtype
+ '("Big_int"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("big_int")
+("num")
+))
+(ml_iappl load_global_valtype
+ '("Ratio"
+#[1 (Superfluous_constructor 5) Passive ()]
+"->"
+("ratio")
+("num")
+))
+(ml_iappl load_global_types
+ '(#["char" 0 () (3) #[() () (("Char" . 3)) (("Char" #[1 (Superfluous_constructor 3) Passive ()] "->" ("int") ("char")))]]
+))
+(ml_iappl load_global_valtype
+ '("Char"
+#[1 (Superfluous_constructor 3) Passive ()]
+"->"
+("int")
+("char")
+))
+(ml_iappl load_global_types
+ '(#["list" 1 () (0 1) #[("") () (("::" . 0)) (("" #[1 Constant_constructor Passive ()] "list" "a") ("::" #[1 (Superfluous_constructor 0) Passive ()] "->" ("*" "a" ("list" "a")) ("list" "a")))]]
+))
+(ml_iappl load_global_valtype
+ '(""
+#[1 Constant_constructor Passive ()]
+"list"
+"a"
+))
+(ml_iappl load_global_valtype
+ '("::"
+#[1 (Superfluous_constructor 0) Passive ()]
+"->"
+("*" "a" ("list" "a"))
+("list" "a")
+))
+(ml_iappl load_global_types
+ '(#["+" 2 () (0) #[() ("Inl" "Inr") () (("Inl" #[1 (Ordinary_constructor () . 0) Passive ()] "->" "a" ("+" "a" "b")) ("Inr" #[1 (Ordinary_constructor () . 0) Passive ()] "->" "a" ("+" "b" "a")))]]
+))
+(ml_iappl load_global_valtype
+ '("Inl"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+"a"
+("+" "a" "b")
+))
+(ml_iappl load_global_valtype
+ '("Inr"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+"a"
+("+" "b" "a")
+))
+(ml_iappl load_global_types
+ '(#["option" 1 () (0 1) #[("None") ("Some") () (("None" #[1 Constant_constructor Passive ()] "option" "a") ("Some" #[1 (Ordinary_constructor () . 0) Passive ()] "->" "a" ("option" "a")))]]
+))
+(ml_iappl load_global_valtype
+ '("None"
+#[1 Constant_constructor Passive ()]
+"option"
+"a"
+))
+(ml_iappl load_global_valtype
+ '("Some"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+"a"
+("option" "a")
+))
+(ml_iappl load_global_types
+ '(#["ref" 1 (1) (0) #[() ("ref") () (("ref" #[1 (Ordinary_constructor t . 0) Passive ()] "->" "a" ("ref" "a")))]]
+))
+(ml_iappl load_global_valtype
+ '("ref"
+#[1 (Ordinary_constructor t . 0) Passive ()]
+"->"
+"a"
+("ref" "a")
+))
+(ml_loader '(
+102
+(mov '1 a3)
+(mov a1 a2)
+(mov a3 a1)
+(jmp makestring)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"string_of_char" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("string_of_char"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("char")
+("string")
+))
+(ml_loader '(
+102
+(mov '0 a3)
+(mov a1 a2)
+(mov a3 a1)
+(hbxmov a2 a1 a1)
+(return)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+103
+(mov '"char_of_string" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("char_of_string"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("string")
+("char")
+))
+(ml_iappl load_global_types
+ '(#["exc" 0 () (0 1 2 3 4 5) (CExtensible_variant . #[("end" "Identity" "toplevel" "break" "bottom" "typing" "directive_failure" "pragma_failure" "yy_stack" "unification") ("system" "compilation" "parsing" "parse" "io_failure" "ml_bob" "format" "undefined_forward" "match_failure" "caml_system" "Found") (("ml_eof" . 3) ("failure" . 2)) (("failure" #[1 (Superfluous_constructor 2) Passive ()] "->" ("string") ("exc")) ("end" #[1 Constant_constructor Passive ()] "exc") ("Identity" #[1 Constant_constructor Passive ()] "exc") ("system" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("obj")) ("exc")) ("toplevel" #[1 Constant_constructor Passive ()] "exc") ("break" #[1 Constant_constructor Passive ()] "exc") ("bottom" #[1 Constant_constructor Passive ()] "exc") ("typing" #[1 Constant_constructor Passive ()] "exc") ("compilation" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("string") ("exc")) ("parsing" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("int") ("*" ("string") ("list" ("string")))) ("exc")) ("parse" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("string") ("exc")) ("io_failure" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("string") ("exc")) ("ml_eof" #[1 (Superfluous_constructor 3) Passive ()] "->" ("int") ("exc")) ("ml_bob" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("int") ("exc")) ("format" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("string") ("exc")) ("undefined_forward" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("string") ("exc")) ("match_failure" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("string")) ("exc")) ("caml_system" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("*" ("string") ("list" ("string"))) ("exc")) ("directive_failure" #[1 Constant_constructor Passive ()] "exc") ("pragma_failure" #[1 Constant_constructor Passive ()] "exc") ("yy_stack" #[1 Constant_constructor Passive ()] "exc") ("unification" #[1 Constant_constructor Passive ()] "exc") ("Found" #[1 (Ordinary_constructor () . 0) Passive ()] "->" ("string") ("exc")))])]
+))
+(ml_iappl load_global_valtype
+ '("failure"
+#[1 (Superfluous_constructor 2) Passive ()]
+"->"
+("string")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("end"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("Identity"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("system"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("obj"))
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("toplevel"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("break"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("bottom"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("typing"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("compilation"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("string")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("parsing"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("int") ("*" ("string") ("list" ("string"))))
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("parse"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("string")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("io_failure"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("string")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("ml_eof"
+#[1 (Superfluous_constructor 3) Passive ()]
+"->"
+("int")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("ml_bob"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("int")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("format"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("string")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("undefined_forward"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("string")
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("match_failure"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("string"))
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("caml_system"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("*" ("string") ("list" ("string")))
+("exc")
+))
+(ml_iappl load_global_valtype
+ '("directive_failure"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("pragma_failure"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("yy_stack"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("unification"
+#[1 Constant_constructor Passive ()]
+"exc"
+))
+(ml_iappl load_global_valtype
+ '("Found"
+#[1 (Ordinary_constructor () . 0) Passive ()]
+"->"
+("string")
+("exc")
+))
+(ml_loader '(
+102
+(push a1)
+(mov a1 a2)
+(mov '0 a1)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cnbgt a2 a3 105)
+103
+(push a1)
+(mov a1 a2)
+(mov '255 a1)
+(mov a2 a3)
+(mov a1 a2)
+(pop a1)
+(cnblt a2 a3 105)
+104
+(return)
+105
+(mov '"char_of_int" a1)
+(jmp raise)
+(eval (mlentry))
+(mov (eval (mlquote 101 '(()))) a1)
+(mov (@ 102) (cdr a1))
+(mov (eval (mlquote 101 '(()))) a1)
+106
+(mov '"char_of_int" a2)
+(jcall xcons)
+(mov (eval (mlsys "store_global_value")) a2)
+(jcall ml_appl)
+(return)
+(end)
+) ())
+(run)
+(ml_iappl load_global_valtype
+ '("char_of_int"
+(Value 1 Ordinary_value . Unknown_value)
+"->"
+("int")
+("char")
+))
+(file_loaded "../lo/init_prelude.lo")

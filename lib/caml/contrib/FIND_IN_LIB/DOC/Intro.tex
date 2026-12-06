@@ -1,0 +1,129 @@
+\section{Introduction} \label{s:intro}
+
+The interest  in building models  satisfying specific isomorphisms of types  (or
+domain equations) is a very long standing one, as it is a crucial problem in the
+denotational semantics  of   programming languages.  Since   1984,  though, some
+interest started to  develop around  the   dual problem  of  finding  the domain
+equations (type isomorphisms)  that  must hold in  {\em every} model of  a given
+language, or  {\em  valid isomorphisms of  types}, as we will  call them  in the
+sequel.   The seminal paper  by Bruce and Longo  (\cite{BruceLongo85}) addressed
+then the case of pure first and second order typed \l -calculus with essentially
+model-theoretic motivations,  but   due to  the  connections between  typed   \l
+-calculus, Cartesian Closed Categories, Proof Theory and Functional Programming,
+the notion of  {\it valid isomorphism  of types\/}  showed up  as a central idea
+that translates easily in each of those different but related  settings.  In the
+framework of  Category   Theory,  Soloviev  already   studied  the  problem   of
+characterizing types (objects) that  are  isomorphic in  every  cartesian closed
+category, providing  a model  theoretic  proof  of completeness  for  the theory
+\Tiso\ we will see later on \cite{Solovev83}.  A treatment  of this same problem
+by means of purely syntactic methods for a \l -calculus extended with Surjective
+Pairing and  unit  type was developed in \cite{BruceDicosmoLongo90},   where the
+relations between these  settings  and Proof Theory,   originally suggested   by
+Mints, have  been studied, and pursued  further on in \cite{DicosmoLongo90}.  
+%,where   a  new model of  typed   \l  -calculus   is also   proposed.  
+Finally,  \cite{Dicosmo90}   provides a  complete   characterization  of   valid
+isomorphisms of types for second order \l -calculus  with Surjective Pairing and
+unit type, that includes all the previously studied systems.
+%
+%
+\input{Rittri_example}
+%
+
+Meanwhile, these results were starting to find their applications in the area of
+Functional Programming, where the problem of  retrieving functions in  a library
+was showing up as an increasingly relevant issue: while the size of the function
+libraries grows steadily  (the standard library  of CAML v.2.6  contains already
+more  than 1000  user-level  identifiers,  for example),  the  tools   generally
+available today to retrieve functions stored in a library are still nothing more
+than a prehistorical alphabetical index of identifiers, maybe with some facility
+to enable  regular-expression  searches  (like in  the  CAML   interpreter,  see
+\cite{CAML}), or some kind of thesaurus, useful when you have to  find  your way
+in an UNIX manual (the well known {\it -k} option of the {\it man} command).
+
+But   the  name  given to  a  function   is left to  the more  or  less original
+imagination of the programmer, so if you change system, you change dialect also:
+borrowing an amusing example  from \cite{RittriTh}, if we  look for   a function
+that  distributes a  binary operation on  a list, we  can easily  collect a nice
+amount of names: {\it itlist,  list\_it, foldl,  fold} and  {\it fold\_left}, so
+that the rudimentary tools available to search the libraries dont help at all.
+%
+If we are using strongly typed functional languages, though, the Proofs as Types
+paradigm  just tells us that  a type  can  be considered  as a (partial) logical
+specification of a program, suggesting to use {\em the type\/} of  a function as
+a search key in order to provide the programmer with a uniform and sensible tool
+to retrieve data in libraries. The {\em types},  with their logical counterpart,
+would provide the necessary standard language.
+
+This simple, but rather new idea is the starting  point  of work done  by Mikael
+Rittri  (\cite{Rittri89},  \cite{Rittri90}),   Colin  Runciman  and   Ian   Toyn
+(\cite{RunciToyn}) in this direction. They immediately notice how functions that
+we want  to consider  essentially the  same   turn  out to   be assigned  pretty
+different types.  Borrowing from \cite{RittriTh}, we  can  provide an example of
+this unpleasant phaenomenon, just by looking at the type that  the {\it itlist -
+list\_it - foldl - fold  - fold\_left\/} function  is assigned in five different
+widely used languages based on the  same polymorphic type  discipline originally
+presented in Milner's ML \cite{Milner78} (see Table~\ref{fold_table}).
+
+The syntactic equality of types is too much a fine relation  on types to be used
+for our purposes: so what is the {\em right\/} way to  compare types? We  need a
+coarser relation   on    types     that  take   into account,    for    example,
+currying-uncurrying  and   argument permutation.   Moreover,   this  notion   of
+equivalence ought not depend  on the particular  implementation of the language,
+and it needs to be decidable in order to be of any use.
+
+We can clearly see the connection with the notion  of type isomorphism described
+above: for any  typed functional language  {\em L}, the  equivalence relation on
+types will be exaclty the one given by the notion of {\em valid} isomorphism.
+%
+\begin{defn} [Valid isomorphisms] \label{d:semantic_type_congruence} \mbox{}\\
+$ \Ta\cong\Tb $ is a {\em valid isomorphism} $ \Iff $
+for {\bf any} $ M $ model of L, $M \models \Ta\simeq\Tb$, i.e.
+$$\exists f:\ARR{\Ta}{\Tb},\ g:\ARR{\Tb}{\Ta} \mbox{ s.t. }
+\comp{g}{f} = id_{\Ta},\ \comp{f}{g} = id_{\Tb}. $$
+\end{defn}
+%
+
+What is needed then is  the  ability to  search types up to such isomorphisms.
+In~\cite{Dicosmo91}  a  {\em complete and decidable}  characterization  of the
+{\em valid} isomorphisms is provided: the  theory of equality  presented there
+is shown  here in  Table~\ref{t:isos}. To search  for  isomorphic types, then,
+means to search types modulo such equational theory.
+
+\input{mlisos_table}
+
+This  CAML  code  implements a library search system  for  the CAML functional
+language based on this equational theory. We attempt to make the inner working
+of the code as easy as possible to understand, and we provide here also a full
+documentation of the work  done, but the interested reader will find a broader
+presentation of the topic in~\cite{Dicosmo91}.
+
+
+
+\section{Searching types up to the theory \MLisos}
+
+First of all, let's recall from~\cite{Dicosmo91} why \MLisos\ is decidable.
+
+
+\input{Decision-naive}
+
+\section{An efficient library search algorithm}
+
+\subsection{Step 1: Reduction to \Split\ Normal Form}
+
+The first  thing to do  is still to rewrite  types to their split normal form.
+We  define  here  a  module  {\tt  Rewrite}  that  does  this  in  two  steps:
+\begin{itemize}
+
+    \item First, we bring types  in normal  form  with the  \TypeRewrite\
+    type rewriting system  of Definition~\ref{d:type_rewrite}.  This step
+    can produce an exponential growth of the type expressions, due to the
+    fact  that  we use the distributive  Axiom~\ref{ax:arrow-distrib}  to
+    distribute, but this complexity is inherent to our equality theory.
+
+    \item Then, we bring these normal forms to {\em split-normal-form} by
+    using \Split\ as  far as possible.  This corresponds to renaming type
+    variables appearing in any coordinate of the intermediate normal form
+    in such a way to break any existing sharing of variables between type
+    coordinates coordinates.  
+\end{itemize}
+

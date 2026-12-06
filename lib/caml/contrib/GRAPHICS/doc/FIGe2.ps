@@ -1,0 +1,158 @@
+%!PS-Adobe-1.0
+%%Creator: cps - CAML V2-6 
+%%Title: cps output
+%%EndComments
+
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                     Projet      Formel                                *)
+%(*                                                                       *)
+%(*                    CAML: users' library                               *)
+%(*                                                                       *)
+%(*************************************************************************)
+%(*                                                                       *)
+%(*                            Inria                                      *)
+%(*                      Domaine de Voluceau                              *)
+%(*                      78150  Rocquencourt                              *)
+%(*                            France                                     *)
+%(*                                                                       *)
+%(*************************************************************************)
+
+%(* cps_file.ps  The PostScript interface between Caml and PostScript     *)
+%(*              prelude of the output file                               *)
+%(*              Emmanuel Chailloux                                       *)
+
+%(*         -------  begining of the prelude   --------                   *)
+
+%(*  gensym     : automatic genaration of symbols from G1 to Gmaxnumsymb  *)
+
+/maxnumsymb 450 def 
+/numsymb 1 def
+/st (G   ) def
+
+/gensym
+{numsymb maxnumsymb lt  
+ {
+  /sc numsymb (   ) cvs def
+  /sl sc length def
+  st 1 sc putinterval st 0 sl 1 add getinterval   cvx cvn      
+  /numsymb numsymb 1 add def
+ }
+ {[ numsymb /gensymoverflow gensymoverflow]}
+ ifelse
+}
+def
+
+/stack_to_symb { gensym dup 3 2 roll   def } def
+/sts { stack_to_symb} bind def
+
+
+%(* new image operators                                                    *)
+
+/newimage { {currentfile picstr readhexstring pop} image 
+	    currentfile picstr readline pop pop} def
+
+/newimagemask { { currentfile picstr readhexstring pop} imagemask
+                  currentfile picstr readline pop pop} def
+
+
+%(* convertion angle  : unused with standard PostScript                *)
+/ca {} def  
+
+%(* fast find, scale and setfont                                       *)
+/F {findfont exch scalefont setfont} bind def
+
+%(*            -------  end of the prelude   --------                     *)
+
+%%BoundingBox:-3.5 6.5 372.6999 210.5
+0.0 setgray
+10.0 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+/skel1
+{
+39.0 210.0 moveto
+108.0 210.0 lineto
+155.0 181.0 lineto
+167.0 146.0 lineto
+155.0 117.0 lineto
+155.0 89.0 lineto
+145.0 55.0 lineto
+134.0 27.0 lineto
+116.0 8.0 lineto
+78.0 7.0 lineto
+46.0 10.0 lineto
+23.0 30.0 lineto
+7.0 71.0 lineto
+4.0 110.0 lineto
+-3.0 136.0 lineto
+4.0 174.0 lineto
+39.0 210.0 lineto
+1.0 130.0 moveto
+36.0 143.0 lineto
+57.0 162.0 lineto
+71.0 182.0 lineto
+85.0 160.0 lineto
+112.0 141.0 lineto
+158.0 126.0 lineto
+24.0 121.0 moveto
+45.0 127.0 lineto
+60.0 125.0 lineto
+24.0 108.0 moveto
+34.0 116.0 lineto
+52.0 116.0 lineto
+61.0 109.0 lineto
+52.0 101.0 lineto
+35.0 101.0 lineto
+24.0 108.0 lineto
+105.0 107.0 moveto
+115.0 115.0 lineto
+131.0 115.0 lineto
+141.0 107.0 lineto
+134.0 99.0 lineto
+117.0 98.0 lineto
+105.0 107.0 lineto
+131.0 126.0 moveto
+110.0 126.0 lineto
+100.0 122.0 lineto
+92.0 113.0 lineto
+87.0 97.0 lineto
+89.0 83.0 lineto
+92.0 67.0 lineto
+61.0 44.0 moveto
+71.0 37.0 lineto
+79.0 39.0 lineto
+91.0 36.0 lineto
+98.0 40.0 lineto
+107.0 37.0 lineto
+112.0 43.0 lineto
+75.0 52.0 moveto
+84.0 56.0 lineto
+94.0 52.0 lineto
+102.0 57.0 lineto
+} def
+skel1
+ stroke
+closepath
+gsave
+[ 0.9999998 0.0 0.0 1.0 205.2 0.0  ] concat
+0.0 setgray
+10.0 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel1
+ stroke
+closepath
+1.0 setgray
+5.0 setlinewidth
+1 setlinecap
+1 setlinejoin
+newpath
+skel1
+ stroke
+closepath
+grestore
+ showpage 
+%%BoundingBox:-3.5 6.5 372.6999 210.5

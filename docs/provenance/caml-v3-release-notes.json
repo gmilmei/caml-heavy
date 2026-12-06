@@ -1,0 +1,17 @@
+{
+  "CHANGES": {
+    "archive_path": "caml/V3.1/CHANGES",
+    "sha256": "c082f5d9f9fc9f557c8ba99c39fbdbed54582cb08560a615ee1cca45a2990564",
+    "file": "v3-CHANGES"
+  },
+  "BUGS_FIXES": {
+    "archive_path": "caml/V3.1/BUGS_FIXES",
+    "sha256": "5af4c7a1c916361d59fb4bfe4d6f24e4d1a0fc032b62041b56ebdd86f6449990",
+    "file": "v3-BUGS_FIXES"
+  },
+  "README.FIRST": {
+    "archive_path": "caml/V3.1/README.FIRST",
+    "sha256": "a4cdd214e2e3ecea6be1eb50f19e2643c784f0e9aeacac374e7bedf90026ca23",
+    "file": "v3-README.FIRST"
+  }
+}

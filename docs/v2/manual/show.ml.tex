@@ -1,0 +1,302 @@
+\chapter{Internal Representations}
+\index{Internal Representations}
+\label{Objs}
+
+CAML values are represented in the machine memory as numbers, strings
+and cells from abstract machine LLM3 of \verb"Le-Lisp".
+This chapter deals with the representation algorithm, and the
+primitives provided to examine internal representations.
+
+\section{Lisp objects}
+\index{Lisp objects}
+
+\subsection{Definition}
+\paragraph\ 
+It is possible to manipulate the Lisp objects as a CAML primitive type, named
+\verb"obj". The type \verb"obj" is similar to a sum of \verb"string",
+\verb"atom",
+\verb"num", vectors and pairs of \verb"obj"'s,
+except that the pair is a pair of assignable pointers. This permits to
+manipulate various graph and destructive data structures.
+Notice that a predefined concrete syntax resides in the CAML system to
+parse values of type \verb"obj".
+
+First are the injections:
+\index{\verb"obj_string"}
+\glossary{\verb"obj_string : (string -> obj)"}
+\index{\verb"obj_atom"}
+\glossary{\verb"obj_atom : (atom -> obj)"}
+\index{\verb"obj_int"}
+\glossary{\verb"obj_int : (int -> obj)"}
+\index{\verb"obj_float"}
+\glossary{\verb"obj_float : (float -> obj)"}
+\index{\verb"obj_vect"}
+\glossary{\verb"obj_vect : (obj vect -> obj)"}
+\index{\verb"obj_cons"}
+\glossary{\verb"obj_cons : (obj * obj -> obj)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+obj_string : (string -> obj)
+obj_atom : (atom -> obj)
+obj_int : (int -> obj)
+obj_float : (float -> obj)
+obj_vect : (obj vect -> obj)
+obj_cons : (obj * obj -> obj)
+\end{verbatim}
+
+This last constructor is the LISP cell constructor.
+
+The LISP atom nil is defined in the CAML system as \verb"obj_nil".
+
+\begin{verbatim}
+#obj_nil;;
+<:obj<()>> : obj
+
+#obj_cons (obj_nil,obj_nil);;
+<:obj<(())>> : obj
+
+#<<()>>;;
+<:obj<()>> : obj
+
+#(* Numbers *)
+#<<123>>;;
+<:obj<123>> : obj
+
+#(* Pairs *)
+#<<(1 . 2)>>;;
+<:obj<(1 . 2)>> : obj
+
+#(* Lists *)
+#<<(1 2 3)>>;;
+<:obj<(1 2 3)>> : obj
+
+#(* Strings *)
+#<<"toto">>;;
+<:obj<"toto">> : obj
+\end{verbatim}
+
+\subsection{Coercions from objects}
+\index{Coercions from obj}
+\paragraph\ 
+Coercions for atomic objs:
+\index{\verb"string_of_obj"}
+\glossary{\verb"string_of_obj : (obj -> string)"}
+\index{\verb"num_of_obj"}
+\glossary{\verb"num_of_obj : (obj -> num)"}
+\index{\verb"float_of_obj"}
+\glossary{\verb"float_of_obj : (obj -> float)"}
+\index{\verb"int_of_obj"}
+\glossary{\verb"int_of_obj : (obj -> int)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_of_obj : (obj -> string)
+num_of_obj : (obj -> num)
+float_of_obj : (obj -> float)
+int_of_obj : (obj -> int)
+\end{verbatim}
+
+\index{\verb"string_from_obj"}
+\glossary{\verb"string_from_obj : (obj -> string)"}
+\index{\verb"list_of_obj"}
+\glossary{\verb"list_of_obj : (obj -> obj list)"}
+\index{\verb"vect_of_obj"}
+\glossary{\verb"vect_of_obj : (obj -> obj vect)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+string_from_obj : (obj -> string)
+list_of_obj : (obj -> obj list)
+vect_of_obj : (obj -> obj vect)
+\end{verbatim}
+\begin{itemize}
+\item \verb"string_from_obj" coerces {\em any} obj into a string.
+\item \verb"list_of_obj" coerces objs which are indeed a list into list of
+objs (and respectively for \verb"vect_of_obj" with vectors).
+\end{itemize}
+
+%The two destructors (rplaca and rplacd):
+%\begin{verbatim}
+%set_left
+%set_right
+%\end{verbatim}
+
+\subsection{Primitives for objs}
+\paragraph\ 
+The equality test may be done with the ordinary function:
+\index{\verb"eq"}
+\glossary{\verb"eq : ('a * 'a -> bool)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+eq : ('a * 'a -> bool)
+\end{verbatim}
+
+\index{\verb"obj_left"}
+\glossary{\verb"obj_left : (obj -> obj)"}
+\index{\verb"obj_right"}
+\glossary{\verb"obj_right : (obj -> obj)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+obj_left : (obj -> obj)
+obj_right : (obj -> obj)
+\end{verbatim}
+Using pattern matching one gets the two projections (car and cdr):
+\begin{verbatim}
+#let obj_left = function
+#    <<(^x . ^y)>> -> x | _ -> failwith "obj_left"
+#and obj_right = function
+#    <<(^x . ^y)>> -> y | _ -> failwith "obj_right";;
+Value obj_left = <fun> : (obj -> obj)
+Value obj_right = <fun> : (obj -> obj)
+\end{verbatim}
+
+One can print values of type \verb"obj" with:
+\index{\verb"print_obj"}
+\glossary{\verb"print_obj : (obj -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+print_obj : (obj -> unit)
+\end{verbatim}
+Finally, the LISP evaluator. To be used with great care!
+\index{\verb"lisp_eval"}
+\glossary{\verb"lisp_eval : (obj -> obj)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+lisp_eval : (obj -> obj)
+\end{verbatim}
+
+%\section{Representation Algorithm}
+%\index{Representation Algorithm}
+
+%Not documented yet.
+%\verb"***** A FAIRE ? *****"
+
+\section{Watching internal representations}
+\paragraph\ 
+
+\index{\verb"Repr"}
+\glossary{\verb"Repr : ('a -> obj)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+Repr : ('a -> obj)
+\end{verbatim}
+This function maps a CAML value to its \verb"obj" internal
+representation:
+
+\begin{verbatim}
+#Repr [1;2;3];;
+<:obj<(1 2 3)>> : obj
+
+#Repr incr;;
+<:obj<(() . 4928)>> : obj
+
+#Repr Repr;;
+<:obj<(() . 4948)>> : obj
+\end{verbatim}
+
+Note that \verb"[$XXX]" where \verb"XXX" is an hexadecimal number, denotes
+an address (generally in the code zone and corresponding to the beginning of
+the code part of a closure).
+
+\section{Showing Representations}
+\index{Showing Representations}
+The function \verb"show" provides a way of looking at internal representations of
+CAML objects, showing sharing and loops.
+
+\index{\verb"show"}
+\glossary{\verb"show : ('a -> unit)"}
+
+\vbox{\vspace {2.855cm}}
+\vskip -2cm
+\noindent\llap{\hbox to 0.5cm {$\clubsuit$\hfill}}
+\vskip -0.855cm
+\vskip 0cm\nobreak
+\begin{verbatim}
+show : ('a -> unit)
+\end{verbatim}
+ prints the representation of a CAML value under the form:
+
+
+\begin{verbatim}
+<< object with pointers where
+   pointer = sub-object
+   ...
+   pointer = sub-object >>
+\end{verbatim}
+
+Here is an example (we need to ``open'' the compilation to allow 
+the recursive declaration of the non functional values \verb"loop"
+and \verb"vect_funct_pair_loop"):
+\begin{verbatim}
+##open compilation true;;
+Directive () : unit
+
+#let vect = [|1;2;3|]
+#and funct = fun () -> ()
+#and pair = (true,"true") in
+#let rec loop = 1 :: loop
+#and vect_funct_pair_loop = (vect,funct,pair,loop) in
+#show [vect_funct_pair_loop;vect_funct_pair_loop];;
+Warning: unsafe recursive declaration
+(&1 &1) where
+
+&1 = (#[ 1 2 3 ] . ((() . 10496) (t . "true") . &2))
+&2 = (1 . &2)() : unit
+
+##open compilation false;;
+Directive () : unit
+\end{verbatim}
+
+The output format used by \verb"show" is as follows:
+\begin{itemize}
+\item \verb"&i" is a pointer to a shared sub-part of the object.
+\item \verb"#[ ...]" represents a vector.
+\item \verb"[$ ...]" represents a code adress (part of the function's
+closure representation).
+\item \verb|" ... "| is a string.
+\item \verb"(...)" and \verb"1", \verb"t"... can be seen as usual Lisp
+objects.
+\end{itemize}
+
+%\verb"show" can also be used to see the representation of values
+%constructed by the lazy version of CAML (see section about lazy
+%evaluation).
+
